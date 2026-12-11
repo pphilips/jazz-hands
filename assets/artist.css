@@ -97,3 +97,9 @@
 .start-over { flex: none; font-size: 12px; white-space: nowrap; }
 .lineup .more-row { color: var(--ink-2); font-size: 12px; padding: 8px 0; border: 0; }
 @media (max-width: 720px) { .suggest { position: fixed; top: 58px; left: 8px; right: 8px; } }
+
+.empty { position: absolute; inset: 0 0 var(--rail-h) 0; display: grid; place-content: center; justify-items: center; gap: 4px; z-index: 2; text-align: center; color: var(--ink-2); }
+.empty[hidden] { display: none; }
+.empty p { margin: 0; font-size: 15px; }
+#copy-link { margin-left: auto; }
+@media (max-width: 720px) { #copy-link { margin-left: 4px; } }

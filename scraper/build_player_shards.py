@@ -9,6 +9,7 @@ dump_index_par.py). Writes:
                                  referenced
   OUT_DIR/s/<key>.json           name search buckets (first 2 letters of a word)
   OUT_DIR/roles.json             role strings, referenced by index
+  OUT_DIR/lucky.json             [pid, records] for the 5,000 busiest players
   OUT_DIR/meta.json              shard count, build date, totals
 """
 import collections, json, re, sys, unicodedata
@@ -127,6 +128,11 @@ def main():
     for k, v in buckets.items():
         v.sort(key=lambda x: -x[2])
         (out / "s" / f"{k}.json").write_text(json.dumps(v, separators=(",", ":"), ensure_ascii=False))
+    # "Feeling lucky" pool: the 5,000 players on the most records, weighted by that count.
+    # Skip catch-all names like "Various" or "Unknown Artist".
+    skip = re.compile(r"^(various|unknown|anonymous|no artist|traditional)", re.I)
+    pool = sorted((p for p in nrec if nrec[p] >= 5 and not skip.match(names.get(str(p), ""))), key=lambda p: -nrec[p])[:5000]
+    (out / "lucky.json").write_text(json.dumps([[p, nrec[p]] for p in pool], separators=(",", ":")))
     (out / "roles.json").write_text(json.dumps(roles, separators=(",", ":"), ensure_ascii=False))
     (out / "meta.json").write_text(json.dumps({"shards": SHARDS, "players": expandable, "records": len(lineup),
                                                "source": "Discogs data dump 2026-12-01"}))
