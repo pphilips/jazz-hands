@@ -1,6 +1,9 @@
 """Split the Discogs dump jazz index into small files the artist page fetches.
 
-Usage: python build_player_shards.py INDEX_DIR OUT_DIR
+Usage: python build_player_shards.py INDEX_DIR OUT_DIR [BAND_FOLDS_JSON]
+BAND_FOLDS_JSON (from band_folds.py) maps a band named after a member to that
+member; the band's credits are counted as the member's, and the band itself
+drops out of the graph and search.
 INDEX_DIR holds records.json, players.json, edges.tsv, versions.json (from
 dump_index_par.py). Writes:
   OUT_DIR/p/<pid % SHARDS>.json  players with 2+ records, their records and
@@ -38,6 +41,7 @@ def main():
     recs = json.loads((src / "records.json").read_text())
     names = json.loads((src / "players.json").read_text())
     ver = json.loads((src / "versions.json").read_text())
+    folds = {int(k): int(v) for k, v in json.loads(Path(sys.argv[3]).read_text()).items()} if len(sys.argv) > 3 else {}
     lineup = collections.defaultdict(list)   # rid -> [(pid, isLeader, roleIdx)]
     precs = collections.defaultdict(list)    # pid -> [rid]
     role_n = collections.Counter()
@@ -48,6 +52,7 @@ def main():
         if not lead and not cr:
             continue
         p, r = int(p), int(r)
+        p = folds.get(p, p)
         role_n[cr] += 1
         lineup[r].append((p, lead, cr))
         precs[p].append(r)
