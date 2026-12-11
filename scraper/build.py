@@ -105,7 +105,7 @@ def main() -> int:
         if override is None:
             album["status"] = "skipped (override)"
             failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
-                             "reason": "skipped by overrides.json"})
+                             "reason": "Wikipedia skipped by overrides.json"})
             continue
         try:
             if override != "auto":
@@ -253,7 +253,7 @@ def discogs_fallback(albums: list[dict], cache: Path | None, failures: list[dict
                      directory: Path | None = None) -> None:
     """Fill albums that Wikipedia couldn't cover from Discogs release credits.
     Wikipedia wins wherever it produced personnel."""
-    todo = [a for a in albums if a["status"] != "ok" and a["status"] != "skipped (override)"]
+    todo = [a for a in albums if a["status"] != "ok"]
     if not todo:
         return
     dg = None if directory else Discogs(cache / "discogs" if cache else None)

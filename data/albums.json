@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:01:15Z",
+ "built": "2026-12-11T06:01:51Z",
  "albums": [
   {
    "id": "001-handful-of-keys",
@@ -6533,7 +6533,7 @@
      "instruments": [
       "bass"
      ],
-     "wiki": "Oscar Pettiford",
+     "wiki": null,
      "discogs_id": 255767,
      "namesake": false
     },
@@ -12609,7 +12609,7 @@
      "instruments": [
       "alto saxophone"
      ],
-     "wiki": "Ernie Henry",
+     "wiki": null,
      "discogs_id": 327018,
      "namesake": false
     },
@@ -13694,182 +13694,26 @@
    "year": 1957,
    "year_to": 1957,
    "status": "ok",
-   "source": "wikipedia",
-   "wikipedia": [
-    {
-     "title": "Thelonious Monk: The Complete Riverside Recordings",
-     "url": "https://en.wikipedia.org/wiki/Thelonious_Monk:_The_Complete_Riverside_Recordings",
-     "match": {
-      "how": "search",
-      "query": "Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings Thelonious Monk album",
-      "similarity": 0.79
-     },
-     "personnel_status": "ok"
-    }
-   ],
-   "discogs": null,
+   "source": "discogs",
+   "wikipedia": [],
+   "discogs": {
+    "id": 25598215,
+    "url": "https://www.discogs.com/release/25598215-Thelonious-Monk-With-John-Coltrane-The-Complete-1957-Riverside-Recordings",
+    "title": "The Complete 1957 Riverside Recordings",
+    "year": 1957
+   },
    "notes": [
     "recording year taken from the album title"
    ],
    "personnel": [
-    {
-     "musician": "oscar-pettiford",
-     "name": "Oscar Pettiford",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": "Oscar Pettiford",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "kenny-clarke",
-     "name": "Kenny Clarke",
-     "instruments": [
-      "drums"
-     ],
-     "wiki": "Kenny Clarke",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "oscar-pettiford",
-     "name": "Oscar Pettiford",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": "Oscar Pettiford",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "art-blakey",
-     "name": "Art Blakey",
-     "instruments": [
-      "drums"
-     ],
-     "wiki": "Art Blakey",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "ernie-henry",
-     "name": "Ernie Henry",
-     "instruments": [
-      "alto saxophone"
-     ],
-     "wiki": "Ernie Henry",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "sonny-rollins",
-     "name": "Sonny Rollins",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "Sonny Rollins",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "clark-terry",
-     "name": "Clark Terry",
-     "instruments": [
-      "trumpet"
-     ],
-     "wiki": "Clark Terry",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "sonny-rollins",
-     "name": "Sonny Rollins",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "Sonny Rollins",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "paul-chambers",
-     "name": "Paul Chambers",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": "Paul Chambers",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "max-roach",
-     "name": "Max Roach",
-     "instruments": [
-      "drums"
-     ],
-     "wiki": "Max Roach",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "john-coltrane",
-     "name": "John Coltrane",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "John Coltrane",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "wilbur-ware",
-     "name": "Wilbur Ware",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": "Wilbur Ware",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "ray-copeland-musician",
-     "name": "Ray Copeland",
-     "instruments": [
-      "trumpet"
-     ],
-     "wiki": "Ray Copeland (musician)",
-     "discogs_id": null,
-     "namesake": false
-    },
     {
      "musician": "gigi-gryce",
      "name": "Gigi Gryce",
      "instruments": [
       "alto saxophone"
      ],
-     "wiki": "Gigi Gryce",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "john-coltrane",
-     "name": "John Coltrane",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "John Coltrane",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "coleman-hawkins",
-     "name": "Coleman Hawkins",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "Coleman Hawkins",
-     "discogs_id": null,
+     "wiki": null,
+     "discogs_id": 258088,
      "namesake": false
     },
     {
@@ -13878,8 +13722,8 @@
      "instruments": [
       "bass"
      ],
-     "wiki": "Wilbur Ware",
-     "discogs_id": null,
+     "wiki": null,
+     "discogs_id": 258089,
      "namesake": false
     },
     {
@@ -13889,57 +13733,17 @@
       "drums"
      ],
      "wiki": "Art Blakey",
-     "discogs_id": null,
+     "discogs_id": 29977,
      "namesake": false
     },
     {
-     "musician": "joe-gordon",
-     "name": "Joe Gordon",
-     "instruments": [
-      "trumpet"
-     ],
-     "wiki": "Joe Gordon",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "harold-land",
-     "name": "Harold Land",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": null,
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "charlie-rouse",
-     "name": "Charlie Rouse",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "Charlie Rouse",
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "john-ore",
-     "name": "John Ore",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": null,
-     "discogs_id": null,
-     "namesake": false
-    },
-    {
-     "musician": "billy-higgins",
-     "name": "Billy Higgins",
+     "musician": "shadow-wilson",
+     "name": "Shadow Wilson",
      "instruments": [
       "drums"
      ],
-     "wiki": null,
-     "discogs_id": null,
+     "wiki": "Shadow Wilson",
+     "discogs_id": 372362,
      "namesake": false
     },
     {
@@ -13949,7 +13753,37 @@
       "piano"
      ],
      "wiki": "Thelonious Monk",
-     "discogs_id": null,
+     "discogs_id": 145256,
+     "namesake": false
+    },
+    {
+     "musician": "coleman-hawkins",
+     "name": "Coleman Hawkins",
+     "instruments": [
+      "tenor saxophone"
+     ],
+     "wiki": "Coleman Hawkins",
+     "discogs_id": 251769,
+     "namesake": false
+    },
+    {
+     "musician": "john-coltrane",
+     "name": "John Coltrane",
+     "instruments": [
+      "tenor saxophone"
+     ],
+     "wiki": "John Coltrane",
+     "discogs_id": 97545,
+     "namesake": false
+    },
+    {
+     "musician": "ray-copeland",
+     "name": "Ray Copeland",
+     "instruments": [
+      "trumpet"
+     ],
+     "wiki": null,
+     "discogs_id": 258087,
      "namesake": false
     }
    ]
@@ -15282,24 +15116,60 @@
    "year": 1954,
    "year_to": 1954,
    "status": "ok",
-   "source": "discogs",
-   "wikipedia": [],
-   "discogs": {
-    "id": 4869491,
-    "url": "https://www.discogs.com/release/4869491-Clifford-Brown-And-Max-Roach-Clifford-Brown-And-Max-Roach",
-    "title": "Clifford Brown And Max Roach",
-    "year": 1954
-   },
+   "source": "wikipedia",
+   "wikipedia": [
+    {
+     "title": "Clifford Brown & Max Roach",
+     "url": "https://en.wikipedia.org/wiki/Clifford_Brown_&_Max_Roach",
+     "match": {
+      "how": "direct",
+      "query": "Clifford Brown & Max Roach",
+      "similarity": 1.0
+     },
+     "personnel_status": "ok"
+    }
+   ],
+   "discogs": null,
    "notes": [],
    "personnel": [
     {
-     "musician": "george-morrow",
+     "musician": "clifford-brown",
+     "name": "Clifford Brown",
+     "instruments": [
+      "trumpet"
+     ],
+     "wiki": "Clifford Brown",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "harold-land",
+     "name": "Harold Land",
+     "instruments": [
+      "tenor saxophone"
+     ],
+     "wiki": "Harold Land",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "richie-powell",
+     "name": "Richie Powell",
+     "instruments": [
+      "piano"
+     ],
+     "wiki": "Richie Powell",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "george-morrow-bassist",
      "name": "George Morrow",
      "instruments": [
       "bass"
      ],
-     "wiki": null,
-     "discogs_id": 259080,
+     "wiki": "George Morrow (bassist)",
+     "discogs_id": null,
      "namesake": false
     },
     {
@@ -15309,37 +15179,7 @@
       "drums"
      ],
      "wiki": "Max Roach",
-     "discogs_id": 229498,
-     "namesake": false
-    },
-    {
-     "musician": "richie-powell",
-     "name": "Richie Powell",
-     "instruments": [
-      "piano"
-     ],
-     "wiki": null,
-     "discogs_id": 259083,
-     "namesake": false
-    },
-    {
-     "musician": "harold-land-x",
-     "name": "Harold Land",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": null,
-     "discogs_id": 259079,
-     "namesake": false
-    },
-    {
-     "musician": "clifford-brown",
-     "name": "Clifford Brown",
-     "instruments": [
-      "trumpet"
-     ],
-     "wiki": null,
-     "discogs_id": 259082,
+     "discogs_id": null,
      "namesake": false
     }
    ]
@@ -15432,7 +15272,7 @@
      "instruments": [
       "trumpet"
      ],
-     "wiki": null,
+     "wiki": "Clifford Brown",
      "discogs_id": 259082,
      "namesake": false
     },
@@ -15924,7 +15764,7 @@
      "instruments": [
       "bass"
      ],
-     "wiki": "Wilbur Ware",
+     "wiki": null,
      "discogs_id": 258089,
      "namesake": false
     },
@@ -16594,7 +16434,7 @@
      "namesake": false
     },
     {
-     "musician": "billy-higgins-x",
+     "musician": "billy-higgins",
      "name": "Billy Higgins",
      "instruments": [
       "drums"
@@ -17535,12 +17375,12 @@
      "namesake": false
     },
     {
-     "musician": "george-morrow",
+     "musician": "george-morrow-bassist",
      "name": "George Morrow",
      "instruments": [
       "bass"
      ],
-     "wiki": null,
+     "wiki": "George Morrow (bassist)",
      "discogs_id": 259080,
      "namesake": false
     },
@@ -17560,7 +17400,7 @@
      "instruments": [
       "trumpet"
      ],
-     "wiki": null,
+     "wiki": "Clifford Brown",
      "discogs_id": 259082,
      "namesake": false
     },
@@ -17600,17 +17440,17 @@
      "instruments": [
       "piano"
      ],
-     "wiki": null,
+     "wiki": "Richie Powell",
      "discogs_id": 259083,
      "namesake": false
     },
     {
-     "musician": "harold-land-x",
+     "musician": "harold-land",
      "name": "Harold Land",
      "instruments": [
       "tenor saxophone"
      ],
-     "wiki": null,
+     "wiki": "Harold Land",
      "discogs_id": 259079,
      "namesake": false
     },
@@ -17837,12 +17677,12 @@
      "namesake": false
     },
     {
-     "musician": "ray-copeland-musician",
+     "musician": "ray-copeland",
      "name": "Ray Copeland",
      "instruments": [
       "trumpet"
      ],
-     "wiki": "Ray Copeland (musician)",
+     "wiki": null,
      "discogs_id": 258087,
      "namesake": false
     },
@@ -18611,7 +18451,7 @@
      "namesake": false
     },
     {
-     "musician": "billy-higgins-x",
+     "musician": "billy-higgins",
      "name": "Billy Higgins",
      "instruments": [
       "drums"
@@ -18878,7 +18718,7 @@
      "namesake": false
     },
     {
-     "musician": "billy-higgins-x",
+     "musician": "billy-higgins",
      "name": "Billy Higgins",
      "instruments": [
       "drums"
@@ -19307,7 +19147,7 @@
      "instruments": [
       "alto saxophone"
      ],
-     "wiki": "Gigi Gryce",
+     "wiki": null,
      "discogs_id": 258088,
      "namesake": false
     },
@@ -19654,12 +19494,12 @@
      "namesake": false
     },
     {
-     "musician": "ray-copeland-musician",
+     "musician": "ray-copeland",
      "name": "Ray Copeland",
      "instruments": [
       "trumpet"
      ],
-     "wiki": "Ray Copeland (musician)",
+     "wiki": null,
      "discogs_id": 258087,
      "namesake": false
     },

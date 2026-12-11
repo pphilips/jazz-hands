@@ -1,11 +1,13 @@
 {
-  "_comment": "Map an album's rank in the New Yorker list to the Wikipedia page(s) to use, or null to skip it. Leave an album out to let the scraper search. Use this when data/failures.json shows a miss or a wrong match.",
+  "_comment": "Map an album's rank in the New Yorker list to the Wikipedia page(s) to use, or null to skip Wikipedia for it (Discogs is still tried). Leave an album out to let the scraper search.",
   "_notes": {
     "3": "The list names Sony's 2006 box; Wikipedia covers the same sessions as 'Hot Fives & Sevens'.",
     "24": "Guess: 'The Complete Atomic Basie' (1994) is the CD reissue of the 1958 LP 'The Atomic Mr. Basie' plus bonus tracks.",
-    "25": "Guess: the list's 1999 'At Carnegie Hall—1938—Complete' is the full edition of this 1938 concert."
+    "25": "Guess: the list's 1999 'At Carnegie Hall—1938—Complete' is the full edition of this 1938 concert.",
+    "39": "Search matched the 15-CD 'Complete Riverside Recordings' box, which is the wrong record; use Discogs instead."
   },
   "3": "Hot Fives & Sevens",
   "24": "The Atomic Mr. Basie",
-  "25": "The Famous 1938 Carnegie Hall Jazz Concert"
+  "25": "The Famous 1938 Carnegie Hall Jazz Concert",
+  "39": null
 }

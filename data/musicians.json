@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:01:15Z",
+ "built": "2026-12-11T06:01:51Z",
  "musicians": [
   {
    "id": "max-roach",
@@ -17,7 +17,6 @@
     "033-bird-the-complete-charlie-parker-on-verv",
     "035-town-hall-new-york-city-june-22-1945",
     "037-genius-of-modern-music-vol-1",
-    "039-thelonious-monk-with-john-coltrane-the-c",
     "041-the-complete-birth-of-the-cool",
     "046-the-amazing-bud-powell-vol-1",
     "050-clifford-brown-max-roach",
@@ -26,7 +25,7 @@
     "061-that-s-him",
     "070-first-issue-the-dinah-washington-story"
    ],
-   "album_count": 14,
+   "album_count": 13,
    "name_variants": []
   },
   {
@@ -68,13 +67,12 @@
     "029-the-genius-of-the-electric-guitar",
     "033-bird-the-complete-charlie-parker-on-verv",
     "036-the-complete-rca-victor-recordings-1947-",
-    "039-thelonious-monk-with-john-coltrane-the-c",
     "041-the-complete-birth-of-the-cool",
     "042-bags-groove",
     "048-django",
     "080-our-man-in-paris"
    ],
-   "album_count": 10,
+   "album_count": 9,
    "name_variants": []
   },
   {
@@ -280,26 +278,6 @@
    "name_variants": []
   },
   {
-   "id": "sonny-rollins",
-   "name": "Sonny Rollins",
-   "wikipedia": "https://en.wikipedia.org/wiki/Sonny_Rollins",
-   "primary_family": "Saxophone",
-   "instruments": [
-    "tenor saxophone"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c",
-    "042-bags-groove",
-    "046-the-amazing-bud-powell-vol-1",
-    "056-saxophone-colossus",
-    "057-night-at-the-village-vanguard",
-    "058-sonny-meets-hawk",
-    "061-that-s-him"
-   ],
-   "album_count": 7,
-   "name_variants": []
-  },
-  {
    "id": "buck-clayton",
    "name": "Buck Clayton",
    "wikipedia": "https://en.wikipedia.org/wiki/Buck_Clayton",
@@ -454,6 +432,25 @@
     "022-kansas-city-swing",
     "032-the-complete-savoy-and-dial-sessions",
     "035-town-hall-new-york-city-june-22-1945"
+   ],
+   "album_count": 6,
+   "name_variants": []
+  },
+  {
+   "id": "sonny-rollins",
+   "name": "Sonny Rollins",
+   "wikipedia": "https://en.wikipedia.org/wiki/Sonny_Rollins",
+   "primary_family": "Saxophone",
+   "instruments": [
+    "tenor saxophone"
+   ],
+   "albums": [
+    "042-bags-groove",
+    "046-the-amazing-bud-powell-vol-1",
+    "056-saxophone-colossus",
+    "057-night-at-the-village-vanguard",
+    "058-sonny-meets-hawk",
+    "061-that-s-him"
    ],
    "album_count": 6,
    "name_variants": []
@@ -909,25 +906,6 @@
     "037-genius-of-modern-music-vol-1",
     "042-bags-groove",
     "048-django"
-   ],
-   "album_count": 5,
-   "name_variants": []
-  },
-  {
-   "id": "paul-chambers",
-   "name": "Paul Chambers",
-   "wikipedia": "https://en.wikipedia.org/wiki/Paul_Chambers",
-   "primary_family": "Bass",
-   "instruments": [
-    "bass",
-    "double bass"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c",
-    "043-kind-of-blue",
-    "056-saxophone-colossus",
-    "061-that-s-him",
-    "086-smokin-at-the-half-note"
    ],
    "album_count": 5,
    "name_variants": []
@@ -1409,6 +1387,24 @@
    "name_variants": []
   },
   {
+   "id": "paul-chambers",
+   "name": "Paul Chambers",
+   "wikipedia": "https://en.wikipedia.org/wiki/Paul_Chambers",
+   "primary_family": "Bass",
+   "instruments": [
+    "bass",
+    "double bass"
+   ],
+   "albums": [
+    "043-kind-of-blue",
+    "056-saxophone-colossus",
+    "061-that-s-him",
+    "086-smokin-at-the-half-note"
+   ],
+   "album_count": 4,
+   "name_variants": []
+  },
+  {
    "id": "roy-eldridge",
    "name": "Roy Eldridge",
    "wikipedia": "https://en.wikipedia.org/wiki/Roy_Eldridge",
@@ -1544,7 +1540,7 @@
    "name_variants": []
   },
   {
-   "id": "billy-higgins-x",
+   "id": "billy-higgins",
    "name": "Billy Higgins",
    "wikipedia": null,
    "primary_family": "Drums",
@@ -1695,25 +1691,9 @@
    "name_variants": []
   },
   {
-   "id": "clark-terry",
-   "name": "Clark Terry",
-   "wikipedia": "https://en.wikipedia.org/wiki/Clark_Terry",
-   "primary_family": "Trumpet",
-   "instruments": [
-    "trumpet"
-   ],
-   "albums": [
-    "015-ellington-at-newport-1956",
-    "039-thelonious-monk-with-john-coltrane-the-c",
-    "070-first-issue-the-dinah-washington-story"
-   ],
-   "album_count": 3,
-   "name_variants": []
-  },
-  {
    "id": "clifford-brown",
    "name": "Clifford Brown",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Clifford_Brown",
    "primary_family": "Trumpet",
    "instruments": [
     "trumpet"
@@ -2290,9 +2270,9 @@
    "name_variants": []
   },
   {
-   "id": "ray-copeland-musician",
+   "id": "ray-copeland",
    "name": "Ray Copeland",
-   "wikipedia": "https://en.wikipedia.org/wiki/Ray_Copeland_(musician)",
+   "wikipedia": null,
    "primary_family": "Trumpet",
    "instruments": [
     "trumpet"
@@ -2981,22 +2961,6 @@
    "name_variants": []
   },
   {
-   "id": "charlie-rouse",
-   "name": "Charlie Rouse",
-   "wikipedia": "https://en.wikipedia.org/wiki/Charlie_Rouse",
-   "primary_family": "Saxophone",
-   "instruments": [
-    "tenor sax",
-    "tenor saxophone"
-   ],
-   "albums": [
-    "038-live-at-the-it-club-1964",
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ],
-   "album_count": 2,
-   "name_variants": []
-  },
-  {
    "id": "chick-corea",
    "name": "Chick Corea",
    "wikipedia": "https://en.wikipedia.org/wiki/Chick_Corea",
@@ -3052,6 +3016,21 @@
    "albums": [
     "002-king-oliver-s-creole-jazz-band-the-compl",
     "007-the-essential-bessie-smith"
+   ],
+   "album_count": 2,
+   "name_variants": []
+  },
+  {
+   "id": "clark-terry",
+   "name": "Clark Terry",
+   "wikipedia": "https://en.wikipedia.org/wiki/Clark_Terry",
+   "primary_family": "Trumpet",
+   "instruments": [
+    "trumpet"
+   ],
+   "albums": [
+    "015-ellington-at-newport-1956",
+    "070-first-issue-the-dinah-washington-story"
    ],
    "album_count": 2,
    "name_variants": []
@@ -3406,21 +3385,6 @@
    "name_variants": []
   },
   {
-   "id": "ernie-henry",
-   "name": "Ernie Henry",
-   "wikipedia": "https://en.wikipedia.org/wiki/Ernie_Henry",
-   "primary_family": "Saxophone",
-   "instruments": [
-    "alto saxophone"
-   ],
-   "albums": [
-    "036-the-complete-rca-victor-recordings-1947-",
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ],
-   "album_count": 2,
-   "name_variants": []
-  },
-  {
    "id": "ernie-powell",
    "name": "Ernie Powell",
    "wikipedia": null,
@@ -3548,9 +3512,9 @@
    "name_variants": []
   },
   {
-   "id": "george-morrow",
+   "id": "george-morrow-bassist",
    "name": "George Morrow",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/George_Morrow_(bassist)",
    "primary_family": "Bass",
    "instruments": [
     "bass"
@@ -3565,7 +3529,7 @@
   {
    "id": "gigi-gryce",
    "name": "Gigi Gryce",
-   "wikipedia": "https://en.wikipedia.org/wiki/Gigi_Gryce",
+   "wikipedia": null,
    "primary_family": "Saxophone",
    "instruments": [
     "alto saxophone"
@@ -3639,9 +3603,9 @@
    "name_variants": []
   },
   {
-   "id": "harold-land-x",
+   "id": "harold-land",
    "name": "Harold Land",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Harold_Land",
    "primary_family": "Saxophone",
    "instruments": [
     "tenor saxophone"
@@ -4468,21 +4432,6 @@
    "name_variants": []
   },
   {
-   "id": "oscar-pettiford",
-   "name": "Oscar Pettiford",
-   "wikipedia": "https://en.wikipedia.org/wiki/Oscar_Pettiford",
-   "primary_family": "Bass",
-   "instruments": [
-    "bass"
-   ],
-   "albums": [
-    "018-the-bebop-years",
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ],
-   "album_count": 2,
-   "name_variants": []
-  },
-  {
    "id": "otto-hardwick",
    "name": "Otto Hardwick",
    "wikipedia": "https://en.wikipedia.org/wiki/Otto_Hardwick",
@@ -4718,7 +4667,7 @@
   {
    "id": "richie-powell",
    "name": "Richie Powell",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Richie_Powell",
    "primary_family": "Piano & keys",
    "instruments": [
     "piano"
@@ -4801,6 +4750,21 @@
    "albums": [
     "066-beauty-is-a-rare-thing-the-complete-atla",
     "077-the-complete-village-vanguard-recordings"
+   ],
+   "album_count": 2,
+   "name_variants": []
+  },
+  {
+   "id": "shadow-wilson",
+   "name": "Shadow Wilson",
+   "wikipedia": "https://en.wikipedia.org/wiki/Shadow_Wilson",
+   "primary_family": "Drums",
+   "instruments": [
+    "drums"
+   ],
+   "albums": [
+    "037-genius-of-modern-music-vol-1",
+    "039-thelonious-monk-with-john-coltrane-the-c"
    ],
    "album_count": 2,
    "name_variants": []
@@ -5077,7 +5041,7 @@
   {
    "id": "wilbur-ware",
    "name": "Wilbur Ware",
-   "wikipedia": "https://en.wikipedia.org/wiki/Wilbur_Ware",
+   "wikipedia": null,
    "primary_family": "Bass",
    "instruments": [
     "bass"
@@ -6700,20 +6664,6 @@
    "name_variants": []
   },
   {
-   "id": "billy-higgins",
-   "name": "Billy Higgins",
-   "wikipedia": null,
-   "primary_family": "Drums",
-   "instruments": [
-    "drums"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ],
-   "album_count": 1,
-   "name_variants": []
-  },
-  {
    "id": "billy-hill",
    "name": "Billy Hill",
    "wikipedia": null,
@@ -7612,6 +7562,20 @@
    ],
    "albums": [
     "070-first-issue-the-dinah-washington-story"
+   ],
+   "album_count": 1,
+   "name_variants": []
+  },
+  {
+   "id": "charlie-rouse",
+   "name": "Charlie Rouse",
+   "wikipedia": "https://en.wikipedia.org/wiki/Charlie_Rouse",
+   "primary_family": "Saxophone",
+   "instruments": [
+    "tenor sax"
+   ],
+   "albums": [
+    "038-live-at-the-it-club-1964"
    ],
    "album_count": 1,
    "name_variants": []
@@ -9011,6 +8975,20 @@
    "name_variants": []
   },
   {
+   "id": "ernie-henry",
+   "name": "Ernie Henry",
+   "wikipedia": null,
+   "primary_family": "Saxophone",
+   "instruments": [
+    "alto saxophone"
+   ],
+   "albums": [
+    "036-the-complete-rca-victor-recordings-1947-"
+   ],
+   "album_count": 1,
+   "name_variants": []
+  },
+  {
    "id": "ernie-royal",
    "name": "Ernie Royal",
    "wikipedia": null,
@@ -10026,20 +10004,6 @@
    ],
    "albums": [
     "040-intuition"
-   ],
-   "album_count": 1,
-   "name_variants": []
-  },
-  {
-   "id": "harold-land",
-   "name": "Harold Land",
-   "wikipedia": null,
-   "primary_family": "Saxophone",
-   "instruments": [
-    "tenor saxophone"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
    ],
    "album_count": 1,
    "name_variants": []
@@ -11667,20 +11631,6 @@
    "name_variants": []
   },
   {
-   "id": "joe-gordon",
-   "name": "Joe Gordon",
-   "wikipedia": "https://en.wikipedia.org/wiki/Joe_Gordon",
-   "primary_family": "Trumpet",
-   "instruments": [
-    "trumpet"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ],
-   "album_count": 1,
-   "name_variants": []
-  },
-  {
    "id": "joe-harris",
    "name": "Joe Harris",
    "wikipedia": null,
@@ -11962,20 +11912,6 @@
    ],
    "albums": [
     "045-bitches-brew"
-   ],
-   "album_count": 1,
-   "name_variants": []
-  },
-  {
-   "id": "john-ore",
-   "name": "John Ore",
-   "wikipedia": null,
-   "primary_family": "Bass",
-   "instruments": [
-    "bass"
-   ],
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
    ],
    "album_count": 1,
    "name_variants": []
@@ -13793,6 +13729,20 @@
    "name_variants": []
   },
   {
+   "id": "oscar-pettiford",
+   "name": "Oscar Pettiford",
+   "wikipedia": null,
+   "primary_family": "Bass",
+   "instruments": [
+    "bass"
+   ],
+   "albums": [
+    "018-the-bebop-years"
+   ],
+   "album_count": 1,
+   "name_variants": []
+  },
+  {
    "id": "otis-johnson-musician",
    "name": "Otis Johnson",
    "wikipedia": "https://en.wikipedia.org/wiki/Otis_Johnson_(musician)",
@@ -14981,20 +14931,6 @@
    ],
    "albums": [
     "004-the-complete-rca-victor-recordings"
-   ],
-   "album_count": 1,
-   "name_variants": []
-  },
-  {
-   "id": "shadow-wilson",
-   "name": "Shadow Wilson",
-   "wikipedia": "https://en.wikipedia.org/wiki/Shadow_Wilson",
-   "primary_family": "Drums",
-   "instruments": [
-    "drums"
-   ],
-   "albums": [
-    "037-genius-of-modern-music-vol-1"
    ],
    "album_count": 1,
    "name_variants": []

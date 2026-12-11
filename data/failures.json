@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:01:15Z",
+ "built": "2026-12-11T06:01:51Z",
  "failures": [
   {
    "stage": "wikipedia",
@@ -329,13 +329,10 @@
    ]
   },
   {
-   "stage": "review",
+   "stage": "wikipedia",
    "rank": 39,
    "album": "#39 Thelonious Monk – Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings",
-   "reason": "matched by search or fuzzy title; check it",
-   "pages": [
-    "Thelonious Monk: The Complete Riverside Recordings"
-   ]
+   "reason": "Wikipedia skipped by overrides.json"
   },
   {
    "stage": "wikipedia",
@@ -384,13 +381,12 @@
    "stage": "wikipedia",
    "rank": 49,
    "album": "#49 Art Tatum – The Best of the Pablo Solo Masterpieces",
-   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
-  },
-  {
-   "stage": "wikipedia",
-   "rank": 50,
-   "album": "#50 Clifford Brown and Max Roach – Clifford Brown & Max Roach",
-   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Best of the Pablo Solo Masterpieces (Art Tatum album): no page",
+    "The Best of the Pablo Solo Masterpieces (album): no page",
+    "The Best of the Pablo Solo Masterpieces: no page"
+   ]
   },
   {
    "stage": "wikipedia",
@@ -876,6 +872,13 @@
   },
   {
    "stage": "review",
+   "rank": 39,
+   "album": "#39 Thelonious Monk – Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/25598215-Thelonious-Monk-With-John-Coltrane-The-Complete-1957-Riverside-Recordings"
+  },
+  {
+   "stage": "review",
    "rank": 40,
    "album": "#40 Lennie Tristano and Warne Marsh – Intuition",
    "reason": "personnel from Discogs (Wikipedia had none); check the release",
@@ -901,13 +904,6 @@
    "album": "#49 Art Tatum – The Best of the Pablo Solo Masterpieces",
    "reason": "personnel from Discogs (Wikipedia had none); check the release",
    "discogs": "https://www.discogs.com/release/35046014-Art-Tatum-The-Best-Of-The-Complete-Pablo-Solo-Masterpieces"
-  },
-  {
-   "stage": "review",
-   "rank": 50,
-   "album": "#50 Clifford Brown and Max Roach – Clifford Brown & Max Roach",
-   "reason": "personnel from Discogs (Wikipedia had none); check the release",
-   "discogs": "https://www.discogs.com/release/4869491-Clifford-Brown-And-Max-Roach-Clifford-Brown-And-Max-Roach"
   },
   {
    "stage": "review",
@@ -1276,12 +1272,6 @@
    "rank": 30,
    "album": "#30 James P. Johnson – The Original James P. Johnson: 1942-1945 Piano Solos",
    "reason": "leader James P. Johnson missing from source credits; added from the list"
-  },
-  {
-   "stage": "review",
-   "rank": 39,
-   "album": "#39 Thelonious Monk – Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings",
-   "reason": "leader Thelonious Monk missing from source credits; added from the list"
   },
   {
    "stage": "review",
@@ -1963,30 +1953,6 @@
    "reason": "no Wikipedia link or Discogs id; identified by name only",
    "albums": [
     "037-genius-of-modern-music-vol-1"
-   ]
-  },
-  {
-   "stage": "names",
-   "name": "Harold Land",
-   "reason": "no Wikipedia link or Discogs id; identified by name only",
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ]
-  },
-  {
-   "stage": "names",
-   "name": "John Ore",
-   "reason": "no Wikipedia link or Discogs id; identified by name only",
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
-   ]
-  },
-  {
-   "stage": "names",
-   "name": "Billy Higgins",
-   "reason": "no Wikipedia link or Discogs id; identified by name only",
-   "albums": [
-    "039-thelonious-monk-with-john-coltrane-the-c"
    ]
   },
   {
