@@ -380,7 +380,9 @@
     } else {
       // At rest, the lines between players you follow carry the story.
       const ties = lit.filter((l) => l.source.explored && l.target.explored);
-      stroke(lit.filter((l) => !(l.source.explored && l.target.explored) && l.weight > 1), "rgba(90,90,96,0.22)", 0.9 / Math.sqrt(k));
+      // Every shared record gets a faint line; repeat partners get a stronger one.
+      stroke(lit.filter((l) => l.weight === 1 && !(l.source.explored && l.target.explored)), "rgba(110,110,116,0.2)", 0.6 / Math.sqrt(k));
+      stroke(lit.filter((l) => l.weight > 1 && !(l.source.explored && l.target.explored)), "rgba(80,80,86,0.38)", 1.1 / Math.sqrt(k));
       for (const l of ties) stroke([l], "rgba(23,23,26,0.75)", Math.min(6, 1 + l.weight * 0.6) / Math.sqrt(k));
     }
 
