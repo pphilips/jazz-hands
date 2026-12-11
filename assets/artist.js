@@ -729,20 +729,43 @@
     rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); renderRail();
     search.focus();
   }
-  // Feeling lucky: start fresh from a player picked at random, weighted by
-  // how many records they're on (among the 5,000 busiest in the index).
-  let luckyList = null;
+  // Feeling lucky: start fresh from a random player. Each player has a fame
+  // percentile among those who debuted around the same time; the slider sets
+  // how far up that scale to look, from deep cuts (around the 50th) to
+  // Ken Burns (the top 0.3%), and a player is drawn evenly from there, so
+  // decades with more players come up more often.
+  let luckyData = null;
+  let depth = store.get("jh:depth"); if (typeof depth !== "number") depth = 0.5;
   async function lucky() {
     if (busy) return;
-    try { luckyList = luckyList || (await getJSON("lucky.json")); } catch { return toast("Couldn’t load the lucky list."); }
-    const total = luckyList.reduce((t, x) => t + x[1], 0);
-    let r = Math.random() * total, pick = luckyList[0][0];
-    for (const [pid, w] of luckyList) { r -= w; if (r <= 0) { pick = pid; break; } }
+    try { luckyData = luckyData || (await getJSON("lucky.json")); } catch { return toast("Couldn’t load the lucky list."); }
+    const bins = luckyData.bins, B = bins.length;
+    const tail = Math.exp(Math.log(0.5) + depth * (Math.log(0.003) - Math.log(0.5)));
+    const g = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    let bin = Math.min(B - 1, Math.max(0, Math.floor((1 - tail * Math.exp(0.5 * g)) * B)));
+    while (!bins[bin].length && bin > 0) bin--;
+    const pick = bins[bin][Math.floor(Math.random() * bins[bin].length)];
     explored = [];
     rebuild(); clearSelection();
     await expand(pick);
     setTimeout(() => zoomToFit(700), 1100);
   }
+  const luckyPop = $("lucky-pop"), depthEl = $("depth");
+  depthEl.value = Math.round(depth * 100);
+  depthEl.addEventListener("input", () => { depth = depthEl.value / 100; store.set("jh:depth", depth); });
+  function placeLuckyPop() {
+    const b = $("lucky").getBoundingClientRect();
+    luckyPop.style.top = b.bottom + 8 + "px";
+    luckyPop.style.left = Math.max(8, Math.min(window.innerWidth - luckyPop.offsetWidth - 8, b.right - luckyPop.offsetWidth)) + "px";
+  }
+  function toggleLuckyPop(show = luckyPop.hidden) {
+    luckyPop.hidden = !show;
+    $("lucky").setAttribute("aria-expanded", String(show));
+    if (show) placeLuckyPop();
+  }
+  document.addEventListener("pointerdown", (e) => { if (!luckyPop.hidden && !luckyPop.contains(e.target) && !$("lucky").contains(e.target)) toggleLuckyPop(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !luckyPop.hidden) toggleLuckyPop(false); });
+  window.addEventListener("resize", () => { if (!luckyPop.hidden) placeLuckyPop(); });
   // Drop one followed player from the graph (any of them, not just the last).
   function removeFollowed(id) {
     if (busy || !explored.includes(id)) return;
@@ -1064,7 +1087,8 @@
   loadSim(true);
   renderTrail(); renderLegend(); renderRail();
   $("start-over").addEventListener("click", startOver);
-  $("lucky").addEventListener("click", lucky);
+  $("lucky").addEventListener("click", () => toggleLuckyPop());
+  $("roll").addEventListener("click", lucky);
   $("empty-lucky").addEventListener("click", lucky);
   $("copy-link").addEventListener("click", async () => {
     syncUrl();

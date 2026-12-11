@@ -167,3 +167,8 @@
   .panel .chip { height: 32px; }
   .figs { margin-top: 8px; }
 }
+.lucky-pop { position: fixed; z-index: 40; width: 240px; padding: 14px 16px 16px; background: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+.lucky-pop .lp-title { display: block; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 10px; }
+.lucky-pop input[type=range] { width: 100%; accent-color: var(--ink); }
+.lucky-pop .lp-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin: 2px 0 12px; }
+.lucky-pop #roll { width: 100%; }
