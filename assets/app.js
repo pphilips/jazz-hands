@@ -380,7 +380,13 @@
     computeFocus();
     renderPanel();
     renderRail();
-    if (center) centerOn(n, Math.max(transform.k, 1.6));
+    // Frame the musician and their bandmates in the space the panel leaves free.
+    // Wait a frame so the panel (a bottom sheet on phones) has its real size.
+    requestAnimationFrame(() => {
+      if (selected !== n) return;
+      const group = nodes.filter((m) => focusSet.has(m.id));
+      group.length > 1 ? fitNodes(group, 700, n) : centerOn(n, Math.max(transform.k, 1.6));
+    });
     draw();
   }
 
@@ -418,12 +424,19 @@
       .call(zoom.transform, d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-n.x, -n.y));
   }
 
-  function fitNodes(list, duration = 650) {
+  // Zoom so every node in list fits the free box. With a center node, keep it
+  // in the middle and size the view by its farthest bandmate.
+  function fitNodes(list, duration = 650, center = null) {
     if (!list.length) return;
-    const b = freeBox(), pad = 50;
-    const [x0, x1] = d3.extent(list, (n) => n.x), [y0, y1] = d3.extent(list, (n) => n.y);
-    const k = Math.max(0.3, Math.min(2.5, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
-    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    const b = freeBox(), pad = 44;
+    let [x0, x1] = d3.extent(list, (n) => n.x), [y0, y1] = d3.extent(list, (n) => n.y);
+    if (center) {
+      const dx = Math.max(center.x - x0, x1 - center.x), dy = Math.max(center.y - y0, y1 - center.y);
+      [x0, x1, y0, y1] = [center.x - dx, center.x + dx, center.y - dy, center.y + dy];
+    }
+    const padY = Math.min(pad, (b.y1 - b.y0) / 5) + 10; // room for labels above dots
+    const k = Math.max(0.3, Math.min(3, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - padY * 2) / (y1 - y0 || 1))));
+    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 6).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     d3.select(canvas).transition().duration(duration).call(zoom.transform, t);
   }
 

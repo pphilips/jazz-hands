@@ -307,7 +307,7 @@ h1 {
   #play { padding: 0 10px; }
   .panel {
     top: auto; left: 0; right: 0; bottom: var(--rail-h);
-    width: auto; max-height: 40%;
+    width: auto; max-height: 36%;
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -10px 30px rgba(0,0,0,.16);
   }
