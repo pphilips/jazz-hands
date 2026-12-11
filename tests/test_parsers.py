@@ -152,3 +152,19 @@ def test_title_similarity():
     assert title_similarity("Bags’ Groove", "Bags' Groove") == 1.0
     assert title_similarity("Kind of Blue", "Kind of Blue (album)") == 1.0
     assert title_similarity("King Oliver's Creole Jazz Band: The Complete Set", "Jazz") < 0.6
+
+
+# --- Discogs fallback -----------------------------------------------------------
+
+def test_discogs_credits():
+    from discogs import credits_from_release
+    rel = {"extraartists": [
+        {"name": "Charlie Parker", "role": "Alto Saxophone", "id": 1},
+        {"name": "Teddy Reig", "role": "Producer", "id": 3},
+        {"name": "Bill Evans (2)", "role": "Saxophone [Tenor]", "id": 4},
+        {"name": "Rudy Van Gelder", "role": "Engineer [Recording], Remastered By", "id": 5},
+    ]}
+    cs = credits_from_release(rel)
+    assert [c["name"] for c in cs] == ["Charlie Parker", "Bill Evans"]
+    assert cs[1]["instruments"] == ["tenor saxophone"] and cs[1]["namesake"]
+    assert not cs[0]["namesake"]

@@ -223,7 +223,9 @@ def _find_one(wiki: Wiki, title: str, entry: dict, leader_names: list[str]):
             page["match"] = {"how": "direct", "query": g, "similarity": round(sim, 2)}
             return page, tried
         tried.append(f"{g} -> {page['title']}: {why or f'title similarity {sim:.2f}'}")
-    for query in (f'{plain} {artist} album', f'"{plain}" {artist}', plain):
+    # One search per title: Wikipedia rate-limits shared cloud IPs hard, and
+    # extra query variants rarely found anything the first one missed.
+    for query in (f"{plain} {artist} album",):
         for hit in wiki.search(query):
             if hit in seen:
                 continue

@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import newyorker  # noqa: E402
 from normalize import clean_display_name, instrument_family, name_key, slug  # noqa: E402
+from discogs import Discogs, DiscogsUnavailable, find_release  # noqa: E402
 from wikipedia import USER_AGENT, Wiki, find_album_page, parse_personnel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +61,7 @@ def load_overrides() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--no-discogs", action="store_true", help="skip the Discogs fallback")
     ap.add_argument("--limit", type=int, help="only process the first N albums (debugging)")
     args = ap.parse_args()
     cache = None if args.no_cache else ROOT / ".cache"
@@ -129,6 +131,8 @@ def main() -> int:
                 c["source_page"] = page["title"]
             album["personnel"].extend(credits)
         album["status"] = "ok" if "ok" in statuses else statuses[0]
+        if album["status"] == "ok":
+            album["source"] = "wikipedia"
         if album["status"] != "ok":
             failures.append({"stage": "personnel", "rank": album["rank"], "album": label,
                              "reason": album["status"],
@@ -140,6 +144,10 @@ def main() -> int:
                              "pages": [w["title"] for w in album["wikipedia"]]})
         log(f"  {album['status']:<24} {label} -> {', '.join(w['title'] for w in album['wikipedia'])}"
             f" ({len(album['personnel'])} musicians)")
+
+    # 2b. Discogs fallback -----------------------------------------------------
+    if not args.no_discogs:
+        discogs_fallback(albums, cache, failures)
 
     # 3. Musicians ----------------------------------------------------------
     musicians = build_musicians(albums, wiki, failures)
@@ -160,7 +168,9 @@ def main() -> int:
             "year": a["year"],
             "year_to": a["year_to"],
             "status": a["status"],
+            "source": a.get("source"),
             "wikipedia": a["wikipedia"],
+            "discogs": a.get("discogs"),
             "notes": a["notes"],
             "personnel": [
                 {"musician": c["musician_id"], "name": c["name"], "instruments": c["instruments"]}
@@ -179,6 +189,47 @@ def main() -> int:
     log(f"\n{ok}/{len(albums)} albums with personnel, {len(musicians)} musicians, "
         f"{len(failures)} entries in data/failures.json")
     return 0
+
+
+def discogs_fallback(albums: list[dict], cache: Path | None, failures: list[dict]) -> None:
+    """Fill albums that Wikipedia couldn't cover from Discogs release credits."""
+    todo = [a for a in albums if a["status"] != "ok" and a["status"] != "skipped (override)"]
+    if not todo:
+        return
+    dg = Discogs(cache / "discogs" if cache else None)
+    log(f"\nDiscogs fallback for {len(todo)} albums")
+    for album in todo:
+        label = f"#{album['rank']} {album['artist']} – {album['title']}"
+        try:
+            release, tried = find_release(dg, album, album["leaders"])
+        except DiscogsUnavailable as exc:
+            log(f"  Discogs unavailable, skipping the fallback: {exc}")
+            failures.append({"stage": "discogs", "reason": "Discogs unavailable; fallback skipped", "detail": str(exc)})
+            return
+        except requests.RequestException as exc:
+            failures.append({"stage": "discogs", "rank": album["rank"], "album": label,
+                             "reason": "request failed", "detail": str(exc)})
+            continue
+        if not release or not release["_credits"]:
+            failures.append({"stage": "discogs", "rank": album["rank"], "album": label,
+                             "reason": "no Discogs release with personnel credits", "tried": tried})
+            log(f"  miss  {label}")
+            continue
+        album["personnel"] = release["_credits"]
+        for c in album["personnel"]:
+            c["source_page"] = f"discogs:{release['id']}"
+        album["discogs"] = {
+            "id": release["id"],
+            "url": release.get("uri") or f"https://www.discogs.com/release/{release['id']}",
+            "title": release.get("title"),
+            "year": release.get("year"),
+        }
+        album["status"] = "ok"
+        album["source"] = "discogs"
+        failures.append({"stage": "review", "rank": album["rank"], "album": label,
+                         "reason": "personnel from Discogs (Wikipedia had none); check the release",
+                         "discogs": album["discogs"]["url"]})
+        log(f"  ok    {label} -> discogs {release['id']} ({len(album['personnel'])} musicians)")
 
 
 def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> list[dict]:
@@ -201,6 +252,9 @@ def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> lis
             key_to_wiki[name_key(c["wiki"].split(" (")[0])].add(c["wiki"])
 
     for c in credits:
+        if c.get("namesake"):
+            c["identity"] = f"discogs:{c['discogs_id']}"
+            continue
         if not c["wiki"]:
             cands = key_to_wiki.get(name_key(c["name"]), set())
             if len(cands) == 1:
