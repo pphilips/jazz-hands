@@ -78,6 +78,7 @@ def main() -> int:
         albums, failures = load_previous()
         wiki = Wiki(cache / "wikipedia" if cache else None)
         discogs_fallback(albums, cache, failures, args.discogs_dir)
+        add_missing_leaders(albums, failures)
         return write_outputs(albums, build_musicians(albums, wiki, failures), failures)
 
     # 1. The list -----------------------------------------------------------
@@ -165,6 +166,8 @@ def main() -> int:
     # 2b. Discogs fallback -----------------------------------------------------
     if not args.no_discogs:
         discogs_fallback(albums, cache, failures, args.discogs_dir)
+
+    add_missing_leaders(albums, failures)
 
     # 3. Musicians ----------------------------------------------------------
     musicians = build_musicians(albums, wiki, failures)
@@ -292,6 +295,41 @@ def discogs_fallback(albums: list[dict], cache: Path | None, failures: list[dict
         log(f"  ok    {label} -> discogs {release['id']} ({len(album['personnel'])} musicians)")
 
 
+# Hand-entered: the instrument of leaders whose own credit is missing from the
+# source page (Discogs often lists the headliner only as the main artist).
+LEADER_INSTRUMENTS = {
+    "Billie Holiday": ["vocals"],
+    "Charlie Christian": ["electric guitar"],
+    "James P. Johnson": ["piano"],
+    "Thelonious Monk": ["piano"],
+    "Ella Fitzgerald": ["vocals"],
+    "Abbey Lincoln": ["vocals"],
+    "Frank Sinatra": ["vocals"],
+}
+
+
+def add_missing_leaders(albums: list[dict], failures: list[dict]) -> None:
+    """The person the list credits plainly played on the record; add them
+    when the source's credits leave them out (only when we know their
+    instrument, from LEADER_INSTRUMENTS)."""
+    for a in albums:
+        if not a["personnel"]:
+            continue
+        present = {name_key(c["name"]) for c in a["personnel"]}
+        for leader in a.get("leaders") or newyorker.leaders(a["artist"]):
+            if name_key(leader) in present:
+                continue
+            label = f"#{a['rank']} {a['artist']} – {a['title']}"
+            if leader in LEADER_INSTRUMENTS:
+                a["personnel"].append({"name": leader, "wiki": None, "instruments": LEADER_INSTRUMENTS[leader],
+                                       "source_page": "list"})
+                failures.append({"stage": "review", "rank": a["rank"], "album": label,
+                                 "reason": f"leader {leader} missing from source credits; added from the list"})
+            else:
+                failures.append({"stage": "review", "rank": a["rank"], "album": label,
+                                 "reason": f"leader {leader} missing from source credits"})
+
+
 def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> list[dict]:
     """Give every credit a musician id, merging name variants.
 
@@ -311,9 +349,41 @@ def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> lis
             key_to_wiki[name_key(c["name"])].add(c["wiki"])
             key_to_wiki[name_key(c["wiki"].split(" (")[0])].add(c["wiki"])
 
+    # Discogs credits: one identity per Discogs artist id. Attach an id to a
+    # Wikipedia musician when the names match a single linked musician and
+    # they play the same kind of instrument (so the saxophonist "Bill Evans"
+    # on Discogs is not folded into the pianist). Discogs adds "(3)"-style
+    # suffixes even to famous players, so its namesake flag is not used here.
+    def families(c):
+        return {instrument_family(i) for i in c["instruments"]} - {"Other", "Arranger/leader"}
+
+    wiki_families: dict[str, set] = defaultdict(set)
     for c in credits:
-        if c.get("namesake"):
-            c["identity"] = f"discogs:{c['discogs_id']}"
+        if c["wiki"]:
+            wiki_families[c["wiki"]] |= families(c)
+    by_discogs: dict = defaultdict(list)
+    for c in credits:
+        if not c["wiki"] and c.get("discogs_id"):
+            by_discogs[c["discogs_id"]].append(c)
+    for did, group in by_discogs.items():
+        fams = set().union(*(families(c) for c in group))
+        cands = set()
+        for c in group:
+            cands |= key_to_wiki.get(name_key(c["name"]), set())
+        cands = {w for w in cands if not fams or not wiki_families[w] or fams & wiki_families[w]}
+        target = next(iter(cands)) if len(cands) == 1 else None
+        if len(cands) > 1:
+            failures.append({"stage": "names", "name": group[0]["name"], "discogs_id": did,
+                             "reason": "Discogs name matches several Wikipedia musicians; kept separate",
+                             "candidates": sorted(cands)})
+        for c in group:
+            c["identity"] = target or f"discogs:{did}"
+            if target:
+                c["wiki"] = target
+                c["merged_by_name"] = True
+
+    for c in credits:
+        if c.get("identity"):
             continue
         if not c["wiki"]:
             cands = key_to_wiki.get(name_key(c["name"]), set())
@@ -369,9 +439,9 @@ def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> lis
             "album_count": len(p["albums"]),
             "name_variants": variants,
         })
-        if not p["wiki"]:
+        if identity.startswith("name:"):
             failures.append({"stage": "names", "name": name,
-                             "reason": "no Wikipedia link; identified by name only",
+                             "reason": "no Wikipedia link or Discogs id; identified by name only",
                              "albums": p["albums"]})
     for a in albums:
         for c in a["personnel"]:

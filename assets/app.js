@@ -67,7 +67,7 @@
   const radius = (n) => 2.5 + 2.4 * Math.sqrt(n.album_count);
   // A few hubs get permanent labels so the picture has landmarks.
   const landmarks = new Set(
-    [...nodes].sort((a, b) => b.album_count - a.album_count || b.degree - a.degree).slice(0, 10).map((n) => n.id)
+    [...nodes].sort((a, b) => b.album_count - a.album_count || b.degree - a.degree).slice(0, 16).map((n) => n.id)
   );
 
   // --- DOM ----------------------------------------------------------------
@@ -180,26 +180,41 @@
     const labelled = [];
     if (focusSet) {
       const list = nodes.filter((n) => focusSet.has(n.id) && visibleGroup(n));
-      if (list.length <= 40 || k > 1.6) labelled.push(...list);
-      else labelled.push(...list.sort((a, b) => b.album_count - a.album_count).slice(0, 20));
+      labelled.push(...list);
     } else {
       for (const n of nodes) if (visibleGroup(n) && (landmarks.has(n.id) || (k > 2.2 && n.album_count > 1) || k > 3.5)) labelled.push(n);
     }
-    for (const n of labelled) label(n, fontPx);
+    // Skip labels that would collide with one already drawn (in screen px).
+    const placed = [];
+    labelled.sort((a, b) => (b === selected) - (a === selected) || b.album_count - a.album_count);
+    for (const n of labelled) {
+      const [sx, sy] = transform.apply([n.x, n.y - radius(n)]);
+      const w = ctx.measureText(n.name).width * k, h = 13;
+      const box = [sx - w / 2, sy - h - 2, sx + w / 2, sy - 2];
+      if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      placed.push(box);
+      label(n, fontPx);
+    }
     ctx.restore();
   }
 
   function strokeLinks(list, alpha, k, emphasise) {
-    // Batch by width so we draw a few paths instead of thousands.
-    const byW = d3.group(list, (l) => Math.min(l.weight, 5));
-    for (const [w, group] of byW) {
+    // Batch by width and album size so we draw a few paths instead of
+    // thousands. Links that only come from big ensembles (string sections,
+    // box sets) are fainter, so small-group partnerships stand out.
+    const bucket = (l) => Math.min(l.weight, 5) * 10 + (l.weight > 1 ? 0 : l.size > 30 ? 3 : l.size > 12 ? 2 : 1);
+    const groups = d3.group(list, bucket);
+    for (const [key, group] of groups) {
+      const w = Math.floor(key / 10), sz = key % 10;
+      const fade = emphasise ? 1 : [1, 1, 0.55, 0.25][sz];
       ctx.beginPath();
       for (const l of group) {
         ctx.moveTo(l.source.x, l.source.y);
         ctx.lineTo(l.target.x, l.target.y);
       }
       ctx.lineWidth = (0.5 + (w - 1) * 0.9) / Math.sqrt(k);
-      ctx.strokeStyle = emphasise ? `rgba(60,60,60,${alpha})` : `rgba(110,110,110,${Math.min(1, alpha * (0.8 + 0.5 * w))})`;
+      const a = Math.min(1, alpha * (0.8 + 0.5 * w) * fade);
+      ctx.strokeStyle = emphasise ? `rgba(60,60,60,${alpha})` : `rgba(110,110,110,${a})`;
       ctx.stroke();
     }
   }
