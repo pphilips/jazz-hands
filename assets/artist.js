@@ -5,7 +5,7 @@
  *
  * Data comes from the Discogs monthly data dump, pre-split into small
  * per-player files (scraper/build_player_shards.py), so following someone
- * is one static fetch. Covers need a visitor's own Discogs token.
+ * is one static fetch. Covers come from MusicBrainz/Cover Art Archive and Deezer.
  */
 (async function () {
   "use strict";
@@ -50,8 +50,10 @@
   // The Discogs data dump, split into small files: data/dump/p/<pid % shards>.json
   // holds a few dozen players, each with their records and every lineup, so
   // pulling someone in is one small fetch and no API calls.
-  const DATA = "data/dump/";
   const params = new URLSearchParams(location.search);
+  // ?data=live reads the deployed files, so a copy of the page served from a
+  // branch (for a preview) still has data.
+  const DATA = params.get("data") === "live" ? "https://pphilips.github.io/jazz-hands/data/dump/" : "data/dump/";
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -76,10 +78,10 @@
     const nm = (pid) => (sh.names[pid] || ["?"])[0];
     for (const rid of rids) {
       if (releases.has(rid)) continue;
-      const [title, year, pop, more, lineup] = sh.records[rid];
+      const [title, year, pop, more, lineup, master] = sh.records[rid];
       const leads = lineup.filter((m) => m[1]);
       releases.set(rid, {
-        id: rid, title, year: year || null, pop, more, thumb: covers.get(rid) || null,
+        id: rid, title, year: year || null, pop, more, thumb: covers.get(rid) || null, mbMaster: master || 0,
         artists: leads.map((m, i) => ({ id: m[0], name: nm(m[0]), join: i < leads.length - 1 ? "," : "" })),
         credits: lineup.filter((m) => m.length > 2).map((m) => ({ id: m[0], name: nm(m[0]), role: m.slice(2).map((i) => ROLES[i]).join(", ") })),
       });
@@ -92,9 +94,131 @@
   const canExpand = (id) => recordsOf(id) > 1;
   const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
-  // Covers aren't in the dump. With a Discogs token (kept in this browser)
-  // the page fetches thumbnails for the covers you look at, about one a second.
-  const covers = new Map(Object.entries(store.get("jh:covers") || {}).map(([k, v]) => [+k, v]));
+  // Covers aren't in the dump, so the page finds them as you look, with no key:
+  // 1. MusicBrainz, which links many albums to the exact Discogs master or
+  //    release (about 45 records per request), then the Cover Art Archive.
+  // 2. Deezer album search, kept only when title and artist both match.
+  // 3. A visitor's own Discogs token, if they saved one.
+  // Results ("" = nothing found) are kept in this browser.
+  const covers = new Map();
+  // jh:covers is the older token-only cache; its blanks don't count as "none".
+  for (const [k, v] of Object.entries(store.get("jh:covers") || {})) if (v) covers.set(+k, v);
+  for (const [k, v] of Object.entries(store.get("jh:covers2") || {})) if (v || !covers.has(+k)) covers.set(+k, v);
+  let saveT = 0;
+  const saveCovers = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set("jh:covers2", Object.fromEntries([...covers.entries()].slice(-6000))), 500); };
+  function setCover(rid, url) {
+    covers.set(rid, url);
+    saveCovers();
+    const rel = releases.get(rid);
+    if (rel) rel.thumb = url || null;
+    for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
+    if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
+      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
+    });
+  }
+  const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
+  const fold = (s) => (s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(the|and|a|remaster(ed)?|deluxe|edition|expanded|version|mono|stereo)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+  function sameTitle(a, b) {
+    a = fold(a); b = fold(b);
+    if (!a || !b) return false;
+    if (a === b || a.includes(b) || b.includes(a)) return true;
+    const x = new Set(a.split(" ")), y = new Set(b.split(" "));
+    const both = [...x].filter((w) => y.has(w)).length;
+    return both / new Set([...x, ...y]).size >= 0.6;
+  }
+  const sameArtist = (names, other) => {
+    const o = new Set(fold(other).split(" "));
+    return names.some((n) => fold(cleanName(n)).split(" ").some((w) => w.length > 2 && o.has(w)));
+  };
+
+  const pending = new Set(), mbQ = [], dzQ = [], coverQ = [];
+  let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
+  function wantCover(rid, urgent) {
+    if (covers.has(rid) || !releases.has(rid)) return;
+    if (pending.has(rid)) {
+      const i = mbQ.indexOf(rid);
+      if (!urgent || i < 0) return;
+      mbQ.splice(i, 1);
+    }
+    pending.add(rid);
+    urgent ? mbQ.unshift(rid) : mbQ.push(rid);
+    clearTimeout(mbT);
+    mbT = setTimeout(pumpMB, 250);
+  }
+  async function pumpMB() {
+    if (mbBusy) return;
+    mbBusy = true;
+    while (mbQ.length) {
+      const batch = mbQ.splice(0, 45);
+      const wait = mbLast + 1100 - Date.now();
+      if (wait > 0) await sleep(wait);
+      mbLast = Date.now();
+      const res = batch.flatMap((rid) => {
+        const m = releases.get(rid).mbMaster;
+        return [`https://www.discogs.com/release/${rid}`].concat(m ? [`https://www.discogs.com/master/${m}`] : []);
+      });
+      const url = "https://musicbrainz.org/ws/2/url?" + res.map((r) => "resource=" + encodeURIComponent(r)).join("&") + "&inc=release-rels+release-group-rels&fmt=json";
+      let found = new Map();
+      for (let tries = 0; tries < 3; tries++) {
+        try {
+          const r = await fetch(url);
+          if (r.status === 503 || r.status === 429) { await sleep(2000 * (tries + 1)); continue; }
+          if (r.ok) {
+            const data = await r.json();
+            for (const u of data.urls || (data.resource ? [data] : [])) {
+              const rel = (u.relations || []).find((x) => x["release_group"] || x["release-group"] || x.release);
+              if (!rel) continue;
+              const g = rel["release_group"] || rel["release-group"];
+              found.set(u.resource, g ? `https://coverartarchive.org/release-group/${g.id}/front-250` : `https://coverartarchive.org/release/${rel.release.id}/front-250`);
+            }
+          }
+          break;
+        } catch { await sleep(2000); }
+      }
+      for (const rid of batch) {
+        const rel = releases.get(rid);
+        const tries = [found.get(`https://www.discogs.com/master/${rel.mbMaster}`), found.get(`https://www.discogs.com/release/${rid}`)].filter(Boolean);
+        tryArt(rid, tries);
+      }
+    }
+    mbBusy = false;
+  }
+  async function tryArt(rid, urls) {
+    for (const u of urls) if (await probe(u)) { pending.delete(rid); return setCover(rid, u); }
+    dzQ.push(rid);
+    pumpDZ();
+  }
+  let jsonpN = 0;
+  const jsonp = (url) => new Promise((res) => {
+    const cb = `__jhdz${++jsonpN}`, el = document.createElement("script");
+    const done = (v) => { delete window[cb]; el.remove(); clearTimeout(t); res(v); };
+    const t = setTimeout(() => done(null), 8000);
+    window[cb] = done;
+    el.onerror = () => done(null);
+    el.src = `${url}&output=jsonp&callback=${cb}`;
+    document.head.appendChild(el);
+  });
+  async function pumpDZ() {
+    if (dzBusy) return;
+    dzBusy = true;
+    while (dzQ.length) {
+      const rid = dzQ.shift(), rel = releases.get(rid);
+      const names = rel.artists.map((a) => a.name);
+      const q = `${cleanName(names[0] || "")} ${rel.title.replace(/\([^)]*\)|\[[^\]]*\]/g, "")}`.trim();
+      const r = await jsonp(`https://api.deezer.com/search/album?limit=8&q=${encodeURIComponent(q)}`);
+      const hit = ((r && r.data) || []).find((h) => sameTitle(h.title, rel.title) && sameArtist(names, h.artist && h.artist.name));
+      pending.delete(rid);
+      if (hit && hit.cover_medium) setCover(rid, hit.cover_medium);
+      else if (live.token) { coverQ.push(rid); pumpCovers(); }
+      else if (r) setCover(rid, "");
+      await sleep(150);
+    }
+    dzBusy = false;
+  }
+
+  // Last resort: a visitor's own Discogs token, about one record a second.
   const live = {
     token: store.get("jh:token") || "",
     last: 0,
@@ -108,34 +232,16 @@
       return r.json();
     },
   };
-  const coverQ = [];
   let coverRunning = false;
-  function wantCover(rid, urgent) {
-    if (!live.token || covers.has(rid)) return;
-    const i = coverQ.indexOf(rid);
-    if (i >= 0) { if (!urgent) return; coverQ.splice(i, 1); }
-    urgent ? coverQ.unshift(rid) : coverQ.push(rid);
-    if (coverQ.length > 60) coverQ.length = 60;
-    pumpCovers();
-  }
   async function pumpCovers() {
     if (coverRunning) return;
     coverRunning = true;
     while (coverQ.length && live.token) {
       const rid = coverQ.shift();
-      if (covers.has(rid)) continue;
       let url = "";
       try { const rel = await live.get(`/releases/${rid}`); url = (rel.images && rel.images[0] && rel.images[0].uri150) || ""; }
       catch (e) { if (/401|403/.test(e.message)) { toast("Discogs didn’t accept the token, so covers are off."); live.token = ""; } }
-      covers.set(rid, url);
-      const all = Object.fromEntries([...covers.entries()].slice(-4000));
-      store.set("jh:covers", all);
-      const rel = releases.get(rid);
-      if (rel) rel.thumb = url || null;
-      for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
-      if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
-        if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
-      });
+      setCover(rid, url);
     }
     coverRunning = false;
   }

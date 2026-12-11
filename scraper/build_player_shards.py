@@ -105,10 +105,10 @@ def main():
             side = sorted((m for m in ms if not m[1]), key=lambda m: (m[0] != p, -nrec.get(m[0], 0)))
             kept = leaders + side[:MAX_SIDEMEN]
             t = recs[str(r)]
-            # [title, year, popularity (reissue count), extra sidemen not shown, lineup]
+            # [title, year, popularity (reissue count), extra sidemen not shown, lineup, Discogs master id or 0]
             sh["records"][r] = [t[0][:80], int(t[1]) if (t[1] or "").isdigit() and int(t[1]) > 1800 else 0, pop(r),
                                 max(0, len(side) - MAX_SIDEMEN),
-                                [[m[0], 1 if m[1] else 0] + m[2][:2] for m in kept]]
+                                [[m[0], 1 if m[1] else 0] + m[2][:2] for m in kept], t[2] or 0]
             for m in kept:
                 sh["names"][m[0]] = [names.get(str(m[0]), "?"), nrec.get(m[0], 0)]
         sh["names"][p] = [names.get(str(p), "?"), nrec[p]]
