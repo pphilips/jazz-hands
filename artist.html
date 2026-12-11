@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jazz Hands: follow the bandmates</title>
-<meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Players are linked when they share a record; tap a bandmate to pull in their records from Discogs, and a dark shelf of covers below ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
+<meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Players are linked when they share a record; tap a bandmate to pull in their records from Discogs, and a record list beside the graph ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
 <meta name="description" content="Start from one jazz musician, tap a bandmate to pull in their records, and find albums where the players you follow meet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/artist.css?v=8">
+<link rel="stylesheet" href="assets/artist.css?v=10">
 </head>
 <body>
 <div class="viz-root artist-mode">
   <header class="top">
     <div class="brand">
       <h1>Jazz Hands</h1>
-      <p class="lede">Start from any player and follow the bandmates. <span class="long">Dots are players, linked when they share a record. Search anyone, or tap a bandmate to pull in their records; the shelf below puts the records where your players meet up front.</span></p>
+      <p class="lede">Start from any player and follow the bandmates. <span class="long">Dots are players, linked when they share a record. Search anyone, or tap a bandmate to pull in their records; the record list puts the records where your players meet up top.</span></p>
     </div>
     <div class="controls">
       <label class="search">
@@ -54,35 +54,37 @@
       <p>Search for any player above, or</p>
       <button id="empty-lucky" type="button" class="pull">Feeling lucky</button>
     </div>
+  </main>
+
+  <aside id="side" class="side" data-size="half" aria-label="Records and details">
     <section id="rail" class="rail" aria-label="Records">
+      <div class="handle grip" aria-hidden="true"></div>
       <div class="rail-head">
         <span id="rail-title" class="rail-title"></span>
         <div class="rail-nav">
           <button id="layout" type="button" class="sort" aria-pressed="false" title="Place players by the year of their first record">Timeline</button>
           <button id="sort" type="button" class="sort">By year</button>
-          <button id="prev" type="button" aria-label="Previous record"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button>
-          <button id="next" type="button" aria-label="Next record"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button>
         </div>
       </div>
       <div id="caption" class="caption" aria-live="polite"></div>
       <div id="covers" class="covers"></div>
     </section>
-  </main>
-
-  <aside id="panel" class="panel" hidden aria-live="polite">
-    <button id="close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
-    <div id="panel-body"></div>
+    <section id="panel" class="panel" hidden aria-live="polite">
+      <div class="handle grip" aria-hidden="true"></div>
+      <button id="close" class="back" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span id="back-lbl">All records</span></button>
+      <div id="panel-body"></div>
+    </section>
   </aside>
 
   <div id="about" class="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-h">
     <div class="about-card">
       <button id="about-close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       <h2 id="about-h">Follow the bandmates</h2>
-      <p>Pick a player and the graph lays out their records and everyone on them. Tap a bandmate and choose <b>Pull in their records</b> to add theirs. Records that two or more of your players share move to the front of the shelf with a count badge: that’s where to start listening.</p>
+      <p>Pick a player and the graph lays out their records and everyone on them. Tap a bandmate and choose <b>Pull in their records</b> to add theirs. Records that two or more of your players share move to the top of the record list with a count badge: that’s where to start listening.</p>
       <ul>
         <li><b>Dots</b> are musicians, colored by main instrument, clustered by who they play with. Turn on <b>Timeline</b> to place each player at the year of their earliest record here instead (years are wider where more players start). Ringed dots are the players you follow.</li>
         <li><b>Lines</b> join players who share a record; thicker means more records together. Dark lines join players you follow.</li>
-        <li><b>The shelf</b> holds every record in play. Tap a cover to light up its lineup.</li>
+        <li><b>The record list</b> holds every record in play. Tap one for its lineup and a Spotify button; Back returns to the list.</li>
       </ul>
       <p class="muted" id="stats"></p>
       <p class="muted" id="source-note"></p>
@@ -95,6 +97,6 @@
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/artist.js?v=8"></script>
+<script src="assets/artist.js?v=9"></script>
 </body>
 </html>

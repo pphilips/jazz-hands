@@ -98,7 +98,7 @@
 .lineup .more-row { color: var(--ink-2); font-size: 12px; padding: 8px 0; border: 0; }
 @media (max-width: 720px) { .suggest { position: fixed; top: 58px; left: 8px; right: 8px; } }
 
-.empty { position: absolute; inset: 0 0 var(--rail-h) 0; display: grid; place-content: center; justify-items: center; gap: 4px; z-index: 2; text-align: center; color: var(--ink-2); }
+.empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; z-index: 2; text-align: center; color: var(--ink-2); }
 .empty[hidden] { display: none; }
 .empty p { margin: 0; font-size: 15px; }
 #copy-link { margin-left: auto; }
@@ -140,30 +140,115 @@
   .suggest { top: calc(52px + env(safe-area-inset-top)); max-height: 50dvh; }
   .suggest button { min-height: 46px; }
 
-  /* The shelf: swipe the covers; arrows aren't needed. */
-  .rail-nav #prev, .rail-nav #next { display: none; }
   .rail-title { font-size: 12px; }
-  .hint { bottom: calc(var(--rail-h) + 8px); }
-
-  /* The card is a bottom sheet over the shelf: half height, tall on request. */
-  .panel {
-    bottom: 0; max-height: 55%; z-index: 6;
-    padding-bottom: env(safe-area-inset-bottom);
-    transition: max-height .25s ease;
-  }
-  .panel.full { max-height: calc(100% - 56px - env(safe-area-inset-top)); }
-  .panel .handle {
-    position: sticky; top: 0; z-index: 1; width: auto; height: 22px; margin: 0 -16px; border-radius: 0;
-    background: var(--card); touch-action: none; cursor: grab;
-  }
-  .panel .handle::after { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #cfcfcb; margin: 8px auto 0; }
-  .panel h2 { touch-action: none; }
   #panel-body, .panel.no-mosaic #panel-body { padding: 0 16px 18px; }
-  .close { top: 14px; width: 36px; height: 36px; }
-  /* On a phone the record list (with Spotify buttons) is the point. */
-  .panel .albums-sec { display: block; }
   .panel .album { padding: 8px 4px; }
   .lineup .who { min-height: 44px; }
   .panel .chip { height: 32px; }
   .figs { margin-top: 8px; }
 }
+
+/* --- Side column: the record list, always there; cards open over it ------- */
+.artist-mode { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); }
+.artist-mode .top { grid-column: 1 / -1; }
+.artist-mode #stage { grid-column: 1; grid-row: 2; }
+.artist-mode .hint { bottom: 12px; }
+.side {
+  grid-column: 2; grid-row: 2; position: relative; z-index: 4; min-height: 0;
+  background: var(--card); border-left: 1px solid var(--line);
+}
+.side .handle { display: none; }
+.artist-mode .rail {
+  position: absolute; inset: 0; height: auto; display: flex; flex-direction: column;
+  padding: 12px 0 0; box-shadow: none; z-index: 1;
+}
+.artist-mode .rail-head { padding: 0 14px 0 18px; }
+.artist-mode .caption { flex: none; padding: 8px 18px 10px; border-bottom: 1px solid #2a2a2e; }
+.artist-mode .covers {
+  flex: 1; min-height: 0; display: block; overflow-y: auto; overflow-x: hidden; padding: 4px 0 calc(12px + env(safe-area-inset-bottom));
+  scroll-snap-type: none; overscroll-behavior: contain;
+}
+.covers .row { display: flex; align-items: center; padding: 0 8px 0 0; }
+.covers .row:hover { background: #222226; }
+.covers .cover {
+  flex: 1; display: flex; align-items: center; gap: 12px; width: auto; min-height: 64px;
+  padding: 7px 4px 7px 18px; text-align: left; color: var(--shelf-ink); transition: none;
+}
+.covers .cover[aria-current="true"] { transform: none; background: #2a2a2e; }
+.covers .rowart { width: 50px; flex: none; }
+.covers .rowart .ph-t { font-size: 7px; }
+.covers .rowart .ph-a { display: none; }
+.covers .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.covers .t { font-weight: 600; font-size: 13.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.covers .a { font-size: 12px; color: var(--shelf-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.covers .cover .meet { position: static; flex: none; box-shadow: none; }
+.covers .sp-mini:hover { background: #2a2a2e; }
+.artist-mode .panel {
+  position: absolute; inset: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; z-index: 2;
+  top: 0; right: 0; bottom: 0; left: 0;
+}
+.panel .back {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px; width: 100%;
+  height: 44px; padding: 0 14px 0 10px; border: 0; border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.96); font-size: 13px; font-weight: 600; color: var(--ink-2); text-align: left;
+}
+.panel .back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel .back:hover { color: var(--ink); }
+.panel .back svg { flex: none; }
+.artist-mode #panel-body, .artist-mode .panel.no-mosaic #panel-body { padding-top: 14px; }
+.panel h2 { margin-right: 0; }
+
+@media (max-width: 720px) {
+  .artist-mode { grid-template-columns: minmax(0, 1fr); }
+  .artist-mode .hint { bottom: auto; top: 10px; }
+  .side {
+    position: absolute; left: 0; right: 0; bottom: 0; grid-column: 1; grid-row: 2;
+    border: 0; border-radius: 18px 18px 0 0; overflow: hidden;
+    box-shadow: 0 -10px 30px rgba(0,0,0,.18); transition: height .25s ease;
+    height: 48%;
+  }
+  .side[data-size="peek"] { height: calc(96px + env(safe-area-inset-bottom)); }
+  .side[data-size="full"] { height: calc(100% - 12px); }
+  .side .handle { display: block; flex: none; height: 20px; touch-action: none; cursor: grab; }
+  .side .handle::after { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; margin: 8px auto 0; background: #cfcfcb; }
+  .rail .handle::after { background: #4a4a50; }
+  .artist-mode .rail { padding-top: 0; }
+  .artist-mode .rail-head { touch-action: none; padding: 2px 10px 0 14px; min-height: 36px; }
+  .artist-mode .caption { padding: 6px 14px 8px; }
+  .covers .cover { padding-left: 14px; }
+  .artist-mode .panel { display: flex; flex-direction: column; overflow: hidden; }
+  .artist-mode .panel[hidden] { display: none; }
+  .panel .handle { background: var(--card); }
+  .panel .back { position: static; flex: none; height: 40px; }
+  .artist-mode #panel-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .panel h2 { touch-action: none; }
+  .panel .albums-sec { display: block; }
+}
+
+/* --- Cards in the dark, like the record list --------------------------- */
+.artist-mode .panel { background: var(--shelf); color: var(--shelf-ink); }
+.artist-mode .panel .back { background: rgba(24,24,27,.96); border-bottom-color: #2a2a2e; color: var(--shelf-ink-2); }
+.artist-mode .panel .back:hover { color: var(--shelf-ink); }
+.artist-mode .panel .handle { background: var(--shelf); }
+.artist-mode .panel .handle::after { background: #4a4a50; }
+.artist-mode .panel .role, .artist-mode .panel h3, .artist-mode .panel .listen, .artist-mode .panel .muted,
+.artist-mode .panel .album .a, .artist-mode .lineup .in, .artist-mode .lineup .n, .artist-mode .lineup .more-row,
+.artist-mode .panel .more, .artist-mode .panel .chip .x, .artist-mode .busy-t, .artist-mode .figs span { color: var(--shelf-ink-2); }
+.artist-mode .figs, .artist-mode .figs div + div { border-color: #2e2e33; }
+.artist-mode .panel .album:hover, .artist-mode .panel .album[aria-pressed="true"], .artist-mode .panel .sp-mini:hover { background: #2a2a2e; }
+.artist-mode .lineup li { border-bottom-color: #2a2a2e; }
+.artist-mode .panel .chip { background: #222226; border-color: #3a3a40; color: var(--shelf-ink); }
+.artist-mode .panel .chip.following, .artist-mode .lineup .tag, .artist-mode .panel .album .tag { background: var(--shelf-ink); color: var(--shelf); border-color: var(--shelf-ink); }
+.artist-mode .panel .chip.following .x { color: #55555c; }
+.artist-mode .panel .meet-note { background: #26262a; }
+.artist-mode .panel .pull { background: var(--shelf-ink); color: var(--shelf); }
+.artist-mode .panel .linkish.dark { color: var(--shelf-ink); }
+.artist-mode .busy-bar { background: #2e2e33; }
+.artist-mode .busy-bar i { background: var(--shelf-ink); }
+.artist-mode .panel .spotify-btn { background: #1ed760; color: #0b0b0c; }
+.artist-mode .panel .spotify-btn .sp circle { fill: #0b0b0c; }
+.artist-mode .panel .spotify-btn .sp path { stroke: #1ed760; }
+.artist-mode .panel .lineup .who .swatch, .artist-mode .panel .chip .swatch { box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.artist-mode .panel button:focus-visible, .artist-mode .panel a:focus-visible { outline-color: var(--shelf-ink); }
+.artist-mode .panel .hero { margin: 0 0 14px; max-width: 220px; }
+.artist-mode .panel .hero .art { border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
