@@ -224,3 +224,31 @@
   .panel h2 { touch-action: none; }
   .panel .albums-sec { display: block; }
 }
+
+/* --- Cards in the dark, like the record list --------------------------- */
+.artist-mode .panel { background: var(--shelf); color: var(--shelf-ink); }
+.artist-mode .panel .back { background: rgba(24,24,27,.96); border-bottom-color: #2a2a2e; color: var(--shelf-ink-2); }
+.artist-mode .panel .back:hover { color: var(--shelf-ink); }
+.artist-mode .panel .handle { background: var(--shelf); }
+.artist-mode .panel .handle::after { background: #4a4a50; }
+.artist-mode .panel .role, .artist-mode .panel h3, .artist-mode .panel .listen, .artist-mode .panel .muted,
+.artist-mode .panel .album .a, .artist-mode .lineup .in, .artist-mode .lineup .n, .artist-mode .lineup .more-row,
+.artist-mode .panel .more, .artist-mode .panel .chip .x, .artist-mode .busy-t, .artist-mode .figs span { color: var(--shelf-ink-2); }
+.artist-mode .figs, .artist-mode .figs div + div { border-color: #2e2e33; }
+.artist-mode .panel .album:hover, .artist-mode .panel .album[aria-pressed="true"], .artist-mode .panel .sp-mini:hover { background: #2a2a2e; }
+.artist-mode .lineup li { border-bottom-color: #2a2a2e; }
+.artist-mode .panel .chip { background: #222226; border-color: #3a3a40; color: var(--shelf-ink); }
+.artist-mode .panel .chip.following, .artist-mode .lineup .tag, .artist-mode .panel .album .tag { background: var(--shelf-ink); color: var(--shelf); border-color: var(--shelf-ink); }
+.artist-mode .panel .chip.following .x { color: #55555c; }
+.artist-mode .panel .meet-note { background: #26262a; }
+.artist-mode .panel .pull { background: var(--shelf-ink); color: var(--shelf); }
+.artist-mode .panel .linkish.dark { color: var(--shelf-ink); }
+.artist-mode .busy-bar { background: #2e2e33; }
+.artist-mode .busy-bar i { background: var(--shelf-ink); }
+.artist-mode .panel .spotify-btn { background: #1ed760; color: #0b0b0c; }
+.artist-mode .panel .spotify-btn .sp circle { fill: #0b0b0c; }
+.artist-mode .panel .spotify-btn .sp path { stroke: #1ed760; }
+.artist-mode .panel .lineup .who .swatch, .artist-mode .panel .chip .swatch { box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.artist-mode .panel button:focus-visible, .artist-mode .panel a:focus-visible { outline-color: var(--shelf-ink); }
+.artist-mode .panel .hero { margin: 0 0 14px; max-width: 220px; }
+.artist-mode .panel .hero .art { border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
