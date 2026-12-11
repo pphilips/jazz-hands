@@ -37,38 +37,57 @@
   }
 
   const albumById = new Map(albumsData.map((a) => [a.id, a]));
-  const nodes = musiciansData.map((m) => ({ ...m, group: groupOf(m) }));
-  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  const allNodes = musiciansData.map((m) => ({ ...m, group: groupOf(m) }));
+  const nodeById = new Map(allNodes.map((n) => [n.id, n]));
 
-  // Edge weight = number of albums two musicians share.
-  const linkMap = new Map();
-  for (const album of albumsData) {
-    const ids = [...new Set(album.personnel.map((p) => p.musician))].filter((id) => nodeById.has(id));
-    for (let i = 0; i < ids.length; i++) {
-      for (let j = i + 1; j < ids.length; j++) {
-        const [s, t] = ids[i] < ids[j] ? [ids[i], ids[j]] : [ids[j], ids[i]];
-        const key = s + "|" + t;
-        let l = linkMap.get(key);
-        if (!l) linkMap.set(key, (l = { source: s, target: t, weight: 0, albums: [], size: 0 }));
-        l.weight += 1;
-        l.albums.push(album.id);
-        l.size = Math.max(l.size, ids.length);
+  // Filters. Box sets with 100+ players turn the picture into a hairball and
+  // make it slow, so by default albums with big lineups are left out of the
+  // links (their players still appear if they're on another album).
+  const settings = { maxLineup: 30, minShared: 1 };
+  let nodes = [], links = [], neighbors = new Map(), includedAlbums = new Set(), landmarks = new Set();
+
+  function computeGraph() {
+    includedAlbums = new Set(
+      albumsData.filter((a) => a.personnel.length && a.personnel.length <= settings.maxLineup).map((a) => a.id)
+    );
+    // Edge weight = number of (included) albums two musicians share.
+    const linkMap = new Map();
+    const active = new Set();
+    for (const album of albumsData) {
+      if (!includedAlbums.has(album.id)) continue;
+      const ids = [...new Set(album.personnel.map((p) => p.musician))].filter((id) => nodeById.has(id));
+      ids.forEach((id) => active.add(id));
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) {
+          const [s, t] = ids[i] < ids[j] ? [ids[i], ids[j]] : [ids[j], ids[i]];
+          const key = s + "|" + t;
+          let l = linkMap.get(key);
+          if (!l) linkMap.set(key, (l = { source: s, target: t, weight: 0, albums: [], size: 0 }));
+          l.weight += 1;
+          l.albums.push(album.id);
+          l.size = Math.max(l.size, ids.length);
+        }
       }
     }
+    links = [...linkMap.values()].filter((l) => l.weight >= settings.minShared);
+    neighbors = new Map([...active].map((id) => [id, new Map()]));
+    for (const l of links) {
+      neighbors.get(l.source).set(l.target, l.weight);
+      neighbors.get(l.target).set(l.source, l.weight);
+    }
+    // With a 2+ threshold, players left with no links would just float.
+    nodes = allNodes.filter((n) => active.has(n.id) && (settings.minShared === 1 || neighbors.get(n.id).size > 0));
+    nodes.forEach((n) => {
+      n.degree = neighbors.get(n.id).size;
+      n.shown_albums = n.albums.filter((id) => includedAlbums.has(id)).length;
+    });
+    landmarks = new Set(
+      [...nodes].sort((a, b) => b.shown_albums - a.shown_albums || b.degree - a.degree).slice(0, 16).map((n) => n.id)
+    );
   }
-  const links = [...linkMap.values()];
-  const neighbors = new Map(nodes.map((n) => [n.id, new Map()]));
-  for (const l of links) {
-    neighbors.get(l.source).set(l.target, l.weight);
-    neighbors.get(l.target).set(l.source, l.weight);
-  }
-  nodes.forEach((n) => (n.degree = neighbors.get(n.id).size));
+  computeGraph();
 
   const radius = (n) => 2.5 + 2.4 * Math.sqrt(n.album_count);
-  // A few hubs get permanent labels so the picture has landmarks.
-  const landmarks = new Set(
-    [...nodes].sort((a, b) => b.album_count - a.album_count || b.degree - a.degree).slice(0, 16).map((n) => n.id)
-  );
 
   // --- DOM ----------------------------------------------------------------
   const stage = document.getElementById("stage");
@@ -80,8 +99,12 @@
   const search = document.getElementById("search");
   const legendEl = document.getElementById("legend");
 
-  document.getElementById("stats").textContent =
-    `${nodes.length} musicians · ${albumsData.filter((a) => a.personnel.length).length} albums with personnel · ${links.length} links. `;
+  function updateStats() {
+    const hidden = albumsData.filter((a) => a.personnel.length && !includedAlbums.has(a.id)).length;
+    document.getElementById("stats").textContent =
+      `${nodes.length} musicians · ${includedAlbums.size} albums${hidden ? ` (${hidden} big-lineup albums hidden)` : ""} · ${links.length.toLocaleString()} links. `;
+  }
+  updateStats();
 
   let width = 0, height = 0, dpr = 1;
   function resize() {
@@ -105,7 +128,7 @@
     if (selectedAlbum) {
       focusSet = new Set(albumById.get(selectedAlbum).personnel.map((p) => p.musician));
     } else if (selected) {
-      focusSet = new Set([selected.id, ...neighbors.get(selected.id).keys()]);
+      focusSet = new Set([selected.id, ...(neighbors.get(selected.id) || new Map()).keys()]);
     } else {
       focusSet = null;
     }
@@ -121,23 +144,38 @@
 
   // --- Simulation ---------------------------------------------------------
   const sim = d3
-    .forceSimulation(nodes)
+    .forceSimulation()
     .force(
       "link",
-      d3.forceLink(links).id((d) => d.id)
+      d3.forceLink().id((d) => d.id)
         .distance((l) => 18 + 30 / l.weight + Math.min(l.size, 30) * 0.6)
         .strength((l) => (0.15 + 0.25 * Math.min(l.weight, 4)) / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1))
     )
-    .force("charge", d3.forceManyBody().strength((n) => -22 - 6 * n.album_count).distanceMax(400))
+    .force("charge", d3.forceManyBody().strength((n) => -22 - 6 * n.album_count).distanceMax(400).theta(0.95))
     .force("collide", d3.forceCollide((n) => radius(n) + 1.5))
     .force("x", d3.forceX(0).strength(0.035))
     .force("y", d3.forceY(0).strength(0.035))
+    .alphaDecay(0.04)
     .stop();
 
-  // Settle most of the layout before the first paint so the page doesn't open
-  // on a hairball, then let it finish live.
-  for (let i = 0; i < 160; i++) sim.tick();
-  sim.alpha(0.15).on("tick", draw).restart();
+  function loadSimulation(warm) {
+    sim.nodes(nodes);
+    sim.force("link").links(links);
+    if (warm) {
+      // Settle most of the layout before the first paint so the page doesn't
+      // open on a hairball, then let it finish live.
+      for (let i = 0; i < 160; i++) sim.tick();
+      sim.alpha(0.12);
+    } else {
+      sim.alpha(0.6);
+    }
+    sim.restart();
+  }
+  // Redraw at most once per animation frame, however many ticks or events.
+  let frame = 0;
+  const requestDraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); };
+  sim.on("tick", requestDraw);
+  loadSimulation(true);
 
   // --- Drawing ------------------------------------------------------------
   function draw() {
@@ -249,7 +287,7 @@
     .scaleExtent([0.15, 8])
     .on("zoom", (e) => {
       transform = e.transform;
-      draw();
+      requestDraw();
     });
 
   const drag = d3
@@ -287,7 +325,7 @@
     const n = nodeAt(e.offsetX, e.offsetY);
     if (n !== hovered) {
       hovered = n;
-      draw();
+      requestDraw();
     }
     if (n) showTooltip(n, e.offsetX, e.offsetY);
     else tooltip.hidden = true;
@@ -349,7 +387,7 @@
   function renderPanel() {
     const n = selected;
     const albums = n.albums.map((id) => albumById.get(id)).filter(Boolean).sort((a, b) => a.year - b.year);
-    const collab = [...neighbors.get(n.id).entries()]
+    const collab = [...(neighbors.get(n.id) || new Map()).entries()]
       .map(([id, w]) => ({ n: nodeById.get(id), w }))
       .sort((a, b) => b.w - a.w || b.n.album_count - a.n.album_count || a.n.name.localeCompare(b.n.name));
     const credit = albums.map((a) => a.personnel.find((p) => p.musician === n.id)).filter(Boolean);
@@ -363,7 +401,7 @@
       <ul>${albums.map((a) => `
         <li><button class="album" type="button" data-id="${esc(a.id)}" aria-pressed="false">
           <span class="t">${esc(a.title)}</span><br>
-          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list</span>
+          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, hidden by the lineup filter`}</span>
         </button></li>`).join("")}</ul>
       <h3>Played with</h3>
       <div class="chips">${collab.slice(0, 60).map(({ n: c, w }) => `
@@ -388,7 +426,8 @@
 
   // Search: pick from the datalist or press Enter for the best match.
   const names = document.getElementById("names");
-  names.innerHTML = [...nodes].sort((a, b) => a.name.localeCompare(b.name)).map((n) => `<option value="${esc(n.name)}"></option>`).join("");
+  const fillNames = () => (names.innerHTML = [...nodes].sort((a, b) => a.name.localeCompare(b.name)).map((n) => `<option value="${esc(n.name)}"></option>`).join(""));
+  fillNames();
   const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   function findByName(q) {
     q = norm(q);
@@ -430,6 +469,23 @@
     );
   }
   renderLegend();
+
+  function applyFilters() {
+    computeGraph();
+    if (selected && !nodes.includes(selected)) { selected = null; selectedAlbum = null; panel.hidden = true; }
+    computeFocus();
+    if (selected) renderPanel();
+    updateStats();
+    renderLegend();
+    fillNames();
+    loadSimulation(false);
+    setTimeout(() => zoomToFit(500), 900);
+  }
+  const maxSel = document.getElementById("maxLineup"), minSel = document.getElementById("minShared");
+  maxSel.value = String(settings.maxLineup);
+  minSel.value = String(settings.minShared);
+  maxSel.addEventListener("change", () => { settings.maxLineup = +maxSel.value; applyFilters(); });
+  minSel.addEventListener("change", () => { settings.minShared = +minSel.value; applyFilters(); });
 
   function zoomToFit(duration = 0) {
     const [x0, x1] = d3.extent(nodes, (n) => n.x);

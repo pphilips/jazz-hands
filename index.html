@@ -23,6 +23,22 @@
       </label>
       <button id="reset" type="button" title="Clear selection and recenter">Reset</button>
     </div>
+    <div class="filters">
+      <label>Albums with up to
+        <select id="maxLineup">
+          <option value="12">12 players</option>
+          <option value="30">30 players (no box sets)</option>
+          <option value="1000">any size (box sets too)</option>
+        </select>
+      </label>
+      <label>Link players who share
+        <select id="minShared">
+          <option value="1">any album</option>
+          <option value="2">2+ albums</option>
+          <option value="3">3+ albums</option>
+        </select>
+      </label>
+    </div>
     <ul id="legend" class="legend" aria-label="Primary instrument"></ul>
   </header>
 
