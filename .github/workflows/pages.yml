@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p /tmp/index
           tar xzf data-src/jazz-index-20261201.tgz -C /tmp/index
-          python scraper/build_player_shards.py /tmp/index data/dump
+          python scraper/build_player_shards.py /tmp/index data/dump data-src/band-folds-20261201.json
       - name: Assemble site
         run: |
           mkdir -p _site
