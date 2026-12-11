@@ -26,6 +26,9 @@
         <input id="search" type="search" placeholder="Find any player" autocomplete="off" autocapitalize="off" spellcheck="false">
         <ul id="suggest" class="suggest" hidden></ul>
       </label>
+      <button id="lucky" class="icon" type="button" aria-label="Feeling lucky: start from a random player" title="Feeling lucky">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><circle cx="7.3" cy="7.3" r=".9" fill="currentColor"/><circle cx="12.7" cy="12.7" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>
+      </button>
       <button id="undo" class="icon" type="button" aria-label="Undo last player added" title="Undo last player added">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12"/><path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg>
       </button>
@@ -36,6 +39,7 @@
     <div class="trail-row">
       <span class="trail-lbl">Following</span>
       <ul id="trail" class="trail" aria-label="Players you have pulled in"></ul>
+      <button id="copy-link" type="button" class="linkish dark start-over">Copy link</button>
       <button id="start-over" type="button" class="linkish dark start-over" hidden>Start over</button>
     </div>
     <ul id="legend" class="legend" aria-label="Main instrument (tap to highlight)"></ul>
@@ -46,6 +50,10 @@
     <div id="tooltip" class="tooltip" hidden></div>
     <p id="hint" class="hint">Drag · zoom · tap a player</p>
     <div id="toast" class="toast" hidden></div>
+    <div id="empty" class="empty" hidden>
+      <p>Search for any player above, or</p>
+      <button id="empty-lucky" type="button" class="pull">Feeling lucky</button>
+    </div>
     <section id="rail" class="rail" aria-label="Records">
       <div class="rail-head">
         <span id="rail-title" class="rail-title"></span>

@@ -143,9 +143,18 @@
   // --- Building the graph ---------------------------------------------------
   // explored: the players you follow, in the order you added them.
   // Start from ?p=<Discogs artist id>, else where you left off, else Ben Allison.
-  const START = Number(params.get("p")) || 327519;
+  // Links: ?p=Aaron-Parks.307960,Eric-Dolphy.11220 (name for people, id for
+  // the page; a bare name or a bare id works too). Else where you left off,
+  // else Ben Allison.
+  const START = 327519;
   const saved = store.get("jh:explored");
-  let explored = !params.get("p") && Array.isArray(saved) && saved.length ? saved.slice(0, 30) : [START];
+  const fromUrl = (params.get("p") || "").split(",").map((t) => decodeURIComponent(t).trim()).filter(Boolean);
+  let explored = fromUrl.length ? [] : Array.isArray(saved) ? saved.slice(0, 30) : [START];
+  const slug = (name) => cleanName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  function syncUrl() {
+    const q = explored.map((id) => `${slug(artists.get(id) ? artists.get(id).name : "")}.${id}`).join(",");
+    try { history.replaceState(null, "", q ? `?p=${q}` : location.pathname); } catch {}
+  }
 
   let albums = new Map(), people = new Map(), nodes = [], links = [], neighbors = new Map();
   const nodeCache = new Map(); // keeps positions across rebuilds
@@ -274,6 +283,7 @@
     // Labels at rest: your players plus the busiest bandmates.
     landmarks = new Set(nodes.filter((n) => n.kind === "person" && !n.explored && n.n > 1).sort((a, b) => b.n - a.n).slice(0, 14).map((n) => n.id));
     store.set("jh:explored", explored);
+    syncUrl();
   }
 
   // --- Layout ---------------------------------------------------------------
@@ -375,8 +385,15 @@
     const focusing = !!selected || !!soloGroup;
     stroke(dim, focusing ? "rgba(110,110,110,0.035)" : "rgba(110,110,110,0.13)", 0.5 / Math.sqrt(k));
     if (focusing) {
-      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.4)", 0.8 / Math.sqrt(k));
-      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.6)", 1.8 / Math.sqrt(k));
+      // Around a selected player: their own lines strong, the lines among
+      // their bandmates lighter, so the cluster keeps its shape.
+      if (selected && selected.kind === "person") {
+        const around = dim.filter((l) => focus.has(l.source.id) && focus.has(l.target.id));
+        stroke(around, "rgba(90,90,96,0.22)", 0.6 / Math.sqrt(k));
+      }
+      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", 0.8 / Math.sqrt(k));
+      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", 1.8 / Math.sqrt(k));
+      for (const l of links) if (l.source.explored && l.target.explored) stroke([l], "rgba(23,23,26,0.8)", Math.min(6, 1 + l.weight * 0.6) / Math.sqrt(k));
     } else {
       // At rest, the lines between players you follow carry the story.
       const ties = lit.filter((l) => l.source.explored && l.target.explored);
@@ -583,10 +600,24 @@
     setTimeout(() => { if (selected === n) fitNodes(nodes.filter((m) => focus.has(m.id)), 700, n); }, 900);
   }
   function startOver() {
-    if (busy || explored.length < 2) return;
-    explored = [explored[explored.length - 1]];
-    rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend();
-    setTimeout(() => zoomToFit(700), 900);
+    if (busy || !explored.length) return;
+    explored = [];
+    rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); renderRail();
+    search.focus();
+  }
+  // Feeling lucky: start fresh from a player picked at random, weighted by
+  // how many records they're on (among the 5,000 busiest in the index).
+  let luckyList = null;
+  async function lucky() {
+    if (busy) return;
+    try { luckyList = luckyList || (await getJSON("lucky.json")); } catch { return toast("Couldn’t load the lucky list."); }
+    const total = luckyList.reduce((t, x) => t + x[1], 0);
+    let r = Math.random() * total, pick = luckyList[0][0];
+    for (const [pid, w] of luckyList) { r -= w; if (r <= 0) { pick = pid; break; } }
+    explored = [];
+    rebuild(); clearSelection();
+    await expand(pick);
+    setTimeout(() => zoomToFit(700), 1100);
   }
   function unexpandLast() {
     if (explored.length < 2 || busy) return;
@@ -764,7 +795,8 @@
       const n = nodeCache.get("p" + id);
       return `<li><button type="button" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${esc(artists.get(id).name.replace(/\s*\(\d+\)$/, ""))}</button></li>`;
     }).join("");
-    $("start-over").hidden = explored.length < 2;
+    $("start-over").hidden = !explored.length;
+    $("empty").hidden = explored.length > 0;
     $("trail").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (n && nodes.includes(n)) select(n); }));
     $("undo").disabled = explored.length < 2;
   }
@@ -838,13 +870,32 @@
   try {
     const got = await Promise.all(explored.map((id) => loadPlayer(id).catch(() => null)));
     explored = explored.filter((id, i) => got[i]);
-    if (!explored.length) { explored = [START]; if (!(await loadPlayer(START))) throw new Error("no start"); }
+    // Players named in the link: an id after the last dot (or a bare id) wins, else the best name match.
+    for (const t of fromUrl) {
+      let id = Number((t.match(/(?:^|\.)(\d+)$/) || [])[1]);
+      if (!id) {
+        const words = normName(t.replace(/[-_+]/g, " ")).split(" ").filter((w) => w.length >= 2);
+        if (!words.length) continue;
+        const list = await loadBucket(words[0].slice(0, 2));
+        const hit = list.find(([, nm]) => normName(nm) === words.join(" ")) || list.find(([, nm]) => { const x = normName(nm).split(" "); return words.every((w) => x.some((y) => y.startsWith(w))); });
+        id = hit && hit[0];
+      }
+      if (id && !explored.includes(id) && (await loadPlayer(id).catch(() => null))) explored.push(id);
+    }
+    if (!explored.length && !fromUrl.length && !Array.isArray(saved)) { explored = [START]; if (!(await loadPlayer(START))) throw new Error("no start"); }
   } catch (e) { caption.textContent = "Couldn’t load the starting player."; return; }
   rebuild();
   resize();
   loadSim(true);
   renderTrail(); renderLegend(); renderRail();
   $("start-over").addEventListener("click", startOver);
+  $("lucky").addEventListener("click", lucky);
+  $("empty-lucky").addEventListener("click", lucky);
+  $("copy-link").addEventListener("click", async () => {
+    syncUrl();
+    try { await navigator.clipboard.writeText(location.href); toast("Link copied. It opens this graph with the same players."); }
+    catch { toast(location.href); }
+  });
   // Fetch covers for the part of the shelf in view.
   let shelfT = 0;
   coversEl.addEventListener("scroll", () => {
