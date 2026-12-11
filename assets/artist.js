@@ -164,7 +164,7 @@
   const saved = store.get(`jh:explored:${SEED}`);
   if (Array.isArray(saved) && saved[0] === SEED && saved.every((id) => artists.has(id))) explored = saved;
 
-  let albums = new Map(), people = new Map(), nodes = [], links = [];
+  let albums = new Map(), people = new Map(), nodes = [], links = [], neighbors = new Map();
   const nodeCache = new Map(); // keeps positions across rebuilds
 
   function normalize(rel) {
@@ -228,13 +228,15 @@
     for (const al of albums.values()) if (!al.yearX) al.yearX = midYear;
     yearDomain = d3.extent(years.length ? years : [1990, 2020]);
 
-    // Nodes, reusing positions.
-    const next = [];
+    // Records stay off the graph (they live on the shelf and in cards);
+    // they keep a stand-in object so selection works the same way.
     for (const al of albums.values()) {
       const n = nodeCache.get(al.key) || { id: al.key };
       Object.assign(n, { kind: "album", album: al, yearX: al.yearX });
-      nodeCache.set(al.key, n); next.push(n);
+      nodeCache.set(al.key, n);
     }
+    // Nodes are players, reusing positions.
+    const next = [];
     for (const m of people.values()) {
       const id = "p" + m.id;
       const n = nodeCache.get(id) || { id };
@@ -247,22 +249,35 @@
     // New nodes start near whoever brought them in.
     const anchor = (n) => {
       if (n.x != null) return;
-      const ref = n.kind === "album" ? n.album.people.map((p) => nodeCache.get("p" + p.id)).find((x) => x && x.x != null)
-        : n.person.albums.map((a) => nodeCache.get(a.key)).find((x) => x && x.x != null);
+      const ref = n.person.albums.flatMap((a) => a.people).map((p) => nodeCache.get("p" + p.id)).find((x) => x && x !== n && x.x != null);
       const t = along(n.yearX);
       n.x = ref ? ref.x + (Math.random() - 0.5) * 40 : (vertical ? (Math.random() - 0.5) * 300 : t);
       n.y = ref ? ref.y + (Math.random() - 0.5) * 40 : (vertical ? t : (Math.random() - 0.5) * 300);
     };
-    next.filter((n) => n.kind === "album").forEach(anchor);
-    next.filter((n) => n.kind === "person").forEach(anchor);
+    next.filter((n) => n.explored).forEach(anchor);
+    next.forEach(anchor);
     nodes = next;
-    links = [];
+    // Players are linked when they share a record; weight = records shared.
+    // Big ensembles (30+ credited) would wire everyone together, so they
+    // stay on the shelf but don't draw links.
+    const lm = new Map();
     for (const al of albums.values()) {
-      const an = nodeCache.get(al.key);
-      for (const p of al.people) links.push({ source: nodeCache.get("p" + p.id), target: an, leader: p.leader });
+      const ids = [...new Set(al.people.map((p) => p.id))];
+      if (ids.length > 30) continue;
+      for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const [a, b] = ids[i] < ids[j] ? [ids[i], ids[j]] : [ids[j], ids[i]];
+        const key = a + "|" + b;
+        let l = lm.get(key);
+        if (!l) lm.set(key, (l = { source: nodeCache.get("p" + a), target: nodeCache.get("p" + b), weight: 0, albums: [] }));
+        l.weight++; l.albums.push(al.key);
+      }
     }
-    nodes.forEach((n) => (n.degree = 0));
-    links.forEach((l) => { l.source.degree++; l.target.degree++; });
+    links = [...lm.values()];
+    neighbors = new Map(nodes.map((n) => [n, new Map()]));
+    for (const l of links) { neighbors.get(l.source).set(l.target, l.weight); neighbors.get(l.target).set(l.source, l.weight); }
+    nodes.forEach((n) => (n.degree = neighbors.get(n).size));
+    // How many records each player shares with the players you follow.
+    for (const n of nodes) n.withFollowed = n.person.albums.filter((a) => a.met.some((id) => id !== n.person.id)).length;
     // Labels at rest: your players plus the busiest bandmates.
     landmarks = new Set(nodes.filter((n) => n.kind === "person" && !n.explored && n.n > 1).sort((a, b) => b.n - a.n).slice(0, 14).map((n) => n.id));
     store.set(`jh:explored:${SEED}`, explored);
@@ -272,22 +287,21 @@
   let yearDomain = [1990, 2020], vertical = false, landmarks = new Set();
   const span = () => Math.max(700, Math.min(2600, (yearDomain[1] - yearDomain[0]) * 38));
   const along = (y) => ((y - (yearDomain[0] + yearDomain[1]) / 2) / Math.max(1, yearDomain[1] - yearDomain[0])) * span();
-  const albumSize = (n) => Math.min(48, 22 + 9 * (n.album.score - 1));
-  const radius = (n) => (n.kind === "album" ? albumSize(n) / 2 : n.explored ? 7.5 : n.n > 1 ? 2.6 + 1.3 * Math.sqrt(n.n) : 2.2);
+  const radius = (n) => (n.explored ? 8 + Math.min(4, Math.sqrt(n.n) * 0.5) : n.n > 1 ? 2.4 + 1.5 * Math.sqrt(Math.min(n.n, 30)) : 2.2);
 
   const sim = d3.forceSimulation()
-    .force("link", d3.forceLink().distance((l) => 18 + albumSize(l.target) / 2 + (l.source.explored ? 14 : 0)).strength((l) => 0.6 / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1)))
-    .force("charge", d3.forceManyBody().strength((n) => (n.kind === "album" ? -55 - 20 * (n.album.score - 1) : n.explored ? -160 : n.n > 1 ? -30 : -10)).distanceMax(320).theta(0.95))
-    .force("collide", d3.forceCollide((n) => radius(n) + (n.kind === "album" ? 3 : 1.2)))
+    .force("link", d3.forceLink().distance((l) => 22 + 30 / l.weight).strength((l) => (0.15 + 0.2 * Math.min(l.weight, 4)) / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1)))
+    .force("charge", d3.forceManyBody().strength((n) => (n.explored ? -220 : -18 - 5 * Math.min(n.n, 20))).distanceMax(360).theta(0.95))
+    .force("collide", d3.forceCollide((n) => radius(n) + 1.5))
     .alphaDecay(0.035)
     .stop();
   function orient() {
     const r = stage.getBoundingClientRect();
     vertical = r.height > r.width * 1.1;
     const pull = (n) => along(n.yearX);
-    const s = (n) => (n.kind === "album" ? 0.3 : 0.04);
-    sim.force("x", vertical ? d3.forceX(0).strength((n) => (n.kind === "album" ? 0.03 : 0.015)) : d3.forceX(pull).strength(s));
-    sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength((n) => (n.kind === "album" ? 0.03 : 0.015)));
+    const s = 0.12;
+    sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
+    sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength(0.03));
   }
   function loadSim(warm) {
     orient();
@@ -329,17 +343,14 @@
   function computeFocus() {
     if (!selected) return (focus = null);
     if (selected.kind === "album") focus = new Set([selected.id, ...selected.album.people.map((p) => "p" + p.id)]);
-    else {
-      focus = new Set([selected.id]);
-      for (const al of selected.person.albums) { focus.add(al.key); al.people.forEach((p) => focus.add("p" + p.id)); }
-    }
+    else focus = new Set([selected.id, ...[...(neighbors.get(selected) || new Map()).keys()].map((n) => n.id)]);
   }
   const groupOn = (n) => !soloGroup || (n.kind === "person" ? n.group.key === soloGroup : n.album.people.some((p) => nodeCache.get("p" + p.id).group.key === soloGroup));
   const on = (n) => groupOn(n) && (!focus || focus.has(n.id));
   const linkOn = (l) => {
-    if (soloGroup && l.source.group.key !== soloGroup) return false;
+    if (soloGroup && l.source.group.key !== soloGroup && l.target.group.key !== soloGroup) return false;
     if (!selected) return true;
-    return selected.kind === "album" ? l.target === selected : l.source === selected || selected.person.albums.includes(l.target.album);
+    return selected.kind === "album" ? l.albums.includes(selected.id) : l.source === selected || l.target === selected;
   };
 
   function draw() {
@@ -355,40 +366,21 @@
     const lit = [], dim = [];
     for (const l of links) (linkOn(l) ? lit : dim).push(l);
     const focusing = !!selected || !!soloGroup;
-    stroke(dim, focusing ? "rgba(110,110,110,0.04)" : "rgba(110,110,110,0.16)", 0.6 / Math.sqrt(k));
-    if (focusing) stroke(lit, "rgba(50,50,56,0.45)", 0.9 / Math.sqrt(k));
-    else stroke(lit.filter((l) => l.source.explored), "rgba(40,40,46,0.22)", 0.8 / Math.sqrt(k));
+    stroke(dim, focusing ? "rgba(110,110,110,0.035)" : "rgba(110,110,110,0.13)", 0.5 / Math.sqrt(k));
+    if (focusing) {
+      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.4)", 0.8 / Math.sqrt(k));
+      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.6)", 1.8 / Math.sqrt(k));
+    } else {
+      // At rest, the lines between players you follow carry the story.
+      const ties = lit.filter((l) => l.source.explored && l.target.explored);
+      stroke(lit.filter((l) => !(l.source.explored && l.target.explored) && l.weight > 1), "rgba(90,90,96,0.22)", 0.9 / Math.sqrt(k));
+      for (const l of ties) stroke([l], "rgba(23,23,26,0.75)", Math.min(6, 1 + l.weight * 0.6) / Math.sqrt(k));
+    }
 
     // Viewport in graph units, to skip drawing what's off screen.
     const [vx0, vy0] = transform.invert([0, 0]), [vx1, vy1] = transform.invert([width, height]);
     const visible = (n, r) => n.x + r > vx0 && n.x - r < vx1 && n.y + r > vy0 && n.y - r < vy1;
 
-    for (const n of nodes) {
-      if (n.kind !== "album") continue;
-      const s = albumSize(n), h = s / 2;
-      if (!visible(n, h)) continue;
-      ctx.globalAlpha = on(n) ? 1 : 0.13;
-      const sp = n.album.sprite, im = img(sp ? `covers/${sp[0]}.jpg` : n.album.thumb);
-      if (im && sp) ctx.drawImage(im, (sp[1] % SHEET) * TILE, Math.floor(sp[1] / SHEET) * TILE, TILE, TILE, n.x - h, n.y - h, s, s);
-      else if (im) ctx.drawImage(im, n.x - h, n.y - h, s, s);
-      else {
-        const lead = n.album.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
-        ctx.fillStyle = lead ? lead.group.color : "#555";
-        ctx.fillRect(n.x - h, n.y - h, s, s);
-      }
-      ctx.lineWidth = 1.2 / k;
-      ctx.strokeStyle = n === selected || n === hovered ? "#17171a" : "#ffffff";
-      if (n === selected) ctx.lineWidth = 2.5 / k;
-      ctx.strokeRect(n.x - h, n.y - h, s, s);
-      if (n.album.met.length > 1 && s * k > 18) {
-        // Badge: how many of your players are on this record.
-        const br = Math.max(5.5 / k, s * 0.16);
-        ctx.beginPath(); ctx.arc(n.x + h - br * 0.4, n.y - h + br * 0.4, br, 0, 2 * Math.PI);
-        ctx.fillStyle = "#17171a"; ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = `700 ${br * 1.25}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(n.album.met.length, n.x + h - br * 0.4, n.y - h + br * 0.4 + br * 0.06);
-      }
-    }
     for (const n of nodes) {
       if (n.kind !== "person") continue;
       const r = radius(n);
@@ -420,12 +412,12 @@
   function drawLabels(k) {
     const want = [];
     if (selected) {
-      for (const n of nodes) if (focus.has(n.id) && groupOn(n) && (n.kind === "person" || n === selected || n.album.met.length > 1)) want.push(n);
+      for (const n of nodes) if (focus.has(n.id) && groupOn(n)) want.push(n);
     } else {
       for (const n of nodes) {
         if (!groupOn(n)) continue;
         if (n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
-        else if (n.kind === "album" && (n.album.met.length > 1 && k > 1.1 || k > 2.6)) want.push(n);
+
       }
     }
     const pri = (n) => (n === selected ? 1e6 : n.explored ? 1e5 : n.kind === "album" ? n.album.met.length * 50 : n.n);
@@ -487,13 +479,6 @@
       const d = Math.hypot(n.x - x, n.y - y) - radius(n);
       if (d < slack && d < bd) { best = n; bd = d; }
     }
-    if (best && bd < 2 / transform.k) return best;
-    for (let i = nodes.length - 1; i >= 0; i--) {
-      const n = nodes[i];
-      if (n.kind !== "album" || !groupOn(n)) continue;
-      const h = albumSize(n) / 2 + 2 / transform.k;
-      if (Math.abs(n.x - x) < h && Math.abs(n.y - y) < h) return n;
-    }
     return best;
   }
 
@@ -512,7 +497,7 @@
     if (!n) return (tooltip.hidden = true);
     tooltip.innerHTML = n.kind === "album"
       ? `<b>${esc(n.album.title)}</b><br><span class="sub">${esc(n.album.artist)} · ${n.album.year || "year?"} · ${n.album.people.length} players${n.album.met.length > 1 ? ` · ${n.album.met.length} you follow` : ""}</span>`
-      : `<b>${esc(n.person.name)}</b><br><span class="sub">${esc(n.inst.slice(0, 2).join(", ") || n.group.label)} · on ${n.n} record${n.n > 1 ? "s" : ""} here${n.explored ? " · following" : ""}</span>`;
+      : `<b>${esc(n.person.name)}</b><br><span class="sub">${esc(n.inst.slice(0, 2).join(", ") || n.group.label)} · on ${n.n} record${n.n > 1 ? "s" : ""} here${n.explored ? " · following" : n.withFollowed > 1 ? ` · ${n.withFollowed} with players you follow` : ""}</span>`;
     tooltip.hidden = false;
     const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
     let left = e.offsetX + 14, top = e.offsetY - th - 10;
@@ -533,7 +518,7 @@
     renderRail();
     if (fit) requestAnimationFrame(() => {
       if (selected !== n) return;
-      const list = n.kind === "album" ? nodes.filter((m) => focus.has(m.id)) : [n, ...n.person.albums.map((a) => nodeCache.get(a.key))];
+      const list = nodes.filter((m) => focus.has(m.id));
       fitNodes(list, 650, n.kind === "person" ? n : null);
     });
     requestDraw();
@@ -557,7 +542,7 @@
       const dx = Math.max(center.x - x0, x1 - center.x), dy = Math.max(center.y - y0, y1 - center.y);
       [x0, x1, y0, y1] = [center.x - dx, center.x + dx, center.y - dy, center.y + dy];
     }
-    const k = Math.max(0.15, Math.min(3, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    const k = Math.max(0.15, Math.min(2.2, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
     const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     const sel = d3.select(canvas);
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
@@ -596,7 +581,7 @@
     const n = nodeCache.get("p" + id);
     if (selected && selected.kind === "person" && selected.person.id === id) select(n, { fit: false });
     else { renderPanel(); renderRail(); }
-    setTimeout(() => { if (selected === n) fitNodes([n, ...n.person.albums.map((a) => nodeCache.get(a.key))], 700, n); }, 900);
+    setTimeout(() => { if (selected === n) fitNodes(nodes.filter((m) => focus.has(m.id)), 700, n); }, 900);
   }
   function updateBusy() {
     const el = panelBody.querySelector(".busy-bar i");

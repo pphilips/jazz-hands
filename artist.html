@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jazz Hands: follow the bandmates</title>
-<meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Album covers and players are linked by who played on what; tap a bandmate to pull in their records from Discogs, and a dark shelf of covers below ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
+<meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Players are linked when they share a record; tap a bandmate to pull in their records from Discogs, and a dark shelf of covers below ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
 <meta name="description" content="Start from one jazz musician, tap a bandmate to pull in their records, and find albums where the players you follow meet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
   <header class="top">
     <div class="brand">
       <h1>Jazz Hands</h1>
-      <p class="lede">Start from one player and follow the bandmates. <span class="long">Covers are records, dots are the people on them. Tap a player to pull in their records; the shelf puts the records where your players meet up front.</span></p>
+      <p class="lede">Start from one player and follow the bandmates. <span class="long">Dots are players, linked when they share a record. Tap one to pull in their records; the shelf below puts the records where your players meet up front.</span></p>
     </div>
     <div class="controls">
       <label class="search">
@@ -41,9 +41,9 @@
   </header>
 
   <main id="stage" aria-label="Record and musician network">
-    <canvas id="graph" role="img" aria-label="Network of records and the musicians who played on them"></canvas>
+    <canvas id="graph" role="img" aria-label="Network of musicians linked by shared records"></canvas>
     <div id="tooltip" class="tooltip" hidden></div>
-    <p id="hint" class="hint">Drag · zoom · tap a player or a cover</p>
+    <p id="hint" class="hint">Drag · zoom · tap a player</p>
     <div id="toast" class="toast" hidden></div>
     <section id="rail" class="rail" aria-label="Records">
       <div class="rail-head">
@@ -68,11 +68,11 @@
     <div class="about-card">
       <button id="about-close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
       <h2 id="about-h">Follow the bandmates</h2>
-      <p>Pick a player and the graph lays out their records and everyone on them. Tap a bandmate and choose <b>Pull in their records</b> to add theirs. Records that two or more of your players share grow larger and move to the front of the shelf: that’s where to start listening.</p>
+      <p>Pick a player and the graph lays out their records and everyone on them. Tap a bandmate and choose <b>Pull in their records</b> to add theirs. Records that two or more of your players share move to the front of the shelf with a count badge: that’s where to start listening.</p>
       <ul>
-        <li><b>Covers</b> are records, placed left to right by year (top to bottom on a phone).</li>
-        <li><b>Dots</b> are musicians, colored by main instrument. Ringed dots are the players you follow.</li>
-        <li><b>Lines</b> join a player to each record they’re credited on.</li>
+        <li><b>Dots</b> are musicians, colored by main instrument and placed by the years of their records. Ringed dots are the players you follow.</li>
+        <li><b>Lines</b> join players who share a record; thicker means more records together. Dark lines join players you follow.</li>
+        <li><b>The shelf</b> holds every record in play. Tap a cover to light up its lineup.</li>
       </ul>
       <p class="muted" id="stats"></p>
       <p class="muted" id="source-note"></p>
