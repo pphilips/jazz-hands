@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:01:51Z",
+ "built": "2026-12-11T06:02:10Z",
  "albums": [
   {
    "id": "001-handful-of-keys",
@@ -15300,36 +15300,72 @@
    "year": 1955,
    "year_to": 1955,
    "status": "ok",
-   "source": "discogs",
-   "wikipedia": [],
-   "discogs": {
-    "id": 853177,
-    "url": "https://www.discogs.com/release/853177-Charles-Mingus-Mingus-At-The-Bohemia",
-    "title": "Mingus At The Bohemia",
-    "year": 1955
-   },
+   "source": "wikipedia",
+   "wikipedia": [
+    {
+     "title": "Mingus at the Bohemia",
+     "url": "https://en.wikipedia.org/wiki/Mingus_at_the_Bohemia",
+     "match": {
+      "how": "direct",
+      "query": "Mingus at the Bohemia",
+      "similarity": 1.0
+     },
+     "personnel_status": "ok"
+    }
+   ],
+   "discogs": null,
    "notes": [
     "closing quote missing in the article"
    ],
    "personnel": [
     {
-     "musician": "charles-mingus",
-     "name": "Charles Mingus",
+     "musician": "george-barrow-musician",
+     "name": "George Barrow",
      "instruments": [
-      "bass"
+      "tenor saxophone"
      ],
-     "wiki": "Charles Mingus",
-     "discogs_id": 200815,
+     "wiki": "George Barrow (musician)",
+     "discogs_id": null,
      "namesake": false
     },
     {
-     "musician": "willie-jones",
+     "musician": "eddie-bert",
+     "name": "Eddie Bert",
+     "instruments": [
+      "trombone"
+     ],
+     "wiki": "Eddie Bert",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "mal-waldron",
+     "name": "Mal Waldron",
+     "instruments": [
+      "piano"
+     ],
+     "wiki": "Mal Waldron",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "charles-mingus",
+     "name": "Charles Mingus",
+     "instruments": [
+      "double bass"
+     ],
+     "wiki": "Charles Mingus",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "willie-jones-drummer",
      "name": "Willie Jones",
      "instruments": [
       "drums"
      ],
-     "wiki": null,
-     "discogs_id": 300580,
+     "wiki": "Willie Jones (drummer)",
+     "discogs_id": null,
      "namesake": false
     },
     {
@@ -15339,37 +15375,7 @@
       "drums"
      ],
      "wiki": "Max Roach",
-     "discogs_id": 229498,
-     "namesake": false
-    },
-    {
-     "musician": "mal-waldron",
-     "name": "Mal Waldron",
-     "instruments": [
-      "piano"
-     ],
-     "wiki": null,
-     "discogs_id": 260727,
-     "namesake": false
-    },
-    {
-     "musician": "george-barrow",
-     "name": "George Barrow",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": null,
-     "discogs_id": 329251,
-     "namesake": false
-    },
-    {
-     "musician": "eddie-bert",
-     "name": "Eddie Bert",
-     "instruments": [
-      "trombone"
-     ],
-     "wiki": null,
-     "discogs_id": 274978,
+     "discogs_id": null,
      "namesake": false
     }
    ]

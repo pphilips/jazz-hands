@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:01:51Z",
+ "built": "2026-12-11T06:02:10Z",
  "musicians": [
   {
    "id": "max-roach",
@@ -8569,7 +8569,7 @@
   {
    "id": "eddie-bert",
    "name": "Eddie Bert",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Eddie_Bert",
    "primary_family": "Trombone",
    "instruments": [
     "trombone"
@@ -9572,9 +9572,9 @@
    "name_variants": []
   },
   {
-   "id": "george-barrow",
+   "id": "george-barrow-musician",
    "name": "George Barrow",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/George_Barrow_(musician)",
    "primary_family": "Saxophone",
    "instruments": [
     "tenor saxophone"
@@ -12911,7 +12911,7 @@
   {
    "id": "mal-waldron",
    "name": "Mal Waldron",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Mal_Waldron",
    "primary_family": "Piano & keys",
    "instruments": [
     "piano"
@@ -16519,9 +16519,9 @@
    "name_variants": []
   },
   {
-   "id": "willie-jones",
+   "id": "willie-jones-drummer",
    "name": "Willie Jones",
-   "wikipedia": null,
+   "wikipedia": "https://en.wikipedia.org/wiki/Willie_Jones_(drummer)",
    "primary_family": "Drums",
    "instruments": [
     "drums"
