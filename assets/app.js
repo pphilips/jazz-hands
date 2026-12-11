@@ -131,7 +131,7 @@
   let selected = null;       // musician node
   let selectedAlbum = null;  // album id
   let hovered = null;
-  const hiddenGroups = new Set();
+  let soloGroup = null;      // instrument family key highlighted from the legend
   let focusSet = null;       // Set of node ids in focus, or null for all
 
   function computeFocus() {
@@ -143,10 +143,10 @@
       focusSet = null;
     }
   }
-  const visibleGroup = (n) => !hiddenGroups.has(n.group.key);
+  const visibleGroup = (n) => !soloGroup || n.group.key === soloGroup;
   const inFocus = (n) => visibleGroup(n) && (!focusSet || focusSet.has(n.id));
   const linkInFocus = (l) => {
-    if (!visibleGroup(l.source) || !visibleGroup(l.target)) return false;
+    if (!visibleGroup(l.source) && !visibleGroup(l.target)) return false;
     if (selectedAlbum) return l.albums.includes(selectedAlbum);
     if (selected) return l.source === selected || l.target === selected;
     return true;
@@ -200,7 +200,7 @@
     // Edges: thin gray; width grows with shared albums.
     const dimmed = [], lit = [];
     for (const l of links) (linkInFocus(l) ? lit : dimmed).push(l);
-    const focusing = !!focusSet || hiddenGroups.size > 0;
+    const focusing = !!focusSet || soloGroup !== null;
     if (focusing) strokeLinks(dimmed, 0.04, k, false);
     strokeLinks(lit, focusing ? 0.6 : 0.16, k, focusing);
 
@@ -208,8 +208,10 @@
     for (const n of nodes) {
       const on = inFocus(n);
       ctx.globalAlpha = on ? 1 : 0.12;
+      // A highlighted family's sidemen grow a little so they stand out.
+      const r = soloGroup && on && !n.leader_count ? Math.max(radius(n) + 1.5, 4 / k) : radius(n);
       ctx.beginPath();
-      ctx.arc(n.x, n.y, radius(n), 0, 2 * Math.PI);
+      ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color;
       ctx.fill();
       ctx.lineWidth = 1.2 / k;
@@ -218,7 +220,7 @@
       if (n.leader_count) {
         // Leaders wear a dark ring outside the white one.
         ctx.beginPath();
-        ctx.arc(n.x, n.y, radius(n) + 1.4 / k, 0, 2 * Math.PI);
+        ctx.arc(n.x, n.y, r + 1.4 / k, 0, 2 * Math.PI);
         ctx.lineWidth = 1.4 / k;
         ctx.strokeStyle = "#191919";
         ctx.stroke();
@@ -558,7 +560,7 @@
   about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
   document.getElementById("reset").addEventListener("click", () => {
     clearSelection();
-    hiddenGroups.clear();
+    soloGroup = null;
     renderLegend();
     search.value = "";
     zoomToFit(600);
@@ -582,8 +584,7 @@
   search.addEventListener("change", () => {
     const n = findByName(search.value);
     if (n) {
-      hiddenGroups.delete(n.group.key);
-      renderLegend();
+      if (soloGroup && soloGroup !== n.group.key) { soloGroup = null; renderLegend(); }
       select(n, { center: true });
       search.blur();
     }
@@ -592,18 +593,20 @@
     if (e.key === "Enter") search.dispatchEvent(new Event("change"));
   });
 
-  // Legend doubles as a filter: tap a group to hide or show it.
+  // Legend doubles as a highlighter: tap a family to light it up, tap again for everyone.
   function renderLegend() {
     const counts = d3.rollup(nodes, (v) => v.length, (n) => n.group.key);
     legendEl.innerHTML = GROUPS.filter((g) => counts.get(g.key)).map((g) => `
-      <li><button type="button" data-key="${g.key}" aria-pressed="${!hiddenGroups.has(g.key)}" title="Show or hide ${esc(g.label)}">
+      <li><button type="button" data-key="${g.key}" aria-pressed="${soloGroup === g.key}" title="Highlight ${esc(g.label)}">
         <span class="swatch" style="background:${g.color}"></span>${esc(g.label)} <span class="count">${counts.get(g.key)}</span>
       </button></li>`).join("");
+    legendEl.classList.toggle("has-solo", soloGroup !== null);
     legendEl.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
         const key = b.dataset.key;
-        hiddenGroups.has(key) ? hiddenGroups.delete(key) : hiddenGroups.add(key);
-        b.setAttribute("aria-pressed", String(!hiddenGroups.has(key)));
+        soloGroup = soloGroup === key ? null : key;
+        legendEl.classList.toggle("has-solo", soloGroup !== null);
+        legendEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.key === soloGroup)));
         draw();
       })
     );

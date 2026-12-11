@@ -96,7 +96,9 @@ h1 {
   background: var(--card);
   font-size: 12px; font-weight: 500;
 }
-.legend button[aria-pressed="false"] { opacity: .38; }
+.legend.has-solo button[aria-pressed="false"] { opacity: .45; }
+.legend button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.legend button[aria-pressed="true"] .count { color: #c8c8cc; }
 .legend .swatch { width: 9px; height: 9px; border-radius: 50%; }
 .legend .count { color: var(--ink-2); font-variant-numeric: tabular-nums; font-weight: 400; }
 
