@@ -227,6 +227,16 @@
     const midYear = d3.median(years) || 2000;
     for (const al of albums.values()) if (!al.yearX) al.yearX = midYear;
     yearDomain = d3.extent(years.length ? years : [1990, 2020]);
+    // Time axis: years get width by how many players start there, so busy
+    // stretches spread out and empty decades shrink to a sliver.
+    const count = new Map();
+    for (const m of people.values()) {
+      const y = d3.min(m.albums, (a) => a.year) || midYear;
+      count.set(y, (count.get(y) || 0) + 1);
+    }
+    yearCum = [0];
+    for (let y = yearDomain[0]; y <= yearDomain[1]; y++) yearCum.push(yearCum[yearCum.length - 1] + 0.25 + Math.sqrt(count.get(y) || 0));
+    yearSpan = Math.max(900, Math.min(3200, Math.sqrt(people.size) * 70));
 
     // Records stay off the graph (they live on the shelf and in cards);
     // they keep a stand-in object so selection works the same way.
@@ -285,8 +295,15 @@
 
   // --- Layout ---------------------------------------------------------------
   let yearDomain = [1990, 2020], vertical = false, landmarks = new Set();
-  const span = () => Math.max(700, Math.min(2600, (yearDomain[1] - yearDomain[0]) * 38));
-  const along = (y) => ((y - (yearDomain[0] + yearDomain[1]) / 2) / Math.max(1, yearDomain[1] - yearDomain[0])) * span();
+  let yearCum = [0, 1], yearSpan = 1000;
+  // Position of year y (fractional, clamped) on the stretched axis.
+  const along = (y) => {
+    const t = Math.max(0, Math.min(yearCum.length - 1, y - yearDomain[0]));
+    const i = Math.floor(t), f = t - i;
+    const c = yearCum[i] + f * ((yearCum[i + 1] ?? yearCum[i]) - yearCum[i]);
+    const total = yearCum[yearCum.length - 1] || 1;
+    return (c / total - 0.5) * yearSpan;
+  };
   const radius = (n) => (n.explored ? 8 + Math.min(4, Math.sqrt(n.n) * 0.5) : n.n > 1 ? 2.4 + 1.5 * Math.sqrt(Math.min(n.n, 30)) : 2.2);
 
   const sim = d3.forceSimulation()
@@ -299,7 +316,7 @@
     const r = stage.getBoundingClientRect();
     vertical = r.height > r.width * 1.1;
     const pull = (n) => along(n.yearX);
-    const s = 0.6;
+    const s = 0.4;
     sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
     sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength(0.03));
   }
