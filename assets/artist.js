@@ -559,7 +559,7 @@
     requestDraw();
   }
   function clearSelection() {
-    selected = null; computeFocus(); markTrail(); panel.hidden = true; renderRail(); requestDraw();
+    selected = null; computeFocus(); markTrail(); panel.hidden = true; panel.classList.remove("full"); renderRail(); requestDraw();
   }
   function markTrail() {
     $("trail").querySelectorAll(".tchip").forEach((li) => li.classList.toggle("on", !!selected && selected.id === "p" + li.querySelector(".tname").dataset.id));
@@ -568,7 +568,8 @@
   function freeBox() {
     const mobile = width < 720;
     const right = !mobile && !panel.hidden ? 360 : 0;
-    const bottom = rail.offsetHeight + (mobile && !panel.hidden ? panel.offsetHeight : 0);
+    // On phones the card is a bottom sheet over the shelf.
+    const bottom = mobile && !panel.hidden ? panel.offsetHeight : rail.offsetHeight;
     return { x0: 0, y0: 0, x1: width - right, y1: Math.max(120, height - bottom) };
   }
   function fitNodes(list, duration = 650, center = null) {
@@ -580,7 +581,10 @@
       const dx = Math.max(center.x - x0, x1 - center.x), dy = Math.max(center.y - y0, y1 - center.y);
       [x0, x1, y0, y1] = [center.x - dx, center.x + dx, center.y - dy, center.y + dy];
     }
-    const k = Math.max(0.15, Math.min(2.2, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    let k = Math.max(0.15, Math.min(2.2, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    // A phone can't fit a busy player's whole circle legibly: stay close
+    // enough on them to read names and tap dots; pan for the rest.
+    if (center && width < 720) k = Math.max(k, 0.85);
     const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     const sel = d3.select(canvas);
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
@@ -664,9 +668,18 @@
 
   // --- Panel ------------------------------------------------------------------
   const discogsArtist = (id) => `https://www.discogs.com/artist/${id}`;
+  // Listening: a search for leader + title (no API). On a phone the Spotify
+  // button goes straight to the app (spotify: link); the web search is the
+  // fallback on computers and sits in the small links on phones.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const listenQ = (al) => `${al.artist.split(/,|&| and /)[0].trim()} ${al.title.replace(/\([^)]*\)|\[[^\]]*\]/g, " ")}`.replace(/\s+/g, " ").trim();
+  const spotifyWeb = (al) => `https://open.spotify.com/search/${encodeURIComponent(listenQ(al))}`;
+  const spotifyUrl = (al) => (touch ? `spotify:search:${encodeURIComponent(listenQ(al))}` : spotifyWeb(al));
+  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="#1ed760" stroke="none"/><path d="M5.6 7.6c3-1 6.4-.7 9 .8M6.1 10.3c2.4-.7 5.1-.5 7.2.7M6.6 12.8c1.9-.5 3.9-.3 5.5.6" stroke="#121212" stroke-width="1.5"/></svg>`;
   const listen = (al) => {
-    const q = encodeURIComponent(`${al.artist.split(/,|&| and /)[0].trim()} ${al.title}`);
-    return `<a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify</a> · <a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a>`;
+    const q = encodeURIComponent(listenQ(al));
+    return `<div class="listen-row"><a class="spotify-btn" href="${esc(spotifyUrl(al))}" ${touch ? "" : 'target="_blank" rel="noopener"'}>${SPOTIFY_ICON}Play on Spotify</a>
+      <p class="listen">${touch ? `<a href="${esc(spotifyWeb(al))}" target="_blank" rel="noopener">Spotify web</a> · ` : ""}<a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${al.id}" target="_blank" rel="noopener">Discogs</a></p></div>`;
   };
   function coverHTML(al, cls = "") {
     const lead = al.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
@@ -681,6 +694,7 @@
   }
   const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || b.pop - a.pop || (b.year || 0) - (a.year || 0));
 
+  let shownInPanel = null;
   function renderPanel() {
     const n = selected;
     if (!n) { panel.hidden = true; return; }
@@ -694,7 +708,7 @@
         <h2>${esc(al.title)}</h2>
         <p class="role">${esc(al.artist)} · ${al.year || "year unknown"}${al.pop > 1 ? ` · ${al.pop} editions on Discogs` : ""}</p>
         ${al.met.length > 1 ? `<p class="meet-note"><b>${al.met.length} players you follow</b> are on this record: ${al.met.map((id) => esc(people.get(id).name)).join(", ")}.</p>` : ""}
-        <p class="listen">Listen: ${listen(al)} · <a href="https://www.discogs.com/release/${al.id}" target="_blank" rel="noopener">Discogs</a></p>
+        ${listen(al)}
         <h3>Lineup · tap a name to follow</h3>
         <ul class="lineup">${ps.map((p) => {
           const m = nodeCache.get("p" + p.id);
@@ -726,10 +740,10 @@
         ${action}
         <h3 class="albums-sec">Records · most shared first</h3>
         <ul class="albums-sec">${al.map((a) => `
-          <li><button class="album" type="button" data-key="${esc(a.key)}">
+          <li class="rec"><button class="album" type="button" data-key="${esc(a.key)}">
             ${coverHTML(a, "thumb")}<span class="txt"><span class="t">${esc(a.title)}</span>${a.met.length > 1 ? `<span class="tag">${a.met.length} YOU FOLLOW</span>` : ""}<br>
             <span class="a">${esc(a.artist)} · ${a.year || "?"}</span></span>
-          </button></li>`).join("")}</ul>
+          </button><a class="sp-mini" href="${esc(spotifyUrl(a))}" ${touch ? "" : 'target="_blank" rel="noopener"'} aria-label="Play ${esc(a.title)} on Spotify" title="Play on Spotify">${SPOTIFY_ICON}</a></li>`).join("")}</ul>
         <h3>Played with</h3>
         <div class="chips">${top.map(([pid, w]) => { const c = nodeCache.get("p" + pid); return `
           <button class="chip${explored.includes(pid) ? " following" : ""}" type="button" data-id="${pid}"><span class="swatch" style="background:${c.group.color}"></span>${esc(c.person.name)}${w > 1 ? ` <span class="x">×${w}</span>` : ""}</button>`; }).join("")}
@@ -740,6 +754,10 @@
       if (un) un.addEventListener("click", () => removeFollowed(id));
     }
     if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px"; else panel.style.top = "";
+    // A new card opens at half height, scrolled to the top, so the graph
+    // above shows who it is about.
+    if (panel.hidden || shownInPanel !== n) { panel.classList.remove("full"); panel.scrollTop = 0; }
+    shownInPanel = n;
     panel.hidden = false;
     panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
     panelBody.querySelectorAll(".chip, .who").forEach((b) => b.addEventListener("click", () => select(nodeCache.get("p" + b.dataset.id))));
@@ -888,6 +906,27 @@
     toast(live.token ? "Token saved in this browser. Covers will fill in as you look." : "Token cleared.");
     if (live.token) renderRail();
   });
+
+  // Phone bottom sheet: tap the grip to open it tall or back to half; drag it
+  // up to open, down to shrink, and down again to close.
+  {
+    let y0 = null;
+    const grip = (e) => e.target.closest(".handle, .panel h2");
+    panel.addEventListener("pointerdown", (e) => { if (window.innerWidth <= 720 && grip(e)) y0 = e.clientY; });
+    panel.addEventListener("pointerup", (e) => {
+      if (y0 === null) return;
+      const dy = e.clientY - y0; y0 = null;
+      const full = panel.classList.contains("full");
+      if (dy < -24) panel.classList.add("full");
+      else if (dy > 24) { if (full) panel.classList.remove("full"); else clearSelection(); }
+      else if (e.target.closest(".handle")) panel.classList.toggle("full");
+      else return;
+      if (!panel.hidden && !panel.classList.contains("full") && selected) setTimeout(() => selected && fitNodes(nodes.filter((m) => focus.has(m.id)), 400, selected.kind === "person" ? selected : null), 260);
+    });
+    panel.addEventListener("pointercancel", () => (y0 = null));
+  }
+  if (window.innerWidth <= 720) search.placeholder = "Any player";
+  if (touch) $("hint").textContent = "Pinch to zoom · drag to pan · tap a player";
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
