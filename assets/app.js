@@ -80,6 +80,8 @@
     nodes.forEach((n) => {
       n.degree = neighbors.get(n.id).size;
       n.shown_albums = n.albums.filter((id) => includedAlbums.has(id)).length;
+      // Where the musician sits on the timeline: median year of their drawn albums.
+      n.year = d3.median(n.albums.filter((id) => includedAlbums.has(id)), (id) => albumById.get(id).year) || 1955;
     });
     landmarks = new Set(
       [...nodes].sort((a, b) => sizeKey(b) - sizeKey(a) || b.degree - a.degree).slice(0, 16).map((n) => n.id)
@@ -152,6 +154,24 @@
     return true;
   };
 
+  // --- Timeline -----------------------------------------------------------
+  // The layout doubles as a history: musicians drift along a time axis by the
+  // median year of their albums (left to right on wide screens, top to bottom
+  // on phones). The scale stretches the crowded 1950s-60s and squeezes the
+  // sparse decades after.
+  const SPAN = 1500;
+  const timeAt = d3.scaleLinear().domain([1920, 1940, 1950, 1960, 1970, 2010]).range([0, 0.2, 0.38, 0.7, 0.9, 1]).clamp(true);
+  const ERAS = [
+    { from: 1920, to: 1932, label: "Hot jazz" },
+    { from: 1932, to: 1945, label: "Swing" },
+    { from: 1945, to: 1953, label: "Bebop" },
+    { from: 1953, to: 1959, label: "Cool & hard bop" },
+    { from: 1959, to: 1968, label: "Modal & free" },
+    { from: 1968, to: 2010, label: "Later" },
+  ];
+  let vertical = false;
+  const along = (year) => (timeAt(year) - 0.5) * SPAN;
+
   // --- Simulation ---------------------------------------------------------
   const sim = d3
     .forceSimulation()
@@ -165,10 +185,21 @@
     .force("collide", d3.forceCollide((n) => radius(n) + 1.5))
     .force("x", d3.forceX(0).strength(0.035))
     .force("y", d3.forceY(0).strength(0.035))
+    .force("time", null)
     .alphaDecay(0.04)
     .stop();
 
+  // Point the time axis along the long side of the screen.
+  function orientTimeline() {
+    const r = stage.getBoundingClientRect();
+    vertical = r.height > r.width * 1.1;
+    const pull = (n) => along(n.year);
+    sim.force("x", vertical ? d3.forceX(0).strength(0.012) : d3.forceX(pull).strength(0.22));
+    sim.force("y", vertical ? d3.forceY(pull).strength(0.22) : d3.forceY(0).strength(0.03));
+  }
+
   function loadSimulation(warm) {
+    orientTimeline();
     sim.nodes(nodes);
     sim.force("link").links(links);
     if (warm) {
@@ -197,12 +228,16 @@
     ctx.scale(transform.k, transform.k);
     const k = transform.k;
 
+    drawEras(k);
+
     // Edges: thin gray; width grows with shared albums.
     const dimmed = [], lit = [];
     for (const l of links) (linkInFocus(l) ? lit : dimmed).push(l);
     const focusing = !!focusSet || soloGroup !== null;
-    if (focusing) strokeLinks(dimmed, 0.04, k, false);
-    strokeLinks(lit, focusing ? 0.6 : 0.16, k, focusing);
+    if (focusing) strokeLinks(dimmed, 0.03, k, false);
+    // At rest only draw links that touch a leader; the sideman-to-sideman web
+    // appears when you pick someone.
+    strokeLinks(focusing ? lit : lit.filter((l) => l.source.leader_count || l.target.leader_count), focusing ? 0.6 : 0.2, k, focusing);
 
     // Nodes
     for (const n of nodes) {
@@ -252,6 +287,41 @@
       if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       placed.push(box);
       label(n, fontPx);
+    }
+    ctx.restore();
+  }
+
+  // Era bands behind the graph, with their names pinned to the screen edge.
+  function drawEras(k) {
+    ERAS.forEach((e, i) => {
+      const a = along(e.from), b = along(e.to);
+      if (i % 2 === 0) {
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        vertical ? ctx.fillRect(-1e4, a, 2e4, b - a) : ctx.fillRect(a, -1e4, b - a, 2e4);
+      }
+    });
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `600 11px ${getComputedStyle(document.body).getPropertyValue("--text") || "sans-serif"}`;
+    ctx.fillStyle = "rgba(40,40,46,0.42)";
+    ctx.textBaseline = "top";
+    const box = freeBox();
+    for (const e of ERAS) {
+      const a = along(e.from), b = along(e.to);
+      const s0 = vertical ? transform.applyY(a) : transform.applyX(a);
+      const s1 = vertical ? transform.applyY(b) : transform.applyX(b);
+      const lim = vertical ? box.y1 : box.x1;
+      if (s1 < 0 || s0 > lim) continue;
+      let text = `${e.label.toUpperCase()}  ${e.from}${e.to < 2010 ? "–" + String(e.to).slice(2) : "+"}`;
+      if (!vertical && ctx.measureText(text).width > s1 - Math.max(s0, 0) - 12) text = e.label.toUpperCase();
+      if (vertical) {
+        const y = Math.max(s0 + 6, 6);
+        if (y + 14 < Math.min(s1, lim)) ctx.fillText(text, 10, y);
+      } else {
+        const tw = ctx.measureText(text).width;
+        const x = Math.max(s0 + 8, 8);
+        if (x + tw < Math.min(s1, lim) - 4) ctx.fillText(text, x, 8);
+      }
     }
     ctx.restore();
   }
@@ -640,7 +710,12 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => {
+    resize();
+    const was = vertical;
+    orientTimeline();
+    if (was !== vertical) { sim.alpha(0.7).restart(); setTimeout(() => zoomToFit(600), 1200); }
+  });
   if (document.fonts) document.fonts.ready.then(() => requestDraw());
   resize();
   renderRail();

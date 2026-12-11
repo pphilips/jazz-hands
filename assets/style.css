@@ -49,10 +49,19 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px 20px;
-  padding: 14px 20px 10px;
+  padding: 14px 20px 12px;
   position: relative;
   z-index: 3;
+  /* A white masthead so the gray floor below reads as the stage. */
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 10px rgba(20,20,24,.05);
 }
+.top .legend button { background: #f3f3f1; border-color: transparent; }
+.top .legend button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.top .search input { background: #f3f3f1; border-color: transparent; }
+.top .search input:focus { background: var(--card); border-color: var(--line); }
+.top .icon { background: #f3f3f1; border-color: transparent; box-shadow: none; }
 h1 {
   font: 700 30px/1 var(--display);
   letter-spacing: -0.01em;
