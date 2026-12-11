@@ -444,7 +444,7 @@
   const $ = (id) => document.getElementById(id);
   const stage = $("stage"), canvas = $("graph"), ctx = canvas.getContext("2d");
   const tooltip = $("tooltip"), panel = $("panel"), panelBody = $("panel-body"), search = $("search");
-  const rail = $("rail"), coversEl = $("covers"), caption = $("caption"), railTitle = $("rail-title");
+  const side = $("side"), rail = $("rail"), coversEl = $("covers"), caption = $("caption"), railTitle = $("rail-title");
   let width = 0, height = 0, dpr = 1, transform = d3.zoomIdentity;
   let selected = null, hovered = null, soloGroup = null, focus = null, busy = null, sortBy = "met";
 
@@ -642,7 +642,12 @@
     if (n) select(n); else if (selected) clearSelection();
   });
 
-  function select(n, { fit = true } = {}) {
+  // Back: each card remembers the one it was opened from.
+  let backStack = [];
+  const cardName = (n) => (n.kind === "album" ? n.album.title : n.person.name);
+  function select(n, { fit = true, back = false } = {}) {
+    if (!back && selected && selected !== n) backStack.push(selected);
+    if (backStack.length > 30) backStack.shift();
     selected = n;
     computeFocus();
     markTrail();
@@ -658,17 +663,22 @@
     requestDraw();
   }
   function clearSelection() {
-    selected = null; computeFocus(); markTrail(); panel.hidden = true; panel.classList.remove("full"); renderRail(); requestDraw();
+    selected = null; backStack = []; computeFocus(); markTrail(); panel.hidden = true; renderRail(); requestDraw();
+  }
+  function goBack() {
+    let prev;
+    while ((prev = backStack.pop()) && !nodes.includes(prev));
+    if (prev) select(prev, { back: true }); else clearSelection();
   }
   function markTrail() {
     $("trail").querySelectorAll(".tchip").forEach((li) => li.classList.toggle("on", !!selected && selected.id === "p" + li.querySelector(".tname").dataset.id));
   }
 
   function freeBox() {
-    const mobile = width < 720;
-    const right = !mobile && !panel.hidden ? 360 : 0;
-    // On phones the card is a bottom sheet over the shelf.
-    const bottom = mobile && !panel.hidden ? panel.offsetHeight : rail.offsetHeight;
+    // Desktop: the side column sits beside the stage. Phone: it is a bottom
+    // sheet over the stage.
+    const right = 0;
+    const bottom = window.innerWidth <= 720 ? side.offsetHeight : 0;
     return { x0: 0, y0: 0, x1: width - right, y1: Math.max(120, height - bottom) };
   }
   function fitNodes(list, duration = 650, center = null) {
@@ -835,7 +845,6 @@
       const al = n.album;
       const ps = [...al.people].sort((a, b) => b.leader - a.leader || a.trackOnly - b.trackOnly);
       panelBody.innerHTML = `
-        <div class="handle"></div>
         <div class="hero">${coverHTML(al)}</div>
         <h2>${esc(al.title)}</h2>
         <p class="role">${esc(al.artist)} · ${al.year || "year unknown"}${al.pop > 1 ? ` · ${al.pop} editions on Discogs` : ""}</p>
@@ -861,7 +870,6 @@
       else if (!canExpand(id)) action = `<p class="state muted">This is their only record in the Discogs jazz index.</p>`;
       else action = `<button type="button" class="pull" id="pull"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Pull in their records</button><p class="state muted">${recordsOf(id).toLocaleString()} records in the index${recordsOf(id) > 120 ? "; adds 120 (the ones they led first, then the most reissued)" : ""}.</p>`;
       panelBody.innerHTML = `
-        <div class="handle"></div>
         <h2>${esc(m.name)}</h2>
         <p class="role"><span class="swatch" style="background:${n.group.color}"></span>${esc(n.inst.slice(0, 5).join(", ") || n.group.label)} · <a href="${discogsArtist(id)}" target="_blank" rel="noopener">Discogs</a></p>
         <div class="figs">
@@ -885,10 +893,11 @@
       const un = $("unfollow");
       if (un) un.addEventListener("click", () => removeFollowed(id));
     }
-    if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px"; else panel.style.top = "";
-    // A new card opens at half height, scrolled to the top, so the graph
-    // above shows who it is about.
-    if (panel.hidden || shownInPanel !== n) { panel.classList.remove("full"); panel.scrollTop = 0; }
+    // A new card starts scrolled to the top; on a phone a lowered sheet comes
+    // up to half height so the card can be read.
+    if (panel.hidden || shownInPanel !== n) { panel.scrollTop = 0; panelBody.scrollTop = 0; if (side.dataset.size === "peek") setSize("half"); }
+    const prev = backStack[backStack.length - 1];
+    $("back-lbl").textContent = prev ? cardName(prev) : "All records";
     shownInPanel = n;
     panel.hidden = false;
     panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
@@ -898,20 +907,15 @@
   // --- Shelf --------------------------------------------------------------------
   let railList = [];
   function renderRail() {
-    const person = selected && selected.kind === "person" ? selected.person : null;
-    railList = person ? [...person.albums] : [...albums.values()];
+    railList = [...albums.values()];
     if (sortBy === "met") sortAlbums(railList); else railList.sort((a, b) => (a.year || 9999) - (b.year || 9999));
     const shared = railList.filter((a) => a.met.length > 1).length;
-    railTitle.innerHTML = person
-      ? `<b>${esc(person.name)}</b> · ${railList.length} record${railList.length > 1 ? "s" : ""}<button type="button" id="rail-all" class="linkish">All</button>`
-      : `The shelf · <b>${railList.length} records</b>${shared ? ` · ${shared} shared` : ""}`;
-    const all = $("rail-all");
-    if (all) all.addEventListener("click", clearSelection);
+    railTitle.innerHTML = `Records · <b>${railList.length}</b>${shared ? ` · ${shared} shared` : ""}`;
     $("sort").textContent = sortBy === "met" ? "By year" : "Most shared";
     coversEl.innerHTML = railList.map((a) => `
-      <button type="button" class="cover" data-key="${esc(a.key)}" title="${esc(a.title)} · ${esc(a.artist)} (${a.year || "?"})">
-        ${coverHTML(a)}${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}<span class="yr">${a.year || "—"}</span>
-      </button>`).join("");
+      <div class="row"><button type="button" class="cover" data-key="${esc(a.key)}">
+        ${coverHTML(a, "rowart")}<span class="txt"><span class="t">${esc(a.title)}</span><span class="a">${esc(a.artist)} · ${a.year || "?"}</span></span>${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}
+      </button><a class="sp-mini" href="${esc(spotifyUrl(a))}" ${touch ? "" : 'target="_blank" rel="noopener"'} aria-label="Play ${esc(a.title)} on Spotify" title="Play on Spotify">${SPOTIFY_ICON}</a></div>`).join("");
     coversEl.querySelectorAll(".cover").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
     updateRailState();
   }
@@ -921,7 +925,7 @@
     coversEl.querySelectorAll(".cover").forEach((b) => {
       const isCur = b.dataset.key === cur;
       b.setAttribute("aria-current", String(isCur));
-      if (isCur) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      if (isCur) b.scrollIntoView({ block: "nearest" });
     });
     if (cur) {
       const a = selected.album;
@@ -953,14 +957,12 @@
     orient(); sim.alpha(0.8).restart();
     setTimeout(() => zoomToFit(700), 1300);
   });
-  $("prev").addEventListener("click", () => step(-1));
-  $("next").addEventListener("click", () => step(1));
-  $("sort").addEventListener("click", () => { sortBy = sortBy === "met" ? "year" : "met"; renderRail(); coversEl.scrollLeft = 0; });
+  $("sort").addEventListener("click", () => { sortBy = sortBy === "met" ? "year" : "met"; renderRail(); coversEl.scrollTop = 0; });
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
     if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
-    else if (e.key === "Escape") { if (!about.hidden) about.hidden = true; else clearSelection(); }
+    else if (e.key === "Escape") { if (!about.hidden) about.hidden = true; else if (selected) goBack(); }
   });
 
   // --- Header: trail, legend, search ------------------------------------------
@@ -1024,7 +1026,7 @@
   search.addEventListener("blur", () => setTimeout(() => (sugg.hidden = true), 150));
 
   $("undo").addEventListener("click", unexpandLast);
-  $("close").addEventListener("click", clearSelection);
+  $("close").addEventListener("click", goBack);
   const about = $("about");
   $("about-btn").addEventListener("click", () => { about.hidden = false; $("about-close").focus(); });
   $("about-close").addEventListener("click", () => (about.hidden = true));
@@ -1039,23 +1041,33 @@
     if (live.token) renderRail();
   });
 
-  // Phone bottom sheet: tap the grip to open it tall or back to half; drag it
-  // up to open, down to shrink, and down again to close.
+  // Phone: the side column is a bottom sheet that is always there, at one of
+  // three heights. Drag the grip (or the list's title, or a card's name) up or
+  // down a step; tapping the grip steps up, and from full back to half.
+  // It never closes: the lowest step still shows the list's title.
+  const SIZES = ["peek", "half", "full"];
+  function setSize(sz) {
+    if (side.dataset.size === sz) return;
+    side.dataset.size = sz;
+    if (selected) setTimeout(() => {
+      if (!selected) return;
+      const n = selected.kind === "person" ? selected : null;
+      if (n && !inView(n)) panTo([n], 400);
+    }, 280);
+  }
   {
     let y0 = null;
-    const grip = (e) => e.target.closest(".handle, .panel h2");
-    panel.addEventListener("pointerdown", (e) => { if (window.innerWidth <= 720 && grip(e)) y0 = e.clientY; });
-    panel.addEventListener("pointerup", (e) => {
+    const grip = (e) => e.target.closest(".grip, .rail-head, .panel h2");
+    side.addEventListener("pointerdown", (e) => { if (window.innerWidth <= 720 && grip(e) && !e.target.closest("button, a")) y0 = e.clientY; });
+    side.addEventListener("pointerup", (e) => {
       if (y0 === null) return;
       const dy = e.clientY - y0; y0 = null;
-      const full = panel.classList.contains("full");
-      if (dy < -24) panel.classList.add("full");
-      else if (dy > 24) { if (full) panel.classList.remove("full"); else clearSelection(); }
-      else if (e.target.closest(".handle")) panel.classList.toggle("full");
-      else return;
-      if (!panel.hidden && !panel.classList.contains("full") && selected) setTimeout(() => selected && fitNodes(nodes.filter((m) => focus.has(m.id)), 400, selected.kind === "person" ? selected : null), 260);
+      const i = SIZES.indexOf(side.dataset.size);
+      if (dy < -24) setSize(SIZES[Math.min(2, i + 1)]);
+      else if (dy > 24) setSize(SIZES[Math.max(0, i - 1)]);
+      else if (e.target.closest(".grip")) setSize(i === 2 ? "half" : SIZES[i + 1]);
     });
-    panel.addEventListener("pointercancel", () => (y0 = null));
+    side.addEventListener("pointercancel", () => (y0 = null));
   }
   if (window.innerWidth <= 720) search.placeholder = "Any player";
   if (touch) $("hint").textContent = "Pinch to zoom · drag to pan · tap a player";
@@ -1101,7 +1113,7 @@
     clearTimeout(shelfT);
     shelfT = setTimeout(() => {
       const r = coversEl.getBoundingClientRect();
-      coversEl.querySelectorAll(".art[data-rid]").forEach((el) => { const b = el.getBoundingClientRect(); if (b.right > r.left && b.left < r.right) wantCover(+el.dataset.rid, true); });
+      coversEl.querySelectorAll(".art[data-rid]").forEach((el) => { const b = el.getBoundingClientRect(); if (b.bottom > r.top && b.top < r.bottom) wantCover(+el.dataset.rid, true); });
     }, 200);
   }, { passive: true });
   zoomToFit();
