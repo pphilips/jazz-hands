@@ -501,21 +501,12 @@
       stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", w(0.8));
       stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", w(1.8));
     } else {
-      // The whole web stays drawn, selection or not: every shared record gets a
-      // faint line, repeat partners a stronger one. A selection only lightens it
-      // a little and draws the chosen player's own lines on top.
-      const sel = !!selected;
-      const rest = sel ? dim : lit, litSet = sel ? new Set(lit) : null;
-      stroke(rest.filter((l) => l.weight === 1 && !tie(l)), sel ? "rgba(110,110,116,0.13)" : "rgba(110,110,116,0.2)", w(0.6));
-      stroke(rest.filter((l) => l.weight > 1 && !tie(l)), sel ? "rgba(80,80,86,0.26)" : "rgba(80,80,86,0.38)", w(1.1));
+      // Selecting someone doesn't change the graph: the panel tells their
+      // story, and the web keeps telling everyone else's.
+      stroke(links.filter((l) => l.weight === 1 && !tie(l)), "rgba(110,110,116,0.2)", w(0.6));
+      stroke(links.filter((l) => l.weight > 1 && !tie(l)), "rgba(80,80,86,0.38)", w(1.1));
       // Lines between the players you follow always stay dark.
-      for (const l of links) if (tie(l) && !(sel && litSet.has(l))) stroke([l], sel ? "rgba(23,23,26,0.45)" : "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
-      if (sel) {
-        const own = lit;
-        stroke(own.filter((l) => l.weight === 1 && !tie(l)), "rgba(196,64,40,0.55)", w(0.9));
-        stroke(own.filter((l) => l.weight > 1 && !tie(l)), "rgba(196,64,40,0.8)", w(1.8));
-        for (const l of own) if (tie(l)) stroke([l], "rgba(176,48,28,0.95)", w(Math.min(6, 1.5 + l.weight * 0.6)));
-      }
+      for (const l of links) if (tie(l)) stroke([l], "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
     }
 
     // Viewport in graph units, to skip drawing what's off screen.
@@ -526,7 +517,7 @@
       if (n.kind !== "person") continue;
       const r = radius(n);
       if (!visible(n, r + 4)) continue;
-      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : !focus || focus.has(n.id) ? 1 : n.explored ? 0.85 : 0.4;
+      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color; ctx.fill();
       ctx.lineWidth = 1.1 / k; ctx.strokeStyle = "#fff"; ctx.stroke();
@@ -552,12 +543,10 @@
 
   function drawLabels(k) {
     const want = [];
-    if (selected) {
-      for (const n of nodes) if (focus.has(n.id) && groupOn(n)) want.push(n);
-    } else {
+    {
       for (const n of nodes) {
         if (!groupOn(n)) continue;
-        if (n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
+        if (n === selected || n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
 
       }
     }
@@ -661,8 +650,10 @@
     renderRail();
     if (fit) requestAnimationFrame(() => {
       if (selected !== n) return;
-      const list = nodes.filter((m) => focus.has(m.id));
-      fitNodes(list, 650, n.kind === "person" ? n : null);
+      // The graph doesn't change on a selection, so only pan (never zoom)
+      // when the player, or a record's lineup, is out of view.
+      const list = nodes.filter((m) => m.kind === "person" && focus.has(m.id) && (m === n || n.kind === "album"));
+      if (!list.every(inView)) panTo(list, 650);
     });
     requestDraw();
   }
@@ -698,6 +689,16 @@
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
   }
   const zoomToFit = (d = 0) => fitNodes(nodes, d);
+  function panTo(list, duration) {
+    if (!list.length) return;
+    const b = freeBox(), cx = d3.mean(list, (n) => n.x), cy = d3.mean(list, (n) => n.y), k = transform.k;
+    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2 - cx * k, (b.y0 + b.y1) / 2 - cy * k).scale(k);
+    d3.select(canvas).transition().duration(duration).call(zoom.transform, t);
+  }
+  function inView(n) {
+    const b = freeBox(), [x, y] = transform.apply([n.x, n.y]);
+    return x > b.x0 + 20 && x < b.x1 - 20 && y > b.y0 + 20 && y < b.y1 - 20;
+  }
 
   // --- Pulling in a player ------------------------------------------------------
   async function expand(id) {
@@ -720,7 +721,7 @@
     renderTrail(); renderLegend();
     const n = nodeCache.get("p" + id);
     select(n, { fit: false });
-    setTimeout(() => { if (selected === n) fitNodes(nodes.filter((m) => focus.has(m.id)), 700, n); }, 900);
+    setTimeout(() => { if (selected === n && !inView(n)) panTo([n], 700); }, 900);
   }
   function startOver() {
     if (busy || !explored.length) return;
@@ -927,7 +928,7 @@
   layoutBtn.addEventListener("click", () => {
     timeline = !timeline; setLayoutLabel(); syncUrl();
     orient(); sim.alpha(0.8).restart();
-    setTimeout(() => (selected ? fitNodes(nodes.filter((m) => focus.has(m.id)), 700, selected.kind === "person" ? selected : null) : zoomToFit(700)), 1300);
+    setTimeout(() => zoomToFit(700), 1300);
   });
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
