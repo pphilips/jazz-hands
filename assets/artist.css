@@ -77,3 +77,5 @@
 .panel .role { display: block; }
 .panel .role .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
 .art .sprite { position: absolute; inset: 0; background-size: 1000% 1000%; background-repeat: no-repeat; }
+.rail-nav #layout[aria-pressed="true"] { background: var(--shelf-ink); color: var(--shelf); border-color: var(--shelf-ink); }
+@media (max-width: 720px) { .rail-nav .sort { padding: 0 9px; font-size: 12px; } }

@@ -296,6 +296,7 @@
   // --- Layout ---------------------------------------------------------------
   let yearDomain = [1990, 2020], vertical = false, landmarks = new Set();
   let yearCum = [0, 1], yearSpan = 1000;
+  let timeline = store.get("jh:timeline") === true;
   // Position of year y (fractional, clamped) on the stretched axis.
   const along = (y) => {
     const t = Math.max(0, Math.min(yearCum.length - 1, y - yearDomain[0]));
@@ -317,6 +318,12 @@
     vertical = r.height > r.width * 1.1;
     const pull = (n) => along(n.yearX);
     const s = 0.4;
+    if (!timeline) {
+      // Free layout: bandmates cluster by who they play with, nothing else.
+      sim.force("x", d3.forceX(0).strength(0.05));
+      sim.force("y", d3.forceY(0).strength(vertical ? 0.035 : 0.06));
+      return;
+    }
     sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
     sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength(0.03));
   }
@@ -463,6 +470,7 @@
 
   // Decade bands behind the graph, names pinned to the screen edge.
   function drawDecades() {
+    if (!timeline) return;
     const d0 = Math.floor(yearDomain[0] / 10) * 10, d1 = Math.ceil((yearDomain[1] + 1) / 10) * 10;
     for (let d = d0; d < d1; d += 10) {
       if ((d / 10) % 2) continue;
@@ -757,6 +765,14 @@
     select(nodeCache.get(nextAl.key));
     if (keepPerson) { /* the shelf switches to all records when an album is picked */ }
   }
+  const layoutBtn = $("layout");
+  const setLayoutLabel = () => { layoutBtn.textContent = "Timeline"; layoutBtn.setAttribute("aria-pressed", String(timeline)); };
+  setLayoutLabel();
+  layoutBtn.addEventListener("click", () => {
+    timeline = !timeline; store.set("jh:timeline", timeline); setLayoutLabel();
+    orient(); sim.alpha(0.8).restart();
+    setTimeout(() => (selected ? fitNodes(nodes.filter((m) => focus.has(m.id)), 700, selected.kind === "person" ? selected : null) : zoomToFit(700)), 1300);
+  });
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
   $("sort").addEventListener("click", () => { sortBy = sortBy === "met" ? "year" : "met"; renderRail(); coversEl.scrollLeft = 0; });
