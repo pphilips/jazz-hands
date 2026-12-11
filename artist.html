@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz Hands: follow the bandmates</title>
+<meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Album covers and players are linked by who played on what; tap a bandmate to pull in their records from Discogs, and a dark shelf of covers below ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
+<meta name="description" content="Start from one jazz musician, tap a bandmate to pull in their records, and find albums where the players you follow meet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/artist.css">
+</head>
+<body>
+<div class="viz-root artist-mode">
+  <header class="top">
+    <div class="brand">
+      <h1>Jazz Hands</h1>
+      <p class="lede">Start from one player and follow the bandmates. <span class="long">Covers are records, dots are the people on them. Tap a player to pull in their records; the shelf puts the records where your players meet up front.</span></p>
+    </div>
+    <div class="controls">
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        <span class="sr-only">Find a player or record</span>
+        <input id="search" type="search" placeholder="Find a player or record" autocomplete="off" list="names">
+        <datalist id="names"></datalist>
+      </label>
+      <button id="undo" class="icon" type="button" aria-label="Undo last player added" title="Undo last player added">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12"/><path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg>
+      </button>
+      <button id="about-btn" class="icon" type="button" aria-label="About this graph" title="About">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5"/><circle cx="10" cy="6.3" r=".6" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="trail-row">
+      <span class="trail-lbl">Following</span>
+      <ul id="trail" class="trail" aria-label="Players you have pulled in"></ul>
+    </div>
+    <ul id="legend" class="legend" aria-label="Main instrument (tap to highlight)"></ul>
+  </header>
+
+  <main id="stage" aria-label="Record and musician network">
+    <canvas id="graph" role="img" aria-label="Network of records and the musicians who played on them"></canvas>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <p id="hint" class="hint">Drag · zoom · tap a player or a cover</p>
+    <div id="toast" class="toast" hidden></div>
+    <section id="rail" class="rail" aria-label="Records">
+      <div class="rail-head">
+        <span id="rail-title" class="rail-title"></span>
+        <div class="rail-nav">
+          <button id="sort" type="button" class="sort">By year</button>
+          <button id="prev" type="button" aria-label="Previous record"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button>
+          <button id="next" type="button" aria-label="Next record"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button>
+        </div>
+      </div>
+      <div id="caption" class="caption" aria-live="polite"></div>
+      <div id="covers" class="covers"></div>
+    </section>
+  </main>
+
+  <aside id="panel" class="panel" hidden aria-live="polite">
+    <button id="close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="about" class="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-h">
+    <div class="about-card">
+      <button id="about-close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      <h2 id="about-h">Follow the bandmates</h2>
+      <p>Pick a player and the graph lays out their records and everyone on them. Tap a bandmate and choose <b>Pull in their records</b> to add theirs. Records that two or more of your players share grow larger and move to the front of the shelf: that’s where to start listening.</p>
+      <ul>
+        <li><b>Covers</b> are records, placed left to right by year (top to bottom on a phone).</li>
+        <li><b>Dots</b> are musicians, colored by main instrument. Ringed dots are the players you follow.</li>
+        <li><b>Lines</b> join a player to each record they’re credited on.</li>
+      </ul>
+      <p class="muted" id="stats"></p>
+      <p class="muted" id="source-note"></p>
+      <form id="token-form" class="token-form">
+        <label for="token">Discogs token <span class="muted">(optional, faster: stays in this browser)</span></label>
+        <div class="token-row"><input id="token" type="password" autocomplete="off" placeholder="Paste a personal access token"><button type="submit">Save</button></div>
+      </form>
+      <p class="muted">Credits and covers from <a href="https://www.discogs.com">Discogs</a>. <a href="https://github.com/pphilips/jazz-hands">Code and data</a>.</p>
+    </div>
+  </div>
+</div>
+<script src="assets/vendor/d3.v7.min.js"></script>
+<script src="assets/artist.js"></script>
+</body>
+</html>
