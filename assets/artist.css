@@ -103,3 +103,8 @@
 .empty p { margin: 0; font-size: 15px; }
 #copy-link { margin-left: auto; }
 @media (max-width: 720px) { #copy-link { margin-left: 4px; } }
+.trail .tchip { display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); }
+.trail .tchip.on { box-shadow: 0 0 0 2px #c44028; }
+.trail .tchip .tname { padding-right: 4px; background: transparent; }
+.trail .tchip .tx { height: 28px; width: 26px; padding: 0; justify-content: center; background: transparent; color: rgba(255,255,255,.6); font-size: 15px; font-weight: 400; border-radius: 0 999px 999px 0; }
+.trail .tchip .tx:hover { color: #fff; background: rgba(255,255,255,.12); }
