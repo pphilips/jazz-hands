@@ -290,7 +290,7 @@
   const radius = (n) => (n.explored ? 8 + Math.min(4, Math.sqrt(n.n) * 0.5) : n.n > 1 ? 2.4 + 1.5 * Math.sqrt(Math.min(n.n, 30)) : 2.2);
 
   const sim = d3.forceSimulation()
-    .force("link", d3.forceLink().distance((l) => 22 + 30 / l.weight).strength((l) => (0.15 + 0.2 * Math.min(l.weight, 4)) / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1)))
+    .force("link", d3.forceLink().distance((l) => 22 + 30 / l.weight).strength((l) => (0.08 + 0.1 * Math.min(l.weight, 4)) / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1)))
     .force("charge", d3.forceManyBody().strength((n) => (n.explored ? -220 : -18 - 5 * Math.min(n.n, 20))).distanceMax(360).theta(0.95))
     .force("collide", d3.forceCollide((n) => radius(n) + 1.5))
     .alphaDecay(0.035)
@@ -299,7 +299,7 @@
     const r = stage.getBoundingClientRect();
     vertical = r.height > r.width * 1.1;
     const pull = (n) => along(n.yearX);
-    const s = 0.2;
+    const s = 0.6;
     sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
     sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength(0.03));
   }
