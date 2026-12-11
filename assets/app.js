@@ -232,7 +232,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     const fontPx = 11 / k;
-    ctx.font = `600 ${fontPx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    ctx.font = `600 ${fontPx}px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
     const labelled = [];
     if (focusSet) {
       const list = nodes.filter((n) => focusSet.has(n.id) && visibleGroup(n));
@@ -286,9 +286,9 @@
   function label(n, fontPx) {
     const y = n.y - radius(n) - 2 / transform.k;
     ctx.lineWidth = 3 / transform.k;
-    ctx.strokeStyle = "rgba(236,236,236,0.9)";
+    ctx.strokeStyle = "rgba(235,235,233,0.92)";
     ctx.strokeText(n.name, n.x, y);
-    ctx.fillStyle = "#191919";
+    ctx.fillStyle = "#17171a";
     ctx.fillText(n.name, n.x, y);
   }
 
@@ -451,8 +451,8 @@
   function renderRail() {
     railAlbums = selected ? allAlbums.filter((a) => selected.albums.includes(a.id)) : allAlbums;
     railTitle.innerHTML = selected
-      ? `${esc(selected.name)}’s albums <button type="button" id="rail-all" class="linkish">show all 100</button>`
-      : "All 100 albums, by year";
+      ? `<b>${esc(selected.name)}</b> · ${railAlbums.length} album${railAlbums.length > 1 ? "s" : ""}<button type="button" id="rail-all" class="linkish">All 100</button>`
+      : `The shelf · <b>100 albums</b> by year`;
     const all = document.getElementById("rail-all");
     if (all) all.addEventListener("click", clearSelection);
     coversEl.innerHTML = railAlbums.map((a) => `
@@ -464,6 +464,7 @@
   }
 
   function updateRailState() {
+    coversEl.classList.toggle("has-current", !!selectedAlbum);
     coversEl.querySelectorAll(".cover").forEach((b) => {
       const on = b.dataset.id === selectedAlbum;
       b.setAttribute("aria-current", String(on));
@@ -471,7 +472,7 @@
     });
     const a = selectedAlbum && albumById.get(selectedAlbum);
     if (!a) {
-      caption.innerHTML = `<span class="muted">Tap a cover, or press Play to flip through the list in order.</span>`;
+      caption.innerHTML = `<span class="muted">Tap a cover to light up its lineup, or press play to flip through the list.</span>`;
       return;
     }
     const n = a.personnel.length;
@@ -491,11 +492,11 @@
   function stopTour() {
     if (tour) clearInterval(tour);
     tour = null;
-    if (playBtn) { playBtn.textContent = "Play"; playBtn.setAttribute("aria-pressed", "false"); }
+    if (playBtn) { playBtn.querySelector(".lbl").textContent = "Play"; playBtn.setAttribute("aria-pressed", "false"); }
   }
   playBtn.addEventListener("click", () => {
     if (tour) return stopTour();
-    playBtn.textContent = "Pause";
+    playBtn.querySelector(".lbl").textContent = "Pause";
     playBtn.setAttribute("aria-pressed", "true");
     step(1);
     tour = setInterval(() => step(1), 2600);
@@ -506,7 +507,7 @@
     if (e.target.closest("input, select, textarea")) return;
     if (e.key === "ArrowRight") { stopTour(); step(1); }
     else if (e.key === "ArrowLeft") { stopTour(); step(-1); }
-    else if (e.key === "Escape") clearSelection();
+    else if (e.key === "Escape") { if (!about.hidden) about.hidden = true; else clearSelection(); }
   });
 
   function renderPanel() {
@@ -517,21 +518,31 @@
       .sort((a, b) => b.w - a.w || b.n.album_count - a.n.album_count || a.n.name.localeCompare(b.n.name));
     const credit = albums.map((a) => a.personnel.find((p) => p.musician === n.id)).filter(Boolean);
     const insts = [...new Set(credit.flatMap((c) => c.instruments))].slice(0, 6);
+    const led = new Set(n.leader_albums || []);
+    const withArt = albums.filter((a) => a.cover);
+    const mosaic = withArt.length >= 4 ? withArt.slice(0, 4) : withArt.length ? withArt.slice(0, 1) : [];
+    panel.classList.toggle("no-mosaic", !mosaic.length);
     panelBody.innerHTML = `
+      <div class="handle"></div>
+      ${mosaic.length ? `<div class="mosaic" style="grid-template-columns:repeat(${mosaic.length},1fr)">${mosaic.map((a) => coverHTML(a)).join("")}</div>` : ""}
       <h2>${esc(n.name)}</h2>
-      <p class="meta"><span class="dot" style="color:${n.group.color}">●</span> ${esc(insts.join(", ") || n.group.label)}</p>
-      <p class="meta">${n.album_count} album${n.album_count > 1 ? "s" : ""} on the list: ${roleText(n)} · ${collab.length} collaborators
+      <p class="role"><span class="swatch" style="background:${n.group.color}"></span>${esc(insts.join(", ") || n.group.label)}
         ${n.wikipedia ? ` · <a href="${esc(n.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</p>
-      <h3 class="albums-sec">Albums <span class="meta" style="text-transform:none;letter-spacing:0">(tap to show that lineup)</span></h3>
+      <div class="figs">
+        <div><b>${n.album_count}</b><span>album${n.album_count > 1 ? "s" : ""} on the list</span></div>
+        <div><b>${n.leader_count}</b><span>as leader</span></div>
+        <div><b>${collab.length}</b><span>bandmates</span></div>
+      </div>
+      <h3 class="albums-sec">Albums · tap one to see its lineup</h3>
       <ul class="albums-sec">${albums.map((a) => `
         <li><button class="album" type="button" data-id="${esc(a.id)}" aria-pressed="false">
-          ${coverHTML(a, "thumb")}<span class="txt"><span class="t">${esc(a.title)}</span><br>
-          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${(n.leader_albums || []).includes(a.id) ? " · <b>leader</b>" : ""}${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, box set, not drawn`}</span></span>
+          ${coverHTML(a, "thumb")}<span class="txt"><span class="t">${esc(a.title)}</span>${led.has(a.id) ? `<span class="tag">LEADER</span>` : ""}<br>
+          <span class="a">${esc(a.artist)} · ${a.year}${includedAlbums.has(a.id) ? "" : ` · box set, ${a.personnel.length} players, not drawn`}</span></span>
         </button></li>`).join("")}</ul>
       <h3>Played with</h3>
-      <div class="chips">${collab.slice(0, 60).map(({ n: c, w }) => `
-        <button class="chip" type="button" data-id="${esc(c.id)}"><span class="swatch" style="background:${c.group.color}"></span>${esc(c.name)}${w > 1 ? ` ×${w}` : ""}</button>`).join("")}
-        ${collab.length > 60 ? `<span class="meta">and ${collab.length - 60} more</span>` : ""}</div>`;
+      <div class="chips">${collab.slice(0, 48).map(({ n: c, w }) => `
+        <button class="chip" type="button" data-id="${esc(c.id)}"><span class="swatch" style="background:${c.group.color}"></span>${esc(c.name)}${w > 1 ? ` <span class="x">×${w}</span>` : ""}</button>`).join("")}
+        ${collab.length > 48 ? `<span class="more">and ${collab.length - 48} more</span>` : ""}</div>`;
     if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px";
     else panel.style.top = "";
     panel.hidden = false;
@@ -541,6 +552,10 @@
   }
 
   document.getElementById("close").addEventListener("click", clearSelection);
+  const about = document.getElementById("about");
+  document.getElementById("about-btn").addEventListener("click", () => { about.hidden = false; document.getElementById("about-close").focus(); });
+  document.getElementById("about-close").addEventListener("click", () => (about.hidden = true));
+  about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
   document.getElementById("reset").addEventListener("click", () => {
     clearSelection();
     hiddenGroups.clear();
@@ -610,6 +625,7 @@
   }
 
   window.addEventListener("resize", resize);
+  if (document.fonts) document.fonts.ready.then(() => requestDraw());
   resize();
   renderRail();
   zoomToFit();
