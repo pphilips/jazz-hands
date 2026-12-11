@@ -102,3 +102,9 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# jazz-hands scraper cache
+.cache/
+
+# Built by .github/workflows/pages.yml from data-src/
+data/dump

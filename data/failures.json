@@ -1,0 +1,1970 @@
+{
+ "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
+ "built": "2026-12-11T14:42:08Z",
+ "failures": [
+  {
+   "stage": "wikipedia",
+   "rank": 2,
+   "album": "#2 King Oliver – King Oliver’s Creole Jazz Band: The Complete Set",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "King Oliver's Creole Jazz Band: The Complete Set (King Oliver album): no page",
+    "King Oliver's Creole Jazz Band: The Complete Set (album): no page",
+    "King Oliver's Creole Jazz Band: The Complete Set: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 4,
+   "album": "#4 Louis Armstrong – The Complete RCA Victor Recordings",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Complete RCA Victor Recordings (Louis Armstrong album): no page",
+    "The Complete RCA Victor Recordings (album): no page",
+    "The Complete RCA Victor Recordings -> The Complete RCA Victor Recordings: credited to someone else ('dizzy gillespie')"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 6,
+   "album": "#6 Fletcher Henderson – Tidal Wave",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Tidal Wave (Fletcher Henderson album): no page",
+    "Tidal Wave (album) -> Tidal wave: disambiguation page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 7,
+   "album": "#7 Bessie Smith – The Essential Bessie Smith",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Essential Bessie Smith (Bessie Smith album): no page",
+    "The Essential Bessie Smith (album): no page",
+    "The Essential Bessie Smith: no page",
+    "search 'The Essential Bessie Smith Bessie Smith album' -> Bessie Smith: page is about the artist, not the album"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 8,
+   "album": "#8 Bix Beiderbecke – The Bix Beiderbecke Story",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Bix Beiderbecke Story (Bix Beiderbecke album): no page",
+    "The Bix Beiderbecke Story (album): no page",
+    "The Bix Beiderbecke Story: no page",
+    "search 'The Bix Beiderbecke Story Bix Beiderbecke album' -> Bix Beiderbecke: page is about the artist, not the album"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 9,
+   "album": "#9 Django Reinhardt – The Classic Early Recordings in Chronological Order",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Classic Early Recordings in Chronological Order (Django Reinhardt album): no page",
+    "The Classic Early Recordings in Chronological Order (album): no page",
+    "The Classic Early Recordings in Chronological Order: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 10,
+   "album": "#10 Jelly Roll Morton – Jelly Roll Morton: 1926-1930",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Jelly Roll Morton: 1926-1930 (Jelly Roll Morton album): no page",
+    "Jelly Roll Morton: 1926-1930 (album): no page",
+    "Jelly Roll Morton: 1926-1930: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 11,
+   "album": "#11 Sidney Bechet – The Sidney Bechet Story",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Sidney Bechet Story (Sidney Bechet album): no page",
+    "The Sidney Bechet Story (album): no page",
+    "The Sidney Bechet Story: no page",
+    "search 'The Sidney Bechet Story Sidney Bechet album' -> Sidney Bechet: page is about the artist, not the album"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 12,
+   "album": "#12 Duke Ellington – The OKeh Ellington",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The OKeh Ellington (Duke Ellington album): no page",
+    "The OKeh Ellington (album): no page",
+    "The OKeh Ellington: no page",
+    "search 'The OKeh Ellington Duke Ellington album' -> Duke Ellington: page is about the artist, not the album"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 13,
+   "album": "#13 Duke Ellington – Golden Greats",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Golden Greats (Duke Ellington album): no page",
+    "Golden Greats (album): no page",
+    "Golden Greats -> Golden Greats: disambiguation page"
+   ]
+  },
+  {
+   "stage": "review",
+   "rank": 15,
+   "album": "#15 Duke Ellington – Ellington at Newport 1956",
+   "reason": "matched by search or fuzzy title; check it",
+   "pages": [
+    "Ellington at Newport"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 17,
+   "album": "#17 Coleman Hawkins – The Essential Sides Remastered, 1929-39",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Essential Sides Remastered, 1929-39 (Coleman Hawkins album): no page",
+    "The Essential Sides Remastered, 1929-39 (album): no page",
+    "The Essential Sides Remastered, 1929-39: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 18,
+   "album": "#18 Coleman Hawkins – The Bebop Years",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Bebop Years (Coleman Hawkins album): no page",
+    "The Bebop Years (album): no page",
+    "The Bebop Years: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 19,
+   "album": "#19 Billie Holiday – Lady Day: The Master Takes and Singles",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Lady Day: The Master Takes and Singles (Billie Holiday album): no page",
+    "Lady Day: The Master Takes and Singles (album): no page",
+    "Lady Day: The Master Takes and Singles: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 20,
+   "album": "#20 Teddy Wilson – The Noble Art of Teddy Wilson",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Noble Art of Teddy Wilson (Teddy Wilson album): no page",
+    "The Noble Art of Teddy Wilson (album): no page",
+    "The Noble Art of Teddy Wilson: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 21,
+   "album": "#21 Lester Young – The Lester Young/Count Basie Sessions 1936-40",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Lester Young/Count Basie Sessions 1936-40 (Lester Young album): no page",
+    "The Lester Young/Count Basie Sessions 1936-40 (album): no page",
+    "The Lester Young/Count Basie Sessions 1936-40: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 22,
+   "album": "#22 Lester Young – Kansas City Swing",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Kansas City Swing (Lester Young album): no page",
+    "Kansas City Swing (album): no page",
+    "Kansas City Swing: no page",
+    "search 'Kansas City Swing Lester Young album' -> Kansas City (film): page is not about an album"
+   ]
+  },
+  {
+   "stage": "review",
+   "rank": 23,
+   "album": "#23 Count Basie – The Complete Decca Recordings",
+   "reason": "matched by search or fuzzy title; check it",
+   "pages": [
+    "The Original American Decca Recordings"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 26,
+   "album": "#26 John Kirby Sextet – Night Whispers: 1938-46",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Night Whispers: 1938-46 (John Kirby album): no page",
+    "Night Whispers: 1938-46 (album): no page",
+    "Night Whispers: 1938-46: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 27,
+   "album": "#27 Chick Webb – Stomping at the Savoy",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Stomping at the Savoy (Chick Webb album): no page",
+    "Stomping at the Savoy (album): no page",
+    "Stomping at the Savoy -> Stompin' at the Savoy: page is not about an album"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 28,
+   "album": "#28 Benny Carter – 3, 4, 5: The Verve Small Group Sessions",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "3, 4, 5: The Verve Small Group Sessions (Benny Carter album): no page",
+    "3, 4, 5: The Verve Small Group Sessions (album): no page",
+    "3, 4, 5: The Verve Small Group Sessions: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 29,
+   "album": "#29 Charlie Christian – The Genius of the Electric Guitar",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Genius of the Electric Guitar (Charlie Christian album): no page",
+    "The Genius of the Electric Guitar (album): no page",
+    "The Genius of the Electric Guitar: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 30,
+   "album": "#30 James P. Johnson – The Original James P. Johnson: 1942-1945 Piano Solos",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Original James P. Johnson: 1942-1945 Piano Solos (James P. Johnson album): no page",
+    "The Original James P. Johnson: 1942-1945 Piano Solos (album): no page",
+    "The Original James P. Johnson: 1942-1945 Piano Solos: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 31,
+   "album": "#31 The Nat King Cole Trio – The Best of the Nat King Cole Trio: The Vocal Classics, Vol. 1, 1942-1946",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Best of the Nat King Cole Trio: The Vocal Classics, Vol. 1, 1942-1946 (Nat King Cole album): no page",
+    "The Best of the Nat King Cole Trio: The Vocal Classics, Vol. 1, 1942-1946 (album): no page",
+    "The Best of the Nat King Cole Trio: The Vocal Classics, Vol. 1, 1942-1946: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 32,
+   "album": "#32 Charlie Parker – The Complete Savoy and Dial Sessions",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Complete Savoy and Dial Sessions (Charlie Parker album): no page",
+    "The Complete Savoy and Dial Sessions (album): no page",
+    "The Complete Savoy and Dial Sessions: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 34,
+   "album": "#34 Charlie Parker – Best of the Complete Live Performances on Savoy",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Best of the Complete Live Performances on Savoy (Charlie Parker album): no page",
+    "Best of the Complete Live Performances on Savoy (album): no page",
+    "Best of the Complete Live Performances on Savoy: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 35,
+   "album": "#35 Dizzy Gillespie and Charlie Parker – Town Hall, New York City, June 22, 1945",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Town Hall, New York City, June 22, 1945 (Dizzy Gillespie album): no page",
+    "Town Hall, New York City, June 22, 1945 (album): no page",
+    "Town Hall, New York City, June 22, 1945: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 36,
+   "album": "#36 Dizzy Gillespie – The Complete RCA Victor Recordings, 1947-49",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Complete RCA Victor Recordings, 1947-49 (Dizzy Gillespie album): no page",
+    "The Complete RCA Victor Recordings, 1947-49 (album): no page",
+    "The Complete RCA Victor Recordings, 1947-49: no page"
+   ]
+  },
+  {
+   "stage": "review",
+   "rank": 37,
+   "album": "#37 Thelonious Monk – Genius of Modern Music, Vol. 1",
+   "reason": "matched by search or fuzzy title; check it",
+   "pages": [
+    "Genius of Modern Music, Vols. One & Two"
+   ]
+  },
+  {
+   "stage": "review",
+   "rank": 38,
+   "album": "#38 Thelonious Monk – Live at the It Club, 1964",
+   "reason": "matched by search or fuzzy title; check it",
+   "pages": [
+    "Live at the It Club"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 39,
+   "album": "#39 Thelonious Monk – Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings",
+   "reason": "Wikipedia skipped by overrides.json"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 40,
+   "album": "#40 Lennie Tristano and Warne Marsh – Intuition",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Intuition (Lennie Tristano album): no page",
+    "Intuition (album) -> Intuition (disambiguation): disambiguation page",
+    "Intuition -> Intuition: page is not about an album",
+    "search 'Intuition Lennie Tristano album' -> Intuition (free improvisation): page is not about an album"
+   ]
+  },
+  {
+   "stage": "review",
+   "rank": 41,
+   "album": "#41 Miles Davis – The Complete Birth of the Cool",
+   "reason": "matched by search or fuzzy title; check it",
+   "pages": [
+    "Birth of the Cool"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 44,
+   "album": "#44 Miles Davis – Highlights from the Plugged Nickel",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Highlights from the Plugged Nickel (Miles Davis album): no page",
+    "Highlights from the Plugged Nickel (album): no page",
+    "Highlights from the Plugged Nickel -> The Complete Live at the Plugged Nickel 1965: title similarity 0.55"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 47,
+   "album": "#47 Gerry Mulligan – The Original Quartet with Chet Baker",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Original Quartet with Chet Baker (Gerry Mulligan album): no page",
+    "The Original Quartet with Chet Baker (album): no page",
+    "The Original Quartet with Chet Baker: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 49,
+   "album": "#49 Art Tatum – The Best of the Pablo Solo Masterpieces",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "The Best of the Pablo Solo Masterpieces (Art Tatum album): no page",
+    "The Best of the Pablo Solo Masterpieces (album): no page",
+    "The Best of the Pablo Solo Masterpieces: no page"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 51,
+   "album": "#51 Sarah Vaughan – Sarah Vaughan with Clifford Brown",
+   "reason": "no matching Wikipedia page",
+   "tried": [
+    "Sarah Vaughan with Clifford Brown (Sarah Vaughan album): no page",
+    "Sarah Vaughan with Clifford Brown (album): no page",
+    "Sarah Vaughan with Clifford Brown -> Sarah Vaughan (1955 album): title similarity 0.57"
+   ]
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 53,
+   "album": "#53 Charles Mingus – Mingus Ah Um",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 54,
+   "album": "#54 Charles Mingus Sextet – Cornell 1964",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 55,
+   "album": "#55 Ella Fitzgerald – Ella Fitzgerald Sings the Cole Porter Songbook",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 57,
+   "album": "#57 Sonny Rollins – Night at the Village Vanguard",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 58,
+   "album": "#58 Sonny Rollins and Coleman Hawkins – Sonny Meets Hawk!",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 59,
+   "album": "#59 Tito Puente – King of Kings: The Very Best of Tito Puente",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 60,
+   "album": "#60 Sun Ra – Greatest Hits—Easy Listening for Intergalactic Travel",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 61,
+   "album": "#61 Abbey Lincoln – That’s Him",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 62,
+   "album": "#62 Art Blakey and the Jazz Messengers – Moanin’",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 63,
+   "album": "#63 Ahmad Jamal Trio – Cross Country Tour: 1958-1961",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 64,
+   "album": "#64 The Dave Brubeck Quartet – Time Out",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 65,
+   "album": "#65 Jimmy Witherspoon – The ’Spoon Concerts",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 66,
+   "album": "#66 Ornette Coleman – Beauty Is a Rare Thing: The Complete Atlantic Recordings",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 67,
+   "album": "#67 Ornette Coleman – Dancing in Your Head",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 68,
+   "album": "#68 Freddie Hubbard – Open Sesame",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 69,
+   "album": "#69 Jimmy Smith – Back at the Chicken Shack",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 70,
+   "album": "#70 Dinah Washington – First Issue: The Dinah Washington Story",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 71,
+   "album": "#71 John Coltrane – My Favorite Things",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 72,
+   "album": "#72 John Coltrane – The Complete 1961 Village Vanguard Recordings",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 73,
+   "album": "#73 John Coltrane – A Love Supreme",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 74,
+   "album": "#74 John Coltrane – Ascension",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 75,
+   "album": "#75 Eric Dolphy – Out There",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 76,
+   "album": "#76 Eric Dolphy – Out to Lunch!",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 77,
+   "album": "#77 Bill Evans – The Complete Village Vanguard Recordings, 1961",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 78,
+   "album": "#78 Jackie McLean – A Fickle Sonance",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 79,
+   "album": "#79 Stan Getz and João Gilberto – Getz/Gilberto",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 80,
+   "album": "#80 Dexter Gordon – Our Man in Paris",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 81,
+   "album": "#81 Andrew Hill – Smokestack",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 82,
+   "album": "#82 Lee Morgan – The Sidewinder",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 83,
+   "album": "#83 Albert Ayler – Spiritual Unity",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 84,
+   "album": "#84 Archie Shepp – Four for Trane",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 85,
+   "album": "#85 Horace Silver – Song for My Father",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 86,
+   "album": "#86 Wes Montgomery – Smokin’ at the Half Note",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 87,
+   "album": "#87 Cecil Taylor – Conquistador!",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 88,
+   "album": "#88 Betty Carter – Betty Carter’s Finest Hour",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 89,
+   "album": "#89 Frank Sinatra – Sinatra at the Sands with Count Basie & the Orchestra",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 90,
+   "album": "#90 Frank Sinatra – The Capitol Years",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 91,
+   "album": "#91 Nina Simone – Sugar in My Bowl: The Very Best of Nina Simone, 1967-1972",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 92,
+   "album": "#92 Pharoah Sanders – Karma",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 93,
+   "album": "#93 Chick Corea – Return to Forever",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 94,
+   "album": "#94 Keith Jarrett – The Köln Concert, 1975",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 95,
+   "album": "#95 World Saxophone Quartet – World Saxophone Quartet Plays Duke Ellington",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 96,
+   "album": "#96 Charlie Haden and Hank Jones – Steal Away",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 97,
+   "album": "#97 Joshua Redman Quartet – Spirit of the Moment: Live at the Village Vanguard",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 98,
+   "album": "#98 Cassandra Wilson – Traveling Miles",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 99,
+   "album": "#99 Wynton Marsalis Septet – Live at the Village Vanguard",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "wikipedia",
+   "rank": 100,
+   "album": "#100 The Bill Charlap Trio – Live at the Village Vanguard",
+   "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"
+  },
+  {
+   "stage": "review",
+   "rank": 2,
+   "album": "#2 King Oliver – King Oliver’s Creole Jazz Band: The Complete Set",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/27223062-King-Olivers-Creole-Jazz-Band-The-Complete-Set"
+  },
+  {
+   "stage": "review",
+   "rank": 4,
+   "album": "#4 Louis Armstrong – The Complete RCA Victor Recordings",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/5725298-Louis-Armstrong-The-Complete-RCA-Victor-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 6,
+   "album": "#6 Fletcher Henderson – Tidal Wave",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/5749772-Fletcher-Henderson-Tidal-Wave"
+  },
+  {
+   "stage": "review",
+   "rank": 7,
+   "album": "#7 Bessie Smith – The Essential Bessie Smith",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/9921256-Bessie-Smith-The-Essential-Bessie-Smith"
+  },
+  {
+   "stage": "discogs",
+   "rank": 8,
+   "album": "#8 Bix Beiderbecke – The Bix Beiderbecke Story",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 9,
+   "album": "#9 Django Reinhardt – The Classic Early Recordings in Chronological Order",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2371061-Django-Reinhardt-The-Classic-Early-Recordings-In-Chronological-Order"
+  },
+  {
+   "stage": "review",
+   "rank": 10,
+   "album": "#10 Jelly Roll Morton – Jelly Roll Morton: 1926-1930",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2581655-Jelly-Roll-Morton-Jelly-Roll-Morton-1926-1930"
+  },
+  {
+   "stage": "discogs",
+   "rank": 11,
+   "album": "#11 Sidney Bechet – The Sidney Bechet Story",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 12,
+   "album": "#12 Duke Ellington – The OKeh Ellington",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/32228526-Duke-Ellington-The-OKeh-Ellington"
+  },
+  {
+   "stage": "discogs",
+   "rank": 13,
+   "album": "#13 Duke Ellington – Golden Greats",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 17,
+   "album": "#17 Coleman Hawkins – The Essential Sides Remastered, 1929-39",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1798044-Coleman-Hawkins-The-Essential-Sides-Remastered-1929-1939"
+  },
+  {
+   "stage": "review",
+   "rank": 18,
+   "album": "#18 Coleman Hawkins – The Bebop Years",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2040983-Coleman-Hawkins-The-Bebop-Years"
+  },
+  {
+   "stage": "review",
+   "rank": 19,
+   "album": "#19 Billie Holiday – Lady Day: The Master Takes and Singles",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4722226-Billie-Holiday-Lady-Day-The-Master-Takes-And-Singles"
+  },
+  {
+   "stage": "discogs",
+   "rank": 20,
+   "album": "#20 Teddy Wilson – The Noble Art of Teddy Wilson",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 21,
+   "album": "#21 Lester Young – The Lester Young/Count Basie Sessions 1936-40",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/10470643-Lester-Young-Classic-Columbia-Okeh-and-Vocalion-Lester-Young-with-Count-Basie-1936-1940-"
+  },
+  {
+   "stage": "review",
+   "rank": 22,
+   "album": "#22 Lester Young – Kansas City Swing",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/7646446-Lester-Young-Kansas-City-Swing"
+  },
+  {
+   "stage": "review",
+   "rank": 26,
+   "album": "#26 John Kirby Sextet – Night Whispers: 1938-46",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/21424726-John-Kirby-Sextet-Night-Whispers1938-1946"
+  },
+  {
+   "stage": "review",
+   "rank": 27,
+   "album": "#27 Chick Webb – Stomping at the Savoy",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/8110761-Chick-Webb-And-His-Orchestra-Stomping-At-The-Savoy"
+  },
+  {
+   "stage": "review",
+   "rank": 28,
+   "album": "#28 Benny Carter – 3, 4, 5: The Verve Small Group Sessions",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/11990029-Benny-Carter-3-4-5Verve-Small-Group-Sessions"
+  },
+  {
+   "stage": "review",
+   "rank": 29,
+   "album": "#29 Charlie Christian – The Genius of the Electric Guitar",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2005038-Charlie-Christian-The-Genius-Of-The-Electric-Guitar"
+  },
+  {
+   "stage": "review",
+   "rank": 30,
+   "album": "#30 James P. Johnson – The Original James P. Johnson: 1942-1945 Piano Solos",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/7518665-James-P-Johnson-The-Original-James-P-Johnson-1942-1945-Piano-Solos"
+  },
+  {
+   "stage": "review",
+   "rank": 31,
+   "album": "#31 The Nat King Cole Trio – The Best of the Nat King Cole Trio: The Vocal Classics, Vol. 1, 1942-1946",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/3088109-Nat-King-Cole-Trio-The-Best-Of-The-Nat-King-Cole-Trio-The-Vocal-Classics-1942-46"
+  },
+  {
+   "stage": "review",
+   "rank": 32,
+   "album": "#32 Charlie Parker – The Complete Savoy and Dial Sessions",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/7794147-Charlie-Parker-The-Complete-Savoy-And-Dial-Studio-Recordings-1944-1948"
+  },
+  {
+   "stage": "discogs",
+   "rank": 34,
+   "album": "#34 Charlie Parker – Best of the Complete Live Performances on Savoy",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 35,
+   "album": "#35 Dizzy Gillespie and Charlie Parker – Town Hall, New York City, June 22, 1945",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/11292171-Dizzy-Gillespie-Charlie-Parker-Town-Hall-New-York-City-June-22-1945"
+  },
+  {
+   "stage": "review",
+   "rank": 36,
+   "album": "#36 Dizzy Gillespie – The Complete RCA Victor Recordings, 1947-49",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4814128-Dizzy-Gillespie-The-Complete-RCA-Victor-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 39,
+   "album": "#39 Thelonious Monk – Thelonious Monk with John Coltrane: The Complete 1957 Riverside Recordings",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/25598215-Thelonious-Monk-With-John-Coltrane-The-Complete-1957-Riverside-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 40,
+   "album": "#40 Lennie Tristano and Warne Marsh – Intuition",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1085765-Lennie-Tristano-Warne-Marsh-Intuition"
+  },
+  {
+   "stage": "review",
+   "rank": 44,
+   "album": "#44 Miles Davis – Highlights from the Plugged Nickel",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/8421877-Miles-Davis-Highlights-From-The-Plugged-Nickel"
+  },
+  {
+   "stage": "review",
+   "rank": 47,
+   "album": "#47 Gerry Mulligan – The Original Quartet with Chet Baker",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/7569229-Gerry-Mulligan-Quartet-The-Original-Quartet-With-Chet-Baker"
+  },
+  {
+   "stage": "review",
+   "rank": 49,
+   "album": "#49 Art Tatum – The Best of the Pablo Solo Masterpieces",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/35046014-Art-Tatum-The-Best-Of-The-Complete-Pablo-Solo-Masterpieces"
+  },
+  {
+   "stage": "review",
+   "rank": 51,
+   "album": "#51 Sarah Vaughan – Sarah Vaughan with Clifford Brown",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/30038170-Sarah-Vaughan-With-Clifford-Brown-Sarah-Vaughan-With-Clifford-Brown"
+  },
+  {
+   "stage": "review",
+   "rank": 53,
+   "album": "#53 Charles Mingus – Mingus Ah Um",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1355742-Charles-Mingus-Mingus-Ah-Um"
+  },
+  {
+   "stage": "review",
+   "rank": 54,
+   "album": "#54 Charles Mingus Sextet – Cornell 1964",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1041172-Charles-Mingus-Sextet-With-Eric-Dolphy-Cornell-1964"
+  },
+  {
+   "stage": "review",
+   "rank": 55,
+   "album": "#55 Ella Fitzgerald – Ella Fitzgerald Sings the Cole Porter Songbook",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/13394849-Ella-Fitzgerald-Ella-Fitzgerald-Sings-The-Cole-Porter-Songbook"
+  },
+  {
+   "stage": "review",
+   "rank": 57,
+   "album": "#57 Sonny Rollins – Night at the Village Vanguard",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4026098-Sonny-Rollins-A-Night-At-The-Village-Vanguard"
+  },
+  {
+   "stage": "review",
+   "rank": 58,
+   "album": "#58 Sonny Rollins and Coleman Hawkins – Sonny Meets Hawk!",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1013068-Sonny-Rollins-And-Coleman-Hawkins-Sonny-Meets-Hawk"
+  },
+  {
+   "stage": "discogs",
+   "rank": 59,
+   "album": "#59 Tito Puente – King of Kings: The Very Best of Tito Puente",
+   "reason": "no Discogs release with personnel credits",
+   "tried": []
+  },
+  {
+   "stage": "review",
+   "rank": 60,
+   "album": "#60 Sun Ra – Greatest Hits—Easy Listening for Intergalactic Travel",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/3200319-Sun-Ra-And-His-Arkestra-Greatest-Hits-Easy-Listening-For-Intergalactic-Travel"
+  },
+  {
+   "stage": "review",
+   "rank": 61,
+   "album": "#61 Abbey Lincoln – That’s Him",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2326862-Abbey-Lincoln-With-The-Riverside-Jazz-Stars-Thats-Him"
+  },
+  {
+   "stage": "review",
+   "rank": 62,
+   "album": "#62 Art Blakey and the Jazz Messengers – Moanin’",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/17360929-Art-Blakey-Moanin"
+  },
+  {
+   "stage": "review",
+   "rank": 63,
+   "album": "#63 Ahmad Jamal Trio – Cross Country Tour: 1958-1961",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/5199573-Ahmad-Jamal-Trio-Cross-Country-Tour-1958-1961"
+  },
+  {
+   "stage": "review",
+   "rank": 64,
+   "album": "#64 The Dave Brubeck Quartet – Time Out",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2507986-Dave-Brubeck-Time-Out"
+  },
+  {
+   "stage": "review",
+   "rank": 65,
+   "album": "#65 Jimmy Witherspoon – The ’Spoon Concerts",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/12761631-Jimmy-Witherspoon-The-Spoon-Concerts"
+  },
+  {
+   "stage": "review",
+   "rank": 66,
+   "album": "#66 Ornette Coleman – Beauty Is a Rare Thing: The Complete Atlantic Recordings",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1081900-Ornette-Coleman-Beauty-Is-A-Rare-Thing-The-Complete-Atlantic-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 67,
+   "album": "#67 Ornette Coleman – Dancing in Your Head",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/670544-Ornette-Coleman-Dancing-In-Your-Head"
+  },
+  {
+   "stage": "review",
+   "rank": 68,
+   "album": "#68 Freddie Hubbard – Open Sesame",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/3395165-Freddie-Hubbard-Open-Sesame"
+  },
+  {
+   "stage": "review",
+   "rank": 69,
+   "album": "#69 Jimmy Smith – Back at the Chicken Shack",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/10561464-The-Incredible-Jimmy-Smith-Back-At-The-Chicken-Shack"
+  },
+  {
+   "stage": "review",
+   "rank": 70,
+   "album": "#70 Dinah Washington – First Issue: The Dinah Washington Story",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/31351117-Dinah-Washington-First-Issue-The-Dinah-Washington-Story-The-Original-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 71,
+   "album": "#71 John Coltrane – My Favorite Things",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4186775-John-Coltrane-My-Favorite-Things"
+  },
+  {
+   "stage": "review",
+   "rank": 72,
+   "album": "#72 John Coltrane – The Complete 1961 Village Vanguard Recordings",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1196907-Coltrane-The-Complete-1961-Village-Vanguard-Recordings"
+  },
+  {
+   "stage": "review",
+   "rank": 73,
+   "album": "#73 John Coltrane – A Love Supreme",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/9274031-John-Coltrane-A-Love-Supreme"
+  },
+  {
+   "stage": "review",
+   "rank": 74,
+   "album": "#74 John Coltrane – Ascension",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/890817-John-Coltrane-Ascension-Edition-II"
+  },
+  {
+   "stage": "review",
+   "rank": 75,
+   "album": "#75 Eric Dolphy – Out There",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1930720-Eric-Dolphy-Out-There"
+  },
+  {
+   "stage": "review",
+   "rank": 76,
+   "album": "#76 Eric Dolphy – Out to Lunch!",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1464211-Eric-Dolphy-Out-To-Lunch"
+  },
+  {
+   "stage": "review",
+   "rank": 77,
+   "album": "#77 Bill Evans – The Complete Village Vanguard Recordings, 1961",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/5144833-Bill-Evans-The-Complete-Village-Vanguard-Recordings-1961"
+  },
+  {
+   "stage": "review",
+   "rank": 78,
+   "album": "#78 Jackie McLean – A Fickle Sonance",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/3363619-Jackie-McLean-A-Fickle-Sonance"
+  },
+  {
+   "stage": "review",
+   "rank": 79,
+   "album": "#79 Stan Getz and João Gilberto – Getz/Gilberto",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/170884-Stan-Getz-Joao-Gilberto-Getz-Gilberto"
+  },
+  {
+   "stage": "review",
+   "rank": 80,
+   "album": "#80 Dexter Gordon – Our Man in Paris",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/3380679-Dexter-Gordon-Our-Man-In-Paris"
+  },
+  {
+   "stage": "review",
+   "rank": 81,
+   "album": "#81 Andrew Hill – Smokestack",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1100970-Andrew-Hill-Smoke-Stack"
+  },
+  {
+   "stage": "review",
+   "rank": 82,
+   "album": "#82 Lee Morgan – The Sidewinder",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2033818-Lee-Morgan-The-Sidewinder"
+  },
+  {
+   "stage": "review",
+   "rank": 83,
+   "album": "#83 Albert Ayler – Spiritual Unity",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1141294-Albert-Ayler-Trio-Spiritual-Unity"
+  },
+  {
+   "stage": "review",
+   "rank": 84,
+   "album": "#84 Archie Shepp – Four for Trane",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/1220480-Archie-Shepp-Four-For-Trane"
+  },
+  {
+   "stage": "review",
+   "rank": 85,
+   "album": "#85 Horace Silver – Song for My Father",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2033242-The-Horace-Silver-Quintet-Song-For-My-Father"
+  },
+  {
+   "stage": "review",
+   "rank": 86,
+   "album": "#86 Wes Montgomery – Smokin’ at the Half Note",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/35231047-Wes-Montgomery-Smokin-At-The-Half-Note"
+  },
+  {
+   "stage": "review",
+   "rank": 87,
+   "album": "#87 Cecil Taylor – Conquistador!",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/375950-Cecil-Taylor-Conquistador"
+  },
+  {
+   "stage": "review",
+   "rank": 88,
+   "album": "#88 Betty Carter – Betty Carter’s Finest Hour",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/9767810-Betty-Carter-Betty-Carters-Finest-Hour"
+  },
+  {
+   "stage": "review",
+   "rank": 89,
+   "album": "#89 Frank Sinatra – Sinatra at the Sands with Count Basie & the Orchestra",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/8756532-Sinatra-Basie-Sinatra-At-The-Sands-With-Count-Basie-The-Orchestra"
+  },
+  {
+   "stage": "review",
+   "rank": 90,
+   "album": "#90 Frank Sinatra – The Capitol Years",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4808183-Frank-Sinatra-The-Capitol-Years"
+  },
+  {
+   "stage": "review",
+   "rank": 91,
+   "album": "#91 Nina Simone – Sugar in My Bowl: The Very Best of Nina Simone, 1967-1972",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/38895417-Nina-Simone-Sugar-In-My-Bowl-The-Very-Best-Of-Nina-Simone-1967-1972"
+  },
+  {
+   "stage": "review",
+   "rank": 92,
+   "album": "#92 Pharoah Sanders – Karma",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/873261-Pharoah-Sanders-Karma"
+  },
+  {
+   "stage": "review",
+   "rank": 93,
+   "album": "#93 Chick Corea – Return to Forever",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/2271038-Chick-Corea-Return-To-Forever"
+  },
+  {
+   "stage": "review",
+   "rank": 94,
+   "album": "#94 Keith Jarrett – The Köln Concert, 1975",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4753944-Keith-Jarrett-The-Köln-Concert"
+  },
+  {
+   "stage": "review",
+   "rank": 95,
+   "album": "#95 World Saxophone Quartet – World Saxophone Quartet Plays Duke Ellington",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/15409012-World-Saxophone-Quartet-World-Saxophone-Quartet-Plays-Duke-Ellington"
+  },
+  {
+   "stage": "review",
+   "rank": 96,
+   "album": "#96 Charlie Haden and Hank Jones – Steal Away",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/6832937-Charlie-Haden-Hank-Jones-Steal-Away-Spirituals-Hymns-And-Folk-Songs"
+  },
+  {
+   "stage": "review",
+   "rank": 97,
+   "album": "#97 Joshua Redman Quartet – Spirit of the Moment: Live at the Village Vanguard",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/14144413-Joshua-Redman-Quartet-Spirit-Of-The-Moment-Live-At-The-Village-Vanguard"
+  },
+  {
+   "stage": "review",
+   "rank": 98,
+   "album": "#98 Cassandra Wilson – Traveling Miles",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/12382223-Cassandra-Wilson-Traveling-Miles"
+  },
+  {
+   "stage": "review",
+   "rank": 99,
+   "album": "#99 Wynton Marsalis Septet – Live at the Village Vanguard",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4136730-Wynton-Marsalis-Septet-Live-At-The-Village-Vanguard"
+  },
+  {
+   "stage": "review",
+   "rank": 100,
+   "album": "#100 The Bill Charlap Trio – Live at the Village Vanguard",
+   "reason": "personnel from Discogs (Wikipedia had none); check the release",
+   "discogs": "https://www.discogs.com/release/4615198-Bill-Charlap-Trio-Live-At-The-Village-Vanguard"
+  },
+  {
+   "stage": "review",
+   "rank": 19,
+   "album": "#19 Billie Holiday – Lady Day: The Master Takes and Singles",
+   "reason": "leader Billie Holiday missing from source credits; added from the list"
+  },
+  {
+   "stage": "review",
+   "rank": 29,
+   "album": "#29 Charlie Christian – The Genius of the Electric Guitar",
+   "reason": "leader Charlie Christian missing from source credits; added from the list"
+  },
+  {
+   "stage": "review",
+   "rank": 30,
+   "album": "#30 James P. Johnson – The Original James P. Johnson: 1942-1945 Piano Solos",
+   "reason": "leader James P. Johnson missing from source credits; added from the list"
+  },
+  {
+   "stage": "review",
+   "rank": 55,
+   "album": "#55 Ella Fitzgerald – Ella Fitzgerald Sings the Cole Porter Songbook",
+   "reason": "leader Ella Fitzgerald missing from source credits; added from the list"
+  },
+  {
+   "stage": "review",
+   "rank": 61,
+   "album": "#61 Abbey Lincoln – That’s Him",
+   "reason": "leader Abbey Lincoln missing from source credits; added from the list"
+  },
+  {
+   "stage": "review",
+   "rank": 90,
+   "album": "#90 Frank Sinatra – The Capitol Years",
+   "reason": "leader Frank Sinatra missing from source credits; added from the list"
+  },
+  {
+   "stage": "names",
+   "name": "Gene Anderson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Mancy Carr",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bert Curry",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Homer Hobson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "John Thomas",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Joe Walker",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Albert Washington, Jr.",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bill Wilson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "003-the-complete-hot-five-and-hot-seven-reco"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Wallace Jones",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "014-never-no-lament-the-blanton-webster-band"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Chauncey Haughton",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "014-never-no-lament-the-blanton-webster-band"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "John Sanders",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "015-ellington-at-newport-1956"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jimmy Grissom",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "015-ellington-at-newport-1956"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Billie Holiday",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "019-lady-day-the-master-takes-and-singles"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Benny Goodman",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "025-at-carnegie-hall-1938-complete"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Red Ballard",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "025-at-carnegie-hall-1938-complete"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "George Koenig",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "025-at-carnegie-hall-1938-complete"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Charlie Christian",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "029-the-genius-of-the-electric-guitar"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "James P. Johnson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "030-the-original-james-p-johnson-1942-1945-p"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Harry Terrill",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Sonny Salad",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Fred Skerritt",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Gene Johnson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Murray Williams",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Hank Ross",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Pete Mondello",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jose Madera",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Stanley Webb",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Leslie Johnakins",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Doug Mettome",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Al Stewart",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bernie Privin",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bobby Woodlen",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Carl Poole",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Paquito Davilla",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bart Varsalona",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Tommy Mace",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Eddie Brown",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Joseph Singer",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Manny Thaler",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Art Drelinger",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Arnold Ross",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "René Hernández",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Art Ryerson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jerome Darr",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Roberto Rodriguez",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "William K. \"Billy\" Hadnott",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jose Mangual",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Luis Miranda",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Rafael Miranda",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Dave Uchitel",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Frank Brieff",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Fred Ruzilla",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Isadore Zir",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Nat Nathanson",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Frank Miller",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Maurice Brown",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Joe Benaventi",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bronislaw Gimpel",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Gene Orloff",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Harry Katzman",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Harry Melnikoff",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Sid Harris",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Sam Caplan",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Samuel Rand",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Stan Karpenia",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Ted Blume",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Zelly Smirnoff",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Howard Kay",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Max Hollander",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jack Zayde",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Manny Fidler",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Milton Lomask",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Ubaldo Nieto",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Myor Rosen",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Verlye Mills",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Wallace McManus",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Butch Birdsall",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jerry Parker",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Jimmy Carroll",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "033-bird-the-complete-charlie-parker-on-verv"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Danny Quebec West",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "037-genius-of-modern-music-vol-1"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Billy Smith",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "037-genius-of-modern-music-vol-1"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "George Taitt",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "037-genius-of-modern-music-vol-1"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Bob Paige",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "037-genius-of-modern-music-vol-1"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Sandy Siegelstein",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "041-the-complete-birth-of-the-cool"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Ella Fitzgerald",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "055-ella-fitzgerald-sings-the-cole-porter-so"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Abbey Lincoln",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "061-that-s-him"
+   ]
+  },
+  {
+   "stage": "names",
+   "name": "Frank Sinatra",
+   "reason": "no Wikipedia link or Discogs id; identified by name only",
+   "albums": [
+    "090-the-capitol-years"
+   ]
+  }
+ ]
+}

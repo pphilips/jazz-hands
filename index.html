@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz Hands: who played with whom on 100 essential jazz albums</title>
+<meta name="claude:search" content="An interactive force-directed network of the musicians who played on The New Yorker's 100 Essential Jazz Albums list from 2008, with a shelf of album covers along the bottom. Leaders are ringed and sized by albums led; lines join players who shared an album. Flip through the covers to light up each lineup, search, zoom, drag, or tap a musician to see their albums.">
+<meta name="description" content="A network of the musicians on The New Yorker's 100 Essential Jazz Albums (2008), linked when they played on the same record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div class="brand">
+      <h1>Jazz Hands</h1>
+      <p class="lede">Who played with whom on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> <span class="long">(2008). Players are linked when they share an album; ringed dots are the leaders the list names, sized by albums led.</span></p>
+    </div>
+    <div class="controls">
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        <span class="sr-only">Find a musician</span>
+        <input id="search" type="search" placeholder="Find a musician" autocomplete="off" list="names">
+        <datalist id="names"></datalist>
+      </label>
+      <button id="reset" class="icon" type="button" aria-label="Reset view" title="Reset view">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M4 3v3.5h3.5"/></svg>
+      </button>
+      <button id="about-btn" class="icon" type="button" aria-label="About this graph" title="About">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5"/><circle cx="10" cy="6.3" r=".6" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <ul id="legend" class="legend" aria-label="Primary instrument (tap to hide)"></ul>
+  </header>
+
+  <main id="stage" aria-label="Musician network">
+    <canvas id="graph" role="img" aria-label="Force-directed network of jazz musicians"></canvas>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <p id="hint" class="hint">Drag · zoom · tap a musician</p>
+    <section id="rail" class="rail" aria-label="Albums">
+      <div class="rail-head">
+        <span id="rail-title" class="rail-title"></span>
+        <div class="rail-nav">
+          <button id="prev" type="button" aria-label="Previous album"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button>
+          <button id="play" type="button" aria-pressed="false" aria-label="Play through albums"><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11l9-5.5z" fill="currentColor" stroke="none"/></svg><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg><span class="lbl">Play</span></button>
+          <button id="next" type="button" aria-label="Next album"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button>
+        </div>
+      </div>
+      <div id="caption" class="caption" aria-live="polite"></div>
+      <div id="covers" class="covers"></div>
+    </section>
+  </main>
+
+  <aside id="panel" class="panel" hidden aria-live="polite">
+    <button id="close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="about" class="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-h">
+    <div class="about-card">
+      <button id="about-close" class="close icon" type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      <h2 id="about-h">About</h2>
+      <p>In May 2008 David Remnick and Richard Brody picked <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 essential jazz albums</a> for The New Yorker. This graph puts every player on those records on one bandstand.</p>
+      <ul>
+        <li><b>Dots</b> are musicians, colored by main instrument. Ringed dots are the leaders the list names, sized by how many of the albums they led.</li>
+        <li><b>Lines</b> join players who appear on the same album; thicker means more albums together.</li>
+        <li><b>The shelf</b> below holds all 100 covers in recording order. Flip through them, or press play, to light up each lineup.</li>
+      </ul>
+      <p class="muted" id="stats"></p>
+      <p class="muted">Personnel comes from Wikipedia album pages, and from Discogs release credits where Wikipedia has none. Box sets with more than 30 players stay on the shelf but aren’t drawn. Covers come from Discogs. <a href="https://github.com/pphilips/jazz-hands">Data, code and the failures log</a>.</p>
+    </div>
+  </div>
+</div>
+<script src="assets/vendor/d3.v7.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
