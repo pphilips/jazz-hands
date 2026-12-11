@@ -43,7 +43,7 @@
   // Filters. Box sets with 100+ players turn the picture into a hairball and
   // make it slow, so by default albums with big lineups are left out of the
   // links (their players still appear if they're on another album).
-  const settings = { maxLineup: 30, minShared: 1 };
+  const settings = { maxLineup: 30, minShared: 1, sizeBy: "albums" };
   let nodes = [], links = [], neighbors = new Map(), includedAlbums = new Set(), landmarks = new Set();
 
   function computeGraph() {
@@ -82,12 +82,22 @@
       n.shown_albums = n.albums.filter((id) => includedAlbums.has(id)).length;
     });
     landmarks = new Set(
-      [...nodes].sort((a, b) => b.shown_albums - a.shown_albums || b.degree - a.degree).slice(0, 16).map((n) => n.id)
+      [...nodes].sort((a, b) => sizeKey(b) - sizeKey(a) || b.degree - a.degree).slice(0, 16).map((n) => n.id)
     );
   }
+  // Size by albums played on, or by albums led (sidemen then shrink to dots).
+  const radius = (n) =>
+    settings.sizeBy === "leader"
+      ? (n.leader_count ? 3.5 + 3.4 * Math.sqrt(n.leader_count) : 2)
+      : 2.5 + 2.4 * Math.sqrt(n.album_count);
+  const sizeKey = (n) => (settings.sizeBy === "leader" ? n.leader_count * 100 + n.album_count : n.album_count);
+  const roleText = (n) => {
+    const side = n.album_count - n.leader_count;
+    return n.leader_count
+      ? `led ${n.leader_count} · sideman on ${side}`
+      : `sideman on ${n.album_count} album${n.album_count > 1 ? "s" : ""}`;
+  };
   computeGraph();
-
-  const radius = (n) => 2.5 + 2.4 * Math.sqrt(n.album_count);
 
   // --- DOM ----------------------------------------------------------------
   const stage = document.getElementById("stage");
@@ -205,6 +215,14 @@
       ctx.lineWidth = 1.2 / k;
       ctx.strokeStyle = "#ffffff";
       ctx.stroke();
+      if (n.leader_count) {
+        // Leaders wear a dark ring outside the white one.
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, radius(n) + 1.4 / k, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.4 / k;
+        ctx.strokeStyle = "#191919";
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
     if (selected) ring(selected, "#191919", 2);
@@ -220,11 +238,11 @@
       const list = nodes.filter((n) => focusSet.has(n.id) && visibleGroup(n));
       labelled.push(...list);
     } else {
-      for (const n of nodes) if (visibleGroup(n) && (landmarks.has(n.id) || (k > 2.2 && n.album_count > 1) || k > 3.5)) labelled.push(n);
+      for (const n of nodes) if (visibleGroup(n) && (landmarks.has(n.id) || (k > 2.2 && (n.album_count > 1 || n.leader_count)) || k > 3.5)) labelled.push(n);
     }
     // Skip labels that would collide with one already drawn (in screen px).
     const placed = [];
-    labelled.sort((a, b) => (b === selected) - (a === selected) || b.album_count - a.album_count);
+    labelled.sort((a, b) => (b === selected) - (a === selected) || sizeKey(b) - sizeKey(a));
     for (const n of labelled) {
       const [sx, sy] = transform.apply([n.x, n.y - radius(n)]);
       const w = ctx.measureText(n.name).width * k, h = 13;
@@ -342,7 +360,7 @@
   });
 
   function showTooltip(n, x, y) {
-    tooltip.innerHTML = `<b>${esc(n.name)}</b><br><span class="sub">${esc(n.group.label)} · ${n.album_count} album${n.album_count > 1 ? "s" : ""} · ${n.degree} collaborators</span>`;
+    tooltip.innerHTML = `<b>${esc(n.name)}</b><br><span class="sub">${esc(n.group.label)} · ${roleText(n)} · ${n.degree} collaborators</span>`;
     tooltip.hidden = false;
     const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
     let left = x + 14, top = y - th - 10;
@@ -395,13 +413,13 @@
     panelBody.innerHTML = `
       <h2>${esc(n.name)}</h2>
       <p class="meta"><span class="dot" style="color:${n.group.color}">●</span> ${esc(insts.join(", ") || n.group.label)}</p>
-      <p class="meta">${n.album_count} album${n.album_count > 1 ? "s" : ""} on the list · ${collab.length} collaborators
+      <p class="meta">${n.album_count} album${n.album_count > 1 ? "s" : ""} on the list: ${roleText(n)} · ${collab.length} collaborators
         ${n.wikipedia ? ` · <a href="${esc(n.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</p>
       <h3>Albums <span class="meta" style="text-transform:none;letter-spacing:0">(tap to show that lineup)</span></h3>
       <ul>${albums.map((a) => `
         <li><button class="album" type="button" data-id="${esc(a.id)}" aria-pressed="false">
           <span class="t">${esc(a.title)}</span><br>
-          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, hidden by the lineup filter`}</span>
+          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${(n.leader_albums || []).includes(a.id) ? " · <b>leader</b>" : ""}${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, hidden by the lineup filter`}</span>
         </button></li>`).join("")}</ul>
       <h3>Played with</h3>
       <div class="chips">${collab.slice(0, 60).map(({ n: c, w }) => `
@@ -486,6 +504,13 @@
   minSel.value = String(settings.minShared);
   maxSel.addEventListener("change", () => { settings.maxLineup = +maxSel.value; applyFilters(); });
   minSel.addEventListener("change", () => { settings.minShared = +minSel.value; applyFilters(); });
+  const sizeSel = document.getElementById("sizeBy");
+  sizeSel.addEventListener("change", () => {
+    settings.sizeBy = sizeSel.value;
+    landmarks = new Set([...nodes].sort((a, b) => sizeKey(b) - sizeKey(a) || b.degree - a.degree).slice(0, 16).map((n) => n.id));
+    sim.force("collide").radius((n) => radius(n) + 1.5);
+    sim.alpha(0.3).restart();
+  });
 
   function zoomToFit(duration = 0) {
     const [x0, x1] = d3.extent(nodes, (n) => n.x);

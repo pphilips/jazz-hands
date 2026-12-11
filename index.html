@@ -13,7 +13,7 @@
   <header class="top">
     <div class="titles">
       <h1>Jazz Hands</h1>
-      <p class="lede">Every musician on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). Two players are linked when they appear on the same album, and thicker lines mean more albums together.</p>
+      <p class="lede">Every musician on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). Two players are linked when they appear on the same album, and thicker lines mean more albums together. A dark ring marks a leader named in the list.</p>
     </div>
     <div class="controls">
       <label class="search">
@@ -36,6 +36,12 @@
           <option value="1">any album</option>
           <option value="2">2+ albums</option>
           <option value="3">3+ albums</option>
+        </select>
+      </label>
+      <label>Size by
+        <select id="sizeBy">
+          <option value="albums">albums played on</option>
+          <option value="leader">albums led</option>
         </select>
       </label>
     </div>

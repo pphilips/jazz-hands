@@ -211,6 +211,7 @@ def write_outputs(albums: list[dict], musicians: list[dict], failures: list[dict
             "notes": a["notes"],
             "personnel": [
                 {"musician": c["musician_id"], "name": c["name"], "instruments": c["instruments"],
+                 "leader": c.get("leader", False),
                  "wiki": c.get("wiki"), "discogs_id": c.get("discogs_id"), "namesake": c.get("namesake", False)}
                 for c in a["personnel"]
             ],
@@ -398,11 +399,18 @@ def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> lis
 
     people: dict[str, dict] = {}
     for a in albums:
+        # Leader = a person named in the list's artist credit ("Charlie Haden
+        # and Hank Jones" -> both). Groups with no named leader (Modern Jazz
+        # Quartet, World Saxophone Quartet) have none.
+        leader_keys = {name_key(n) for n in (a.get("leaders") or newyorker.leaders(a["artist"]))}
         for c in a["personnel"]:
+            c["leader"] = bool(leader_keys & {name_key(c["name"]), name_key((c["wiki"] or "").split(" (")[0])})
             p = people.setdefault(c["identity"], {
                 "names": Counter(), "albums": [], "instruments": Counter(),
-                "families": Counter(), "wiki": c["wiki"],
+                "families": Counter(), "wiki": c["wiki"], "leader_albums": [],
             })
+            if c["leader"] and a["id"] not in p["leader_albums"]:
+                p["leader_albums"].append(a["id"])
             p["names"][clean_display_name(c["name"])] += 1
             if a["id"] not in p["albums"]:
                 p["albums"].append(a["id"])
@@ -437,6 +445,8 @@ def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> lis
             "instruments": [i for i, _ in p["instruments"].most_common()],
             "albums": p["albums"],
             "album_count": len(p["albums"]),
+            "leader_albums": p["leader_albums"],
+            "leader_count": len(p["leader_albums"]),
             "name_variants": variants,
         })
         if identity.startswith("name:"):
