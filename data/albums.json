@@ -1,6 +1,6 @@
 {
  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
- "built": "2026-12-11T06:02:10Z",
+ "built": "2026-12-11T06:03:08Z",
  "albums": [
   {
    "id": "001-handful-of-keys",
@@ -15630,44 +15630,48 @@
    "year": 1956,
    "year_to": 1956,
    "status": "ok",
-   "source": "discogs",
-   "wikipedia": [],
-   "discogs": {
-    "id": 3395954,
-    "url": "https://www.discogs.com/release/3395954-Sonny-Rollins-Saxophone-Colossus",
-    "title": "Saxophone Colossus",
-    "year": 1956
-   },
+   "source": "wikipedia",
+   "wikipedia": [
+    {
+     "title": "Saxophone Colossus",
+     "url": "https://en.wikipedia.org/wiki/Saxophone_Colossus",
+     "match": {
+      "how": "override"
+     },
+     "personnel_status": "ok"
+    }
+   ],
+   "discogs": null,
    "notes": [],
    "personnel": [
+    {
+     "musician": "sonny-rollins",
+     "name": "Sonny Rollins",
+     "instruments": [
+      "tenor saxophone"
+     ],
+     "wiki": "Sonny Rollins",
+     "discogs_id": null,
+     "namesake": false
+    },
+    {
+     "musician": "tommy-flanagan-musician",
+     "name": "Tommy Flanagan",
+     "instruments": [
+      "piano"
+     ],
+     "wiki": "Tommy Flanagan (musician)",
+     "discogs_id": null,
+     "namesake": false
+    },
     {
      "musician": "doug-watkins",
      "name": "Doug Watkins",
      "instruments": [
       "bass"
      ],
-     "wiki": null,
-     "discogs_id": 254176,
-     "namesake": false
-    },
-    {
-     "musician": "paul-chambers",
-     "name": "Paul Chambers",
-     "instruments": [
-      "bass"
-     ],
-     "wiki": "Paul Chambers",
-     "discogs_id": 259778,
-     "namesake": true
-    },
-    {
-     "musician": "philly-joe-jones",
-     "name": "\"Philly\" Joe Jones",
-     "instruments": [
-      "drums"
-     ],
-     "wiki": null,
-     "discogs_id": 257251,
+     "wiki": "Doug Watkins",
+     "discogs_id": null,
      "namesake": false
     },
     {
@@ -15677,57 +15681,7 @@
       "drums"
      ],
      "wiki": "Max Roach",
-     "discogs_id": 229498,
-     "namesake": false
-    },
-    {
-     "musician": "red-garland",
-     "name": "Red Garland",
-     "instruments": [
-      "piano"
-     ],
-     "wiki": null,
-     "discogs_id": 253641,
-     "namesake": false
-    },
-    {
-     "musician": "tommy-flanagan",
-     "name": "Tommy Flanagan",
-     "instruments": [
-      "piano"
-     ],
-     "wiki": null,
-     "discogs_id": 253443,
-     "namesake": false
-    },
-    {
-     "musician": "wynton-kelly",
-     "name": "Wynton Kelly",
-     "instruments": [
-      "piano"
-     ],
-     "wiki": "Wynton Kelly",
-     "discogs_id": 252308,
-     "namesake": false
-    },
-    {
-     "musician": "john-coltrane",
-     "name": "John Coltrane",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "John Coltrane",
-     "discogs_id": 97545,
-     "namesake": false
-    },
-    {
-     "musician": "sonny-rollins",
-     "name": "Sonny Rollins",
-     "instruments": [
-      "tenor saxophone"
-     ],
-     "wiki": "Sonny Rollins",
-     "discogs_id": 145264,
+     "discogs_id": null,
      "namesake": false
     }
    ]

@@ -4,10 +4,12 @@
     "3": "The list names Sony's 2006 box; Wikipedia covers the same sessions as 'Hot Fives & Sevens'.",
     "24": "Guess: 'The Complete Atomic Basie' (1994) is the CD reissue of the 1958 LP 'The Atomic Mr. Basie' plus bonus tracks.",
     "25": "Guess: the list's 1999 'At Carnegie Hall—1938—Complete' is the full edition of this 1938 concert.",
-    "39": "Search matched the 15-CD 'Complete Riverside Recordings' box, which is the wrong record; use Discogs instead."
+    "39": "Search matched the 15-CD 'Complete Riverside Recordings' box, which is the wrong record; use Discogs instead.",
+    "56": "Discogs picked a 2010 multi-album reissue that adds players from other sessions (Coltrane, Chambers); Wikipedia's page is the original 1956 quintet."
   },
   "3": "Hot Fives & Sevens",
   "24": "The Atomic Mr. Basie",
   "25": "The Famous 1938 Carnegie Hall Jazz Concert",
-  "39": null
+  "39": null,
+  "56": "Saxophone Colossus"
 }
