@@ -1,0 +1,135 @@
+"""Split the Discogs dump jazz index into small files the artist page fetches.
+
+Usage: python build_player_shards.py INDEX_DIR OUT_DIR
+INDEX_DIR holds records.json, players.json, edges.tsv, versions.json (from
+dump_index_par.py). Writes:
+  OUT_DIR/p/<pid % SHARDS>.json  players with 2+ records, their records and
+                                 each record's lineup (leaders + best-connected
+                                 sidemen), names and record counts for everyone
+                                 referenced
+  OUT_DIR/s/<key>.json           name search buckets (first 2 letters of a word)
+  OUT_DIR/roles.json             role strings, referenced by index
+  OUT_DIR/meta.json              shard count, build date, totals
+"""
+import collections, json, re, sys, unicodedata
+from pathlib import Path
+
+SHARDS = 8192
+MAX_RECORDS = 120     # per player, records they led first, then best-known
+MAX_SIDEMEN = 8       # per record lineup, besides leaders
+MAX_ROLES = 600       # distinct role strings kept; rarer ones fall back to one word
+
+NON_PLAYING = re.compile(r"produc|engineer|mix|master|liner|notes|photo|design|art\b|artwork|cover|supervis|reissue|compil|a&r|executive|record|editor|layout|written|lyrics|compos|arrang|conduct|publish|translat|management|coordinat|assistant|booking|copyist|tracking|direct|concept|illustrat|graphics|other|edited|remix|programm|liner|dj|lacquer|cut by|technician|sleeve|presenter|host|narrat|interview")
+PLAYING = re.compile(r"vocal|voice|singer|scat|trumpet|cornet|flugel|mellophone|trombone|euphonium|tuba|horn|sax|tenor|alto|baritone|soprano|reed|woodwind|clarinet|flute|piccolo|oboe|bassoon|piano|keyboard|organ|celest|harpsichord|rhodes|synth|wurlitzer|clavinet|harmonium|guitar|banjo|mandolin|oud|bass|drum|traps|percussion|conga|bongo|timbal|cymbal|tabla|cajon|shaker|tambourine|vibraphone|vibes|marimba|xylophone|violin|viola|cello|harp|strings|accordion|harmonica|electronics|turntable|performer|musician|instrument|featuring|band|orchestra|ensemble|whistl|choir|chorus|bells|glockenspiel|sitar|koto|kora|steel|pan|recorder|melodica|bandoneon|washboard|kazoo|lute|zither|ukulele|didgeridoo|bagpipe|cuica|berimbau|pandeiro|surdo|agogo|cabasa|guiro|maracas|claves|triangle|whistle|gong|timpani|celesta|ondes|theremin|sampler|loops")
+
+def clean_role(role):
+    parts = [p.strip().lower() for p in re.sub(r"\[[^\]]*\]", "", role).split(",")]
+    keep = [p for p in parts if p and PLAYING.search(p) and not NON_PLAYING.search(p)]
+    return ", ".join(dict.fromkeys(keep))
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z0-9 ]+", " ", s)
+
+def main():
+    src, out = Path(sys.argv[1]), Path(sys.argv[2])
+    recs = json.loads((src / "records.json").read_text())
+    names = json.loads((src / "players.json").read_text())
+    ver = json.loads((src / "versions.json").read_text())
+    lineup = collections.defaultdict(list)   # rid -> [(pid, isLeader, roleIdx)]
+    precs = collections.defaultdict(list)    # pid -> [rid]
+    role_n = collections.Counter()
+    for line in open(src / "edges.tsv", encoding="utf-8"):
+        p, r, kind, role = line.rstrip("\n").split("\t")
+        lead = kind == "L"
+        cr = clean_role(role)
+        if not lead and not cr:
+            continue
+        p, r = int(p), int(r)
+        role_n[cr] += 1
+        lineup[r].append((p, lead, cr))
+        precs[p].append(r)
+    # Keep the common role strings; a rare one becomes its first instrument word.
+    roles = [r for r, _ in role_n.most_common(MAX_ROLES)]
+    role_ix = {r: i for i, r in enumerate(roles)}
+    def rix(cr):
+        if not cr:
+            if "" not in role_ix:
+                role_ix[""] = len(roles); roles.append("")
+            return role_ix[""]
+        if cr in role_ix: return role_ix[cr]
+        first = cr.split(", ")[0]
+        if first not in role_ix:
+            word = PLAYING.search(first).group(0)
+            if word not in role_ix:
+                role_ix[word] = len(roles); roles.append(word)
+            role_ix[first] = role_ix[word]
+        return role_ix[first]
+    # Leader credits carry no instrument in the dump; borrow the player's most
+    # common role from their other credits so Miles Davis reads as trumpet.
+    usual = collections.defaultdict(collections.Counter)
+    for mem in lineup.values():
+        for p, l, cr in mem:
+            if cr: usual[p][cr] += 1
+    usual = {p: c.most_common(1)[0][0] for p, c in usual.items()}
+    for r, mem in lineup.items():
+        lineup[r] = [(p, l, rix(cr or usual.get(p, ""))) for p, l, cr in mem]
+    nrec = {p: len(set(rs)) for p, rs in precs.items()}
+    pop = lambda r: ver.get(str(recs[str(r)][2]), 1) if recs[str(r)][2] else 1
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "p").mkdir(exist_ok=True); (out / "s").mkdir(exist_ok=True)
+    shards = [dict(players={}, records={}, names={}) for _ in range(SHARDS)]
+    expandable = 0
+    for p, rs in precs.items():
+        if nrec[p] < 2:
+            continue
+        expandable += 1
+        rs = list(dict.fromkeys(rs))
+        led = {r for r in rs if any(q == p and l for q, l, _ in lineup[r])}
+        rs.sort(key=lambda r: (r not in led, -pop(r), recs[str(r)][1] or "9999"))
+        rs = rs[:MAX_RECORDS]
+        sh = shards[p % SHARDS]
+        sh["players"][p] = [rid for rid in rs]
+        for r in rs:
+            if r in sh["records"]:
+                continue
+            members = {}
+            for q, l, ri in lineup[r]:
+                m = members.setdefault(q, [q, 0, []])
+                m[1] |= l
+                if roles[ri] and ri not in m[2]: m[2].append(ri)
+            ms = list(members.values())
+            leaders = [m for m in ms if m[1]]
+            side = sorted((m for m in ms if not m[1]), key=lambda m: (m[0] != p, -nrec.get(m[0], 0)))
+            kept = leaders + side[:MAX_SIDEMEN]
+            t = recs[str(r)]
+            # [title, year, popularity (reissue count), extra sidemen not shown, lineup]
+            sh["records"][r] = [t[0][:80], int(t[1]) if (t[1] or "").isdigit() and int(t[1]) > 1800 else 0, pop(r),
+                                max(0, len(side) - MAX_SIDEMEN),
+                                [[m[0], 1 if m[1] else 0] + m[2][:2] for m in kept]]
+            for m in kept:
+                sh["names"][m[0]] = [names.get(str(m[0]), "?"), nrec.get(m[0], 0)]
+        sh["names"][p] = [names.get(str(p), "?"), nrec[p]]
+    total = 0
+    for i, sh in enumerate(shards):
+        b = json.dumps(sh, separators=(",", ":"), ensure_ascii=False).encode()
+        total += len(b)
+        (out / "p" / f"{i}.json").write_bytes(b)
+    # Name search: players with 2+ records, bucketed by the first two letters of each word.
+    buckets = collections.defaultdict(list)
+    for p, n in nrec.items():
+        if n < 2: continue
+        nm = names.get(str(p), "")
+        keys = {w[:2] for w in norm(nm).split() if len(w) >= 2}
+        for k in keys:
+            buckets[k].append([p, nm, n])
+    for k, v in buckets.items():
+        v.sort(key=lambda x: -x[2])
+        (out / "s" / f"{k}.json").write_text(json.dumps(v, separators=(",", ":"), ensure_ascii=False))
+    (out / "roles.json").write_text(json.dumps(roles, separators=(",", ":"), ensure_ascii=False))
+    (out / "meta.json").write_text(json.dumps({"shards": SHARDS, "players": expandable, "records": len(lineup),
+                                               "source": "Discogs data dump 2026-12-01"}))
+    print(f"{expandable} expandable players, {len(lineup)} records, {len(roles)} roles, shards {total/1e6:.0f} MB, {len(buckets)} search buckets")
+
+main()

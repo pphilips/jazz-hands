@@ -17,14 +17,14 @@
   <header class="top">
     <div class="brand">
       <h1>Jazz Hands</h1>
-      <p class="lede">Start from one player and follow the bandmates. <span class="long">Dots are players, linked when they share a record. Tap one to pull in their records; the shelf below puts the records where your players meet up front.</span></p>
+      <p class="lede">Start from any player and follow the bandmates. <span class="long">Dots are players, linked when they share a record. Search anyone, or tap a bandmate to pull in their records; the shelf below puts the records where your players meet up front.</span></p>
     </div>
     <div class="controls">
       <label class="search">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
-        <span class="sr-only">Find a player or record</span>
-        <input id="search" type="search" placeholder="Find a player or record" autocomplete="off" list="names">
-        <datalist id="names"></datalist>
+        <span class="sr-only">Find any player</span>
+        <input id="search" type="search" placeholder="Find any player" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <ul id="suggest" class="suggest" hidden></ul>
       </label>
       <button id="undo" class="icon" type="button" aria-label="Undo last player added" title="Undo last player added">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L3.5 8.5 7 12"/><path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg>
@@ -36,6 +36,7 @@
     <div class="trail-row">
       <span class="trail-lbl">Following</span>
       <ul id="trail" class="trail" aria-label="Players you have pulled in"></ul>
+      <button id="start-over" type="button" class="linkish dark start-over" hidden>Start over</button>
     </div>
     <ul id="legend" class="legend" aria-label="Main instrument (tap to highlight)"></ul>
   </header>
@@ -78,10 +79,10 @@
       <p class="muted" id="stats"></p>
       <p class="muted" id="source-note"></p>
       <form id="token-form" class="token-form">
-        <label for="token">Discogs token <span class="muted">(optional, faster: stays in this browser)</span></label>
+        <label for="token">Discogs token <span class="muted">(optional: shows album covers; stays in this browser)</span></label>
         <div class="token-row"><input id="token" type="password" autocomplete="off" placeholder="Paste a personal access token"><button type="submit">Save</button></div>
       </form>
-      <p class="muted">Credits and covers from <a href="https://www.discogs.com">Discogs</a>. <a href="https://github.com/pphilips/jazz-hands">Code and data</a>.</p>
+      <p class="muted">Data from the <a href="https://data.discogs.com/">Discogs data dumps</a> (CC0). <a href="https://github.com/pphilips/jazz-hands">Code and data</a>.</p>
     </div>
   </div>
 </div>

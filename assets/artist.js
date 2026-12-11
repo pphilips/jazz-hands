@@ -3,9 +3,9 @@
  * Records and musicians form one network (a record links to everyone
  * credited on it). D3 v7 force layout on canvas, no build step.
  *
- * Data comes from Discogs. A pre-crawled bundle (data/artists/<id>.json)
- * seeds the page; anything else is fetched live from api.discogs.com in the
- * browser (CORS is open), throttled, and cached in localStorage.
+ * Data comes from the Discogs monthly data dump, pre-split into small
+ * per-player files (scraper/build_player_shards.py), so following someone
+ * is one static fetch. Covers need a visitor's own Discogs token.
  */
 (async function () {
   "use strict";
@@ -47,122 +47,105 @@
   const VARIOUS = 194;
 
   // --- Data source --------------------------------------------------------
+  // The Discogs data dump, split into small files: data/dump/p/<pid % shards>.json
+  // holds a few dozen players, each with their records and every lineup, so
+  // pulling someone in is one small fetch and no API calls.
+  const DATA = "data/dump/";
   const params = new URLSearchParams(location.search);
-  const SEED = Number(params.get("artist")) || 327519; // Ben Allison
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   };
-  let bundle = window.ARTIST_BUNDLE;
-  if (!bundle) {
-    try { bundle = await fetch(`data/artists/${SEED}.json`).then((r) => (r.ok ? r.json() : null)); } catch { bundle = null; }
+  const getJSON = (path) => fetch(DATA + path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
+  let meta, ROLES;
+  try { [meta, ROLES] = await Promise.all([getJSON("meta.json"), getJSON("roles.json")]); }
+  catch (e) { document.getElementById("caption").textContent = "Couldn’t load the record index."; return; }
+  const artists = new Map(), releases = new Map();
+  const info = new Map(); // pid -> [name, records in the index]
+  const shards = new Map();
+  const loadShard = (i) => {
+    if (!shards.has(i)) shards.set(i, getJSON(`p/${i}.json`).catch((e) => { shards.delete(i); throw e; }));
+    return shards.get(i);
+  };
+  async function loadPlayer(id) {
+    if (artists.has(id)) return artists.get(id);
+    const sh = await loadShard(id % meta.shards);
+    for (const [pid, v] of Object.entries(sh.names)) if (!info.has(+pid)) info.set(+pid, v);
+    const rids = sh.players[id];
+    if (!rids) return null;
+    const nm = (pid) => (sh.names[pid] || ["?"])[0];
+    for (const rid of rids) {
+      if (releases.has(rid)) continue;
+      const [title, year, pop, more, lineup] = sh.records[rid];
+      const leads = lineup.filter((m) => m[1]);
+      releases.set(rid, {
+        id: rid, title, year: year || null, pop, more, thumb: covers.get(rid) || null,
+        artists: leads.map((m, i) => ({ id: m[0], name: nm(m[0]), join: i < leads.length - 1 ? "," : "" })),
+        credits: lineup.filter((m) => m.length > 2).map((m) => ({ id: m[0], name: nm(m[0]), role: m.slice(2).map((i) => ROLES[i]).join(", ") })),
+      });
+    }
+    const a = { id, name: cleanName(info.get(id)[0]), releases: rids, total: info.get(id)[1] };
+    artists.set(id, a);
+    return a;
   }
-  bundle = bundle || { seed: SEED, artists: {}, releases: {} };
-  const artists = new Map(Object.entries(bundle.artists).map(([k, v]) => [Number(k), v]));
-  const releases = new Map(Object.entries(bundle.releases).map(([k, v]) => [Number(k), v]));
-  const fromBundle = new Set(artists.keys());
-  // Records fetched live on earlier visits.
-  (store.get("jh:live-artists") || []).forEach((id) => {
-    const a = store.get(`jh:artist:${id}`);
-    if (!a || artists.has(id)) return;
-    artists.set(id, a.artist);
-    a.releases.forEach((r) => releases.set(r.id, r));
-  });
+  const recordsOf = (id) => (info.get(id) || [0, 0])[1];
+  const canExpand = (id) => recordsOf(id) > 1;
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
+  // Covers aren't in the dump. With a Discogs token (kept in this browser)
+  // the page fetches thumbnails for the covers you look at, about one a second.
+  const covers = new Map(Object.entries(store.get("jh:covers") || {}).map(([k, v]) => [+k, v]));
   const live = {
     token: store.get("jh:token") || "",
     last: 0,
-    blocked: false,
-    gap() { return this.token ? 1100 : 2500; }, // ~55/min with a token, ~24/min without
     async get(path) {
-      const wait = this.last + this.gap() - Date.now();
+      const wait = this.last + 1100 - Date.now();
       if (wait > 0) await sleep(wait);
       this.last = Date.now();
-      const headers = this.token ? { Authorization: `Discogs token=${this.token}` } : {};
-      let r;
-      try {
-        r = await fetch("https://api.discogs.com" + path, { headers });
-      } catch (e) {
-        this.blocked = true;
-        throw Object.assign(new Error("Can’t reach Discogs from here."), { blocked: true });
-      }
-      if (r.status === 429) { await sleep(30000); return this.get(path); }
-      if (r.status === 404) return {};
+      const r = await fetch("https://api.discogs.com" + path, { headers: { Authorization: `Discogs token=${this.token}` } });
+      if (r.status === 429) { await sleep(20000); return this.get(path); }
       if (!r.ok) throw new Error(`Discogs answered ${r.status}`);
       return r.json();
     },
   };
-  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
-
-  const SKIP_FMT = /\b(Comp|Single|Smplr|Promo|Mixed|Unofficial)\b/;
-  function pickReleases(items, cap) {
-    const keep = items.filter((r) => (r.role === "Main" || r.role === "Appearance") && r.artist !== "Various" && !SKIP_FMT.test(r.format || ""));
-    const seen = new Set(), out = [];
-    for (const r of keep) {
-      const k = r.main_release || r.id, t = r.title.toLowerCase() + "|" + r.role;
-      if (seen.has(k) || seen.has(t)) continue;
-      seen.add(k); seen.add(t); out.push(r);
-    }
-    const main = out.filter((r) => r.role === "Main").slice(0, 25);
-    let app = out.filter((r) => r.role === "Appearance");
-    const room = Math.max(0, cap - main.length);
-    if (app.length > room) { const s = app.length / (room || 1); app = Array.from({ length: room }, (_, i) => app[Math.floor(i * s)]); }
-    return { list: [...main, ...app], total: out.length };
+  const coverQ = [];
+  let coverRunning = false;
+  function wantCover(rid, urgent) {
+    if (!live.token || covers.has(rid)) return;
+    const i = coverQ.indexOf(rid);
+    if (i >= 0) { if (!urgent) return; coverQ.splice(i, 1); }
+    urgent ? coverQ.unshift(rid) : coverQ.push(rid);
+    if (coverQ.length > 60) coverQ.length = 60;
+    pumpCovers();
   }
-  function compact(rel, thumb) {
-    const c = (e, tracks) => ({ id: e.id, name: e.name, anv: e.anv || null, role: e.role || "", tracks });
-    const imgs = rel.images || [];
-    return {
-      id: rel.id, master: rel.master_id || null, title: rel.title, year: rel.year || null,
-      artists: (rel.artists || []).map((a) => ({ id: a.id, name: a.name, anv: a.anv || null, join: a.join || "" })),
-      credits: [
-        ...(rel.extraartists || []).map((e) => c(e, e.tracks || null)),
-        ...(rel.tracklist || []).flatMap((t) => (t.extraartists || []).map((e) => c(e, t.position || "t"))),
-      ],
-      formats: (rel.formats || []).flatMap((f) => [f.name, ...(f.descriptions || [])]),
-      labels: (rel.labels || []).slice(0, 2).map((l) => l.name),
-      thumb: thumb || (imgs[0] && imgs[0].uri150) || null,
-      cover: (imgs[0] && imgs[0].uri) || null,
-    };
-  }
-  // Pull an artist's records live: 1–3 list pages, then one call per record.
-  async function fetchArtist(id, onProgress) {
-    const a = await live.get(`/artists/${id}`);
-    let items = [];
-    for (let page = 1; page <= 3; page++) {
-      const d = await live.get(`/artists/${id}/releases?per_page=100&page=${page}&sort=year`);
-      items = items.concat(d.releases || []);
-      if (page >= ((d.pagination || {}).pages || 1)) break;
+  async function pumpCovers() {
+    if (coverRunning) return;
+    coverRunning = true;
+    while (coverQ.length && live.token) {
+      const rid = coverQ.shift();
+      if (covers.has(rid)) continue;
+      let url = "";
+      try { const rel = await live.get(`/releases/${rid}`); url = (rel.images && rel.images[0] && rel.images[0].uri150) || ""; }
+      catch (e) { if (/401|403/.test(e.message)) { toast("Discogs didn’t accept the token, so covers are off."); live.token = ""; } }
+      covers.set(rid, url);
+      const all = Object.fromEntries([...covers.entries()].slice(-4000));
+      store.set("jh:covers", all);
+      const rel = releases.get(rid);
+      if (rel) rel.thumb = url || null;
+      for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
+      if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
+        if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
+      });
     }
-    const { list, total } = pickReleases(items, 40);
-    const ids = [], got = [];
-    for (let i = 0; i < list.length; i++) {
-      onProgress && onProgress(i, list.length);
-      const r = list[i];
-      const rid = r.type === "master" ? r.main_release : r.id;
-      if (!rid) continue;
-      if (!releases.has(rid)) {
-        const rel = await live.get(`/releases/${rid}`);
-        if (!rel.id) continue;
-        releases.set(rid, compact(rel, r.thumb));
-      }
-      ids.push(rid);
-      got.push(releases.get(rid));
-    }
-    const artist = { id, name: a.name, profile: (a.profile || "").slice(0, 400), releases: ids, total };
-    artists.set(id, artist);
-    if (store.set(`jh:artist:${id}`, { artist, releases: got })) {
-      const list2 = new Set(store.get("jh:live-artists") || []); list2.add(id);
-      store.set("jh:live-artists", [...list2]);
-    }
-    return artist;
+    coverRunning = false;
   }
 
   // --- Building the graph ---------------------------------------------------
   // explored: the players you follow, in the order you added them.
-  let explored = [SEED];
-  const saved = store.get(`jh:explored:${SEED}`);
-  if (Array.isArray(saved) && saved[0] === SEED && saved.every((id) => artists.has(id))) explored = saved;
+  // Start from ?p=<Discogs artist id>, else where you left off, else Ben Allison.
+  const START = Number(params.get("p")) || 327519;
+  const saved = store.get("jh:explored");
+  let explored = !params.get("p") && Array.isArray(saved) && saved.length ? saved.slice(0, 30) : [START];
 
   let albums = new Map(), people = new Map(), nodes = [], links = [], neighbors = new Map();
   const nodeCache = new Map(); // keeps positions across rebuilds
@@ -186,7 +169,7 @@
     for (const a of leaders) add(a.id, a.name, null, true, false);
     const title = rel.title;
     const artist = rel.artists.map((a) => cleanName(a.anv || a.name) + (a.join ? ` ${a.join} ` : "")).join("").replace(/\s+,/g, ",").trim();
-    return { key: "r" + (rel.master ? "m" + rel.master : rel.id), id: rel.id, title, artist, year: rel.year, thumb: rel.thumb, sprite: rel.sprite || null, labels: rel.labels || [], formats: rel.formats || [], leaders: leaders.map((a) => a.id), people: [...per.values()] };
+    return { key: "r" + (rel.master ? "m" + rel.master : rel.id), id: rel.id, title, artist, year: rel.year, thumb: rel.thumb, pop: rel.pop || 1, more: rel.more || 0, sprite: rel.sprite || null, labels: rel.labels || [], formats: rel.formats || [], leaders: leaders.map((a) => a.id), people: [...per.values()] };
   }
 
   function rebuild() {
@@ -290,7 +273,7 @@
     for (const n of nodes) n.withFollowed = n.person.albums.filter((a) => a.met.some((id) => id !== n.person.id)).length;
     // Labels at rest: your players plus the busiest bandmates.
     landmarks = new Set(nodes.filter((n) => n.kind === "person" && !n.explored && n.n > 1).sort((a, b) => b.n - a.n).slice(0, 14).map((n) => n.id));
-    store.set(`jh:explored:${SEED}`, explored);
+    store.set("jh:explored", explored);
   }
 
   // --- Layout ---------------------------------------------------------------
@@ -575,44 +558,33 @@
   const zoomToFit = (d = 0) => fitNodes(nodes, d);
 
   // --- Pulling in a player ------------------------------------------------------
-  const canFetch = (id) => artists.has(id) || !live.blocked;
   async function expand(id) {
     if (explored.includes(id) || busy) return;
-    const name = people.get(id) ? people.get(id).name : "this player";
-    busy = { id, done: 0, of: 0 };
+    busy = { id };
     renderPanel();
-    try {
-      if (!artists.has(id)) {
-        await fetchArtist(id, (i, of) => { busy.done = i; busy.of = of; updateBusy(); });
-      }
-    } catch (e) {
-      busy = null;
-      toast(e.blocked
-        ? `This preview can’t reach Discogs, so it only holds the records it shipped with. On the published page ${name} would load live.`
-        : `Couldn’t load ${name}: ${e.message}`);
-      renderPanel();
-      return;
-    }
+    let a;
+    try { a = await loadPlayer(id); } catch (e) { a = undefined; toast(`Couldn’t load their records (${e.message}).`); }
     busy = null;
+    const name = info.has(id) ? cleanName(info.get(id)[0]) : "This player";
+    if (!a) { if (a === null) toast(`${name} is only on one record in the index.`); renderPanel(); return; }
     const before = new Set(albums.keys());
-    const metBefore = new Set([...albums.values()].filter((a) => a.met.length > 1).map((a) => a.key));
+    const metBefore = new Set([...albums.values()].filter((x) => x.met.length > 1).map((x) => x.key));
     explored.push(id);
     rebuild();
     loadSim(false);
     const added = [...albums.keys()].filter((k) => !before.has(k)).length;
-    const meets = [...albums.values()].filter((a) => a.met.length > 1 && a.met.includes(id) && !metBefore.has(a.key)).length;
+    const meets = [...albums.values()].filter((x) => x.met.length > 1 && x.met.includes(id) && !metBefore.has(x.key)).length;
     toast(`${name}: ${added} new record${added === 1 ? "" : "s"}${meets ? `, ${meets} shared with players you follow` : ""}.`);
-    renderTrail(); renderLegend(); fillNames();
+    renderTrail(); renderLegend();
     const n = nodeCache.get("p" + id);
-    if (selected && selected.kind === "person" && selected.person.id === id) select(n, { fit: false });
-    else { renderPanel(); renderRail(); }
+    select(n, { fit: false });
     setTimeout(() => { if (selected === n) fitNodes(nodes.filter((m) => focus.has(m.id)), 700, n); }, 900);
   }
-  function updateBusy() {
-    const el = panelBody.querySelector(".busy-bar i");
-    const t = panelBody.querySelector(".busy-t");
-    if (el && busy.of) el.style.width = `${Math.round((100 * busy.done) / busy.of)}%`;
-    if (t && busy.of) t.textContent = `Fetching record ${busy.done + 1} of ${busy.of} from Discogs…`;
+  function startOver() {
+    if (busy || explored.length < 2) return;
+    explored = [explored[explored.length - 1]];
+    rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend();
+    setTimeout(() => zoomToFit(700), 900);
   }
   function unexpandLast() {
     if (explored.length < 2 || busy) return;
@@ -621,7 +593,7 @@
     if (selected && !nodes.includes(selected)) clearSelection();
     else if (selected) { computeFocus(); renderPanel(); renderRail(); }
     else renderRail();
-    renderTrail(); renderLegend(); fillNames();
+    renderTrail(); renderLegend();
     toast(`Stopped following ${artists.get(id).name}.`);
   }
 
@@ -647,9 +619,10 @@
       const [sheet, i] = al.sprite, pc = (v) => (v * 100) / (SHEET - 1);
       return `<span class="art ${cls}">${ph}<span class="sprite" style="background-image:url(covers/${sheet}.jpg);background-position:${pc(i % SHEET)}% ${pc(Math.floor(i / SHEET))}%"></span></span>`;
     }
-    return `<span class="art ${cls}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+    wantCover(al.id, false);
+    return `<span class="art ${cls}" data-rid="${al.id}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   }
-  const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || (b.year || 0) - (a.year || 0));
+  const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || b.pop - a.pop || (b.year || 0) - (a.year || 0));
 
   function renderPanel() {
     const n = selected;
@@ -662,7 +635,7 @@
         <div class="handle"></div>
         <div class="hero">${coverHTML(al)}</div>
         <h2>${esc(al.title)}</h2>
-        <p class="role">${esc(al.artist)} · ${al.year || "year unknown"}${al.labels[0] ? ` · ${esc(al.labels[0])}` : ""}</p>
+        <p class="role">${esc(al.artist)} · ${al.year || "year unknown"}${al.pop > 1 ? ` · ${al.pop} editions on Discogs` : ""}</p>
         ${al.met.length > 1 ? `<p class="meet-note"><b>${al.met.length} players you follow</b> are on this record: ${al.met.map((id) => esc(people.get(id).name)).join(", ")}.</p>` : ""}
         <p class="listen">Listen: ${listen(al)} · <a href="https://www.discogs.com/release/${al.id}" target="_blank" rel="noopener">Discogs</a></p>
         <h3>Lineup · tap a name to follow</h3>
@@ -670,7 +643,8 @@
           const m = nodeCache.get("p" + p.id);
           const ex = explored.includes(p.id);
           return `<li><button type="button" class="who" data-id="${p.id}"><span class="swatch" style="background:${m.group.color}"></span><span class="nm">${esc(p.name)}</span><span class="in">${esc(p.inst.slice(0, 3).join(", ") || (p.leader ? "leader" : ""))}${p.trackOnly ? " (some tracks)" : ""}</span></button>${ex ? `<span class="tag">FOLLOWING</span>` : `<span class="n">${m.n > 1 ? `on ${m.n}` : ""}</span>`}</li>`;
-        }).join("")}</ul>`;
+        }).join("")}${al.more ? `<li class="more-row">and ${al.more} more on the record</li>` : ""}</ul>`;
+      wantCover(al.id, true);
     } else {
       const m = n.person, id = m.id, ex = explored.includes(id);
       const al = sortAlbums([...m.albums]);
@@ -679,10 +653,10 @@
       const top = [...mates.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30);
       const art = artists.get(id);
       let action;
-      if (ex) action = `<p class="state">Following · ${art.releases.length} record${art.releases.length === 1 ? "" : "s"} pulled from Discogs${art.total > art.releases.length ? ` (of ${art.total})` : ""}.${explored[0] === id ? "" : ` <button type="button" class="linkish dark" id="unfollow">Undo</button>`}</p>`;
-      else if (busy && busy.id === id) action = `<div class="busy"><div class="busy-bar"><i></i></div><p class="busy-t">${artists.has(id) ? "Adding records…" : "Asking Discogs for their records…"}</p></div>`;
-      else if (!canFetch(id)) action = `<p class="state muted">Not in this preview’s sample, and the preview can’t reach Discogs. On the published page this pulls their records live (about a minute).</p>`;
-      else action = `<button type="button" class="pull" id="pull"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Pull in their records</button><p class="state muted">${artists.has(id) ? `${artists.get(id).releases.length} records ready.` : "Fetches up to 40 records live from Discogs, about a minute."}</p>`;
+      if (ex) action = `<p class="state">Following · ${art.releases.length} record${art.releases.length === 1 ? "" : "s"}  pulled in${art.total > art.releases.length ? ` of their ${art.total.toLocaleString()} (the ones they led first, then the most reissued)` : ""}.${explored[0] === id ? "" : ` <button type="button" class="linkish dark" id="unfollow">Undo</button>`}</p>`;
+      else if (busy && busy.id === id) action = `<div class="busy"><div class="busy-bar"><i></i></div><p class="busy-t">Loading their records…</p></div>`;
+      else if (!canExpand(id)) action = `<p class="state muted">This is their only record in the Discogs jazz index.</p>`;
+      else action = `<button type="button" class="pull" id="pull"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>Pull in their records</button><p class="state muted">${recordsOf(id).toLocaleString()} records in the index${recordsOf(id) > 120 ? "; adds 120 (the ones they led first, then the most reissued)" : ""}.</p>`;
       panelBody.innerHTML = `
         <div class="handle"></div>
         <h2>${esc(m.name)}</h2>
@@ -706,8 +680,7 @@
       const pull = $("pull");
       if (pull) pull.addEventListener("click", () => expand(id));
       const un = $("unfollow");
-      if (un) un.addEventListener("click", () => { if (explored[explored.length - 1] === id) unexpandLast(); else { explored = explored.filter((x) => x !== id); rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); fillNames(); } });
-      if (busy && busy.id === id) updateBusy();
+      if (un) un.addEventListener("click", () => { if (explored[explored.length - 1] === id) unexpandLast(); else { explored = explored.filter((x) => x !== id); rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); } });
     }
     if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px"; else panel.style.top = "";
     panel.hidden = false;
@@ -789,6 +762,7 @@
       const n = nodeCache.get("p" + id);
       return `<li><button type="button" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${esc(artists.get(id).name.replace(/\s*\(\d+\)$/, ""))}</button></li>`;
     }).join("");
+    $("start-over").hidden = explored.length < 2;
     $("trail").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (n && nodes.includes(n)) select(n); }));
     $("undo").disabled = explored.length < 2;
   }
@@ -804,23 +778,39 @@
     }));
     $("stats").textContent = `${albums.size} records · ${people.size} musicians · following ${explored.length}. `;
   }
-  const names = $("names");
-  function fillNames() {
-    const ps = [...people.values()].sort((a, b) => b.albums.length - a.albums.length).slice(0, 600).map((m) => m.name);
-    const as = [...albums.values()].map((a) => a.title);
-    names.innerHTML = [...new Set([...ps, ...as])].map((t) => `<option value="${esc(t)}"></option>`).join("");
+  // Search anyone in the index: buckets keyed by the first two letters of a word.
+  const sugg = $("suggest");
+  const bucketCache = new Map();
+  const loadBucket = (k) => { if (!bucketCache.has(k)) bucketCache.set(k, getJSON(`s/${k}.json`).catch(() => [])); return bucketCache.get(k); };
+  const normName = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  let sTimer = 0, sSeq = 0, hitsShown = [];
+  search.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(suggest, 140); });
+  async function suggest() {
+    const q = normName(search.value), seq = ++sSeq;
+    const words = q.split(" ").filter((w) => w.length >= 2);
+    if (!words.length) { sugg.hidden = true; return; }
+    const list = await loadBucket(words[0].slice(0, 2));
+    if (seq !== sSeq) return;
+    const hits = list.filter(([, nm]) => { const t = normName(nm).split(" "); return words.every((w) => t.some((x) => x.startsWith(w))); }).slice(0, 8);
+    const recs = q.length > 2 ? [...albums.values()].filter((x) => normName(x.title).includes(q)).slice(0, 3) : [];
+    hitsShown = hits;
+    sugg.innerHTML = hits.map(([pid, nm, n]) => `<li><button type="button" data-pid="${pid}"><span class="nm">${esc(nm.replace(/\s*\(\d+\)$/, ""))}</span><span class="muted">${explored.includes(pid) ? "following" : people.has(pid) ? "in the graph" : `${n} records`}</span></button></li>`).join("")
+      + recs.map((x) => `<li><button type="button" data-key="${esc(x.key)}"><span class="nm"><i>${esc(x.title)}</i></span><span class="muted">${esc(x.artist)}</span></button></li>`).join("");
+    sugg.hidden = !(hits.length || recs.length);
+    sugg.querySelectorAll("button").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); pick(b.dataset.pid ? +b.dataset.pid : null, b.dataset.key); }));
   }
-  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-  search.addEventListener("change", () => {
-    const q = norm(search.value);
-    if (!q) return;
-    const ps = [...people.values()];
-    const m = ps.find((p) => norm(p.name) === q) || ps.filter((p) => norm(p.name).includes(q)).sort((a, b) => b.albums.length - a.albums.length)[0];
-    if (m) { select(nodeCache.get("p" + m.id)); search.blur(); return; }
-    const al = [...albums.values()].find((a) => norm(a.title) === q) || [...albums.values()].find((a) => norm(a.title).includes(q));
-    if (al) { select(nodeCache.get(al.key)); search.blur(); }
+  function pick(pid, key) {
+    sugg.hidden = true; search.value = ""; search.blur();
+    if (key) return select(nodeCache.get(key));
+    const n = nodeCache.get("p" + pid);
+    if (n && nodes.includes(n)) select(n);
+    else expand(pid);
+  }
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && hitsShown.length) { e.preventDefault(); pick(hitsShown[0][0]); }
+    else if (e.key === "Escape") sugg.hidden = true;
   });
-  search.addEventListener("keydown", (e) => { if (e.key === "Enter") search.dispatchEvent(new Event("change")); });
+  search.addEventListener("blur", () => setTimeout(() => (sugg.hidden = true), 150));
 
   $("undo").addEventListener("click", unexpandLast);
   $("close").addEventListener("click", clearSelection);
@@ -828,13 +818,14 @@
   $("about-btn").addEventListener("click", () => { about.hidden = false; $("about-close").focus(); });
   $("about-close").addEventListener("click", () => (about.hidden = true));
   about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
-  $("source-note").textContent = `This page shipped with ${fromBundle.size} players’ records (${bundle.seed === SEED && artists.get(SEED) ? artists.get(SEED).name : "the seed"} and their most frequent bandmates). Others load live from Discogs: about a minute each without a token, under one with.`;
+  $("source-note").textContent = `Records and credits come from the ${meta.source}: ${meta.records.toLocaleString()} records tagged jazz, and ${meta.players.toLocaleString()} players on two or more of them whom you can follow. Each player brings up to 120 records (the ones they led first, then the most reissued), and each lineup shows its leaders plus up to 8 sidemen.`;
   $("token").value = live.token;
   $("token-form").addEventListener("submit", (e) => {
     e.preventDefault();
     live.token = $("token").value.trim();
     store.set("jh:token", live.token);
-    toast(live.token ? "Token saved in this browser." : "Token cleared.");
+    toast(live.token ? "Token saved in this browser. Covers will fill in as you look." : "Token cleared.");
+    if (live.token) renderRail();
   });
 
   function esc(s) {
@@ -842,13 +833,25 @@
   }
 
   // --- Start ------------------------------------------------------------------
-  if (!artists.has(SEED)) {
-    try { await fetchArtist(SEED); } catch (e) { caption.textContent = "Couldn’t load the starting player from Discogs."; return; }
-  }
+  try {
+    const got = await Promise.all(explored.map((id) => loadPlayer(id).catch(() => null)));
+    explored = explored.filter((id, i) => got[i]);
+    if (!explored.length) { explored = [START]; if (!(await loadPlayer(START))) throw new Error("no start"); }
+  } catch (e) { caption.textContent = "Couldn’t load the starting player."; return; }
   rebuild();
   resize();
   loadSim(true);
-  renderTrail(); renderLegend(); fillNames(); renderRail();
+  renderTrail(); renderLegend(); renderRail();
+  $("start-over").addEventListener("click", startOver);
+  // Fetch covers for the part of the shelf in view.
+  let shelfT = 0;
+  coversEl.addEventListener("scroll", () => {
+    clearTimeout(shelfT);
+    shelfT = setTimeout(() => {
+      const r = coversEl.getBoundingClientRect();
+      coversEl.querySelectorAll(".art[data-rid]").forEach((el) => { const b = el.getBoundingClientRect(); if (b.right > r.left && b.left < r.right) wantCover(+el.dataset.rid, true); });
+    }, 200);
+  }, { passive: true });
   zoomToFit();
   window.addEventListener("resize", () => {
     resize();
