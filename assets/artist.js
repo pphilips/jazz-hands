@@ -153,7 +153,8 @@
   const slug = (name) => cleanName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   function syncUrl() {
     const q = explored.map((id) => `${slug(artists.get(id) ? artists.get(id).name : "")}.${id}`).join(",");
-    try { history.replaceState(null, "", q ? `?p=${q}` : location.pathname); } catch {}
+    const parts = [q && `p=${q}`, timeline && "view=timeline"].filter(Boolean);
+    try { history.replaceState(null, "", parts.length ? `?${parts.join("&")}` : location.pathname); } catch {}
   }
 
   let albums = new Map(), people = new Map(), nodes = [], links = [], neighbors = new Map();
@@ -289,7 +290,10 @@
   // --- Layout ---------------------------------------------------------------
   let yearDomain = [1990, 2020], vertical = false, landmarks = new Set();
   let yearCum = [0, 1], yearSpan = 1000;
-  let timeline = store.get("jh:timeline") === true;
+  // Free layout unless the link asks for the timeline. (Not remembered between
+  // visits any more: an old saved setting kept phones stuck on decade bands.)
+  let timeline = new URLSearchParams(location.search).get("view") === "timeline";
+  try { localStorage.removeItem("jh:timeline"); } catch {}
   // Position of year y (fractional, clamped) on the stretched axis.
   const along = (y) => {
     const t = Math.max(0, Math.min(yearCum.length - 1, y - yearDomain[0]));
@@ -795,7 +799,7 @@
   const setLayoutLabel = () => { layoutBtn.textContent = "Timeline"; layoutBtn.setAttribute("aria-pressed", String(timeline)); };
   setLayoutLabel();
   layoutBtn.addEventListener("click", () => {
-    timeline = !timeline; store.set("jh:timeline", timeline); setLayoutLabel();
+    timeline = !timeline; setLayoutLabel(); syncUrl();
     orient(); sim.alpha(0.8).restart();
     setTimeout(() => (selected ? fitNodes(nodes.filter((m) => focus.has(m.id)), 700, selected.kind === "person" ? selected : null) : zoomToFit(700)), 1300);
   });
