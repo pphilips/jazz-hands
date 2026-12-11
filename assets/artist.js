@@ -186,7 +186,7 @@
     for (const a of leaders) add(a.id, a.name, null, true, false);
     const title = rel.title;
     const artist = rel.artists.map((a) => cleanName(a.anv || a.name) + (a.join ? ` ${a.join} ` : "")).join("").replace(/\s+,/g, ",").trim();
-    return { key: "r" + (rel.master ? "m" + rel.master : rel.id), id: rel.id, title, artist, year: rel.year, thumb: rel.thumb, labels: rel.labels || [], formats: rel.formats || [], leaders: leaders.map((a) => a.id), people: [...per.values()] };
+    return { key: "r" + (rel.master ? "m" + rel.master : rel.id), id: rel.id, title, artist, year: rel.year, thumb: rel.thumb, sprite: rel.sprite || null, labels: rel.labels || [], formats: rel.formats || [], leaders: leaders.map((a) => a.id), people: [...per.values()] };
   }
 
   function rebuild() {
@@ -315,7 +315,9 @@
   const requestDraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); };
   sim.on("tick", requestDraw);
 
-  // Covers: one Image per URL, drawn once loaded.
+  // Covers: one Image per URL, drawn once loaded. The preview packs its
+  // covers into sheets of SHEET x SHEET tiles (TILE px each).
+  const SHEET = 10, TILE = 100;
   const imgs = new Map();
   function img(url) {
     if (!url) return null;
@@ -366,8 +368,9 @@
       const s = albumSize(n), h = s / 2;
       if (!visible(n, h)) continue;
       ctx.globalAlpha = on(n) ? 1 : 0.13;
-      const im = img(n.album.thumb);
-      if (im) ctx.drawImage(im, n.x - h, n.y - h, s, s);
+      const sp = n.album.sprite, im = img(sp ? `covers/${sp[0]}.jpg` : n.album.thumb);
+      if (im && sp) ctx.drawImage(im, (sp[1] % SHEET) * TILE, Math.floor(sp[1] / SHEET) * TILE, TILE, TILE, n.x - h, n.y - h, s, s);
+      else if (im) ctx.drawImage(im, n.x - h, n.y - h, s, s);
       else {
         const lead = n.album.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
         ctx.fillStyle = lead ? lead.group.color : "#555";
@@ -630,6 +633,10 @@
     const lead = al.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
     const c = lead ? lead.group.color : "#555";
     const ph = `<span class="ph" style="--c:${c}"><span class="ph-t">${esc(al.title)}</span><span class="ph-a">${esc(al.artist)}</span></span>`;
+    if (al.sprite) {
+      const [sheet, i] = al.sprite, pc = (v) => (v * 100) / (SHEET - 1);
+      return `<span class="art ${cls}">${ph}<span class="sprite" style="background-image:url(covers/${sheet}.jpg);background-position:${pc(i % SHEET)}% ${pc(Math.floor(i / SHEET))}%"></span></span>`;
+    }
     return `<span class="art ${cls}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
   }
   const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || (b.year || 0) - (a.year || 0));

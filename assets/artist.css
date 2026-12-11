@@ -76,3 +76,4 @@
 
 .panel .role { display: block; }
 .panel .role .swatch { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.art .sprite { position: absolute; inset: 0; background-size: 1000% 1000%; background-repeat: no-repeat; }
