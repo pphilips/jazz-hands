@@ -13,7 +13,7 @@
   <header class="top">
     <div class="titles">
       <h1>Jazz Hands</h1>
-      <p class="lede">Every musician on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). Two players are linked when they appear on the same album, and thicker lines mean more albums together. A dark ring marks a leader named in the list.</p>
+      <p class="lede">Every musician on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). <span class="long">Players are linked when they appear on the same album. Big ringed dots are the leaders the list names, sized by how many albums they led; small dots are sidemen.</span><span class="short">Linked if they shared an album; ringed dots are leaders.</span></p>
     </div>
     <div class="controls">
       <label class="search">
@@ -23,28 +23,6 @@
       </label>
       <button id="reset" type="button" title="Clear selection and recenter">Reset</button>
     </div>
-    <div class="filters">
-      <label>Albums with up to
-        <select id="maxLineup">
-          <option value="12">12 players</option>
-          <option value="30">30 players (no box sets)</option>
-          <option value="1000">any size (box sets too)</option>
-        </select>
-      </label>
-      <label>Link players who share
-        <select id="minShared">
-          <option value="1">any album</option>
-          <option value="2">2+ albums</option>
-          <option value="3">3+ albums</option>
-        </select>
-      </label>
-      <label>Size by
-        <select id="sizeBy">
-          <option value="albums">albums played on</option>
-          <option value="leader">albums led</option>
-        </select>
-      </label>
-    </div>
     <ul id="legend" class="legend" aria-label="Primary instrument"></ul>
   </header>
 
@@ -52,6 +30,18 @@
     <canvas id="graph" role="img" aria-label="Force-directed network of jazz musicians"></canvas>
     <div id="tooltip" class="tooltip" hidden></div>
     <p id="hint" class="hint">Drag to pan · pinch or scroll to zoom · tap a musician</p>
+    <section id="rail" class="rail" aria-label="Albums">
+      <div class="rail-head">
+        <span id="rail-title" class="rail-title"></span>
+        <div class="rail-nav">
+          <button id="prev" type="button" aria-label="Previous album">‹</button>
+          <button id="play" type="button" aria-pressed="false">Play</button>
+          <button id="next" type="button" aria-label="Next album">›</button>
+        </div>
+      </div>
+      <div id="caption" class="caption" aria-live="polite"></div>
+      <div id="covers" class="covers"></div>
+    </section>
   </main>
 
   <aside id="panel" class="panel" hidden aria-live="polite">
@@ -61,7 +51,7 @@
 
   <footer class="foot">
     <span id="stats"></span>
-    Personnel from Wikipedia album pages, with Discogs credits where Wikipedia has none. <a href="https://github.com/pphilips/jazz-hands">Data and code</a>.
+    <span class="src">Personnel from Wikipedia album pages, with Discogs credits where Wikipedia has none.</span> <a href="https://github.com/pphilips/jazz-hands">Data and code</a>.
   </footer>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>

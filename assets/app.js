@@ -43,7 +43,7 @@
   // Filters. Box sets with 100+ players turn the picture into a hairball and
   // make it slow, so by default albums with big lineups are left out of the
   // links (their players still appear if they're on another album).
-  const settings = { maxLineup: 30, minShared: 1, sizeBy: "albums" };
+  const settings = { maxLineup: 30, minShared: 1, sizeBy: "leader" };
   let nodes = [], links = [], neighbors = new Map(), includedAlbums = new Set(), landmarks = new Set();
 
   function computeGraph() {
@@ -112,7 +112,7 @@
   function updateStats() {
     const hidden = albumsData.filter((a) => a.personnel.length && !includedAlbums.has(a.id)).length;
     document.getElementById("stats").textContent =
-      `${nodes.length} musicians · ${includedAlbums.size} albums${hidden ? ` (${hidden} big-lineup albums hidden)` : ""} · ${links.length.toLocaleString()} links. `;
+      `${nodes.length} musicians · ${includedAlbums.size} albums${hidden ? ` (${hidden} box sets with 30+ players left out)` : ""} · ${links.length.toLocaleString()} links. `;
   }
   updateStats();
 
@@ -354,6 +354,7 @@
     draw();
   });
   canvas.addEventListener("click", (e) => {
+    stopTour();
     const n = nodeAt(e.offsetX, e.offsetY);
     if (n) select(n);
     else if (selected || selectedAlbum) clearSelection();
@@ -371,36 +372,142 @@
   }
 
   function select(n, { center = false } = {}) {
+    stopTour();
     selected = n;
     selectedAlbum = null;
     computeFocus();
     renderPanel();
+    renderRail();
     if (center) centerOn(n, Math.max(transform.k, 1.6));
     draw();
   }
 
   function clearSelection() {
+    stopTour();
     selected = null;
     selectedAlbum = null;
     computeFocus();
     panel.hidden = true;
+    renderRail();
     draw();
   }
 
-  function selectAlbum(id) {
-    selectedAlbum = selectedAlbum === id ? null : id;
+  // Show one album's lineup: highlight it in the graph, the rail and panel.
+  function selectAlbum(id, { toggle = true, fit = true } = {}) {
+    selectedAlbum = toggle && selectedAlbum === id ? null : id;
     computeFocus();
     panelBody.querySelectorAll(".album").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === selectedAlbum)));
+    updateRailState();
+    if (selectedAlbum && fit) fitNodes(nodes.filter((n) => focusSet.has(n.id)));
     draw();
+  }
+
+  // Free space for the graph: not under the side panel or the album rail.
+  function freeBox() {
+    const mobile = width < 720;
+    const right = !mobile && !panel.hidden ? 340 : 0;
+    const bottom = rail.offsetHeight + (mobile && !panel.hidden ? panel.offsetHeight : 0);
+    return { x0: 0, y0: 0, x1: width - right, y1: Math.max(120, height - bottom) };
   }
 
   function centerOn(n, k) {
-    const mobile = width < 720;
-    const cx = mobile ? width / 2 : (width - 330) / 2;
-    const cy = mobile ? height * 0.3 : height / 2;
+    const b = freeBox();
     d3.select(canvas).transition().duration(600)
-      .call(zoom.transform, d3.zoomIdentity.translate(cx, cy).scale(k).translate(-n.x, -n.y));
+      .call(zoom.transform, d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-n.x, -n.y));
   }
+
+  function fitNodes(list, duration = 650) {
+    if (!list.length) return;
+    const b = freeBox(), pad = 50;
+    const [x0, x1] = d3.extent(list, (n) => n.x), [y0, y1] = d3.extent(list, (n) => n.y);
+    const k = Math.max(0.3, Math.min(2.5, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    d3.select(canvas).transition().duration(duration).call(zoom.transform, t);
+  }
+
+  // --- Album rail ---------------------------------------------------------
+  // Every album on the list as a cover, in recording order. Flip through
+  // them (arrows, swipe, Play) and each one lights up its lineup.
+  const rail = document.getElementById("rail");
+  const coversEl = document.getElementById("covers");
+  const caption = document.getElementById("caption");
+  const railTitle = document.getElementById("rail-title");
+  const allAlbums = [...albumsData].sort((a, b) => a.year - b.year || a.rank - b.rank);
+  let railAlbums = allAlbums;
+
+  function leaderGroup(a) {
+    const lead = a.personnel.find((p) => p.leader) || a.personnel[0];
+    const n = lead && nodeById.get(lead.musician);
+    return n ? n.group : OTHER;
+  }
+  function coverHTML(a, cls = "") {
+    const g = leaderGroup(a);
+    const ph = `<span class="ph" style="--c:${g.color}"><span class="ph-t">${esc(a.title)}</span><span class="ph-a">${esc(a.artist)}</span></span>`;
+    return a.cover
+      ? `<span class="art ${cls}">${ph}<img src="${esc(a.cover)}" alt="" loading="lazy" onerror="this.remove()"></span>`
+      : `<span class="art ${cls}">${ph}</span>`;
+  }
+
+  function renderRail() {
+    railAlbums = selected ? allAlbums.filter((a) => selected.albums.includes(a.id)) : allAlbums;
+    railTitle.innerHTML = selected
+      ? `${esc(selected.name)}’s albums <button type="button" id="rail-all" class="linkish">show all 100</button>`
+      : "All 100 albums, by year";
+    const all = document.getElementById("rail-all");
+    if (all) all.addEventListener("click", clearSelection);
+    coversEl.innerHTML = railAlbums.map((a) => `
+      <button type="button" class="cover" data-id="${esc(a.id)}" title="${esc(a.title)} (${a.year})">
+        ${coverHTML(a)}<span class="yr">${a.year}</span>
+      </button>`).join("");
+    coversEl.querySelectorAll(".cover").forEach((b) => b.addEventListener("click", () => { stopTour(); selectAlbum(b.dataset.id); }));
+    updateRailState();
+  }
+
+  function updateRailState() {
+    coversEl.querySelectorAll(".cover").forEach((b) => {
+      const on = b.dataset.id === selectedAlbum;
+      b.setAttribute("aria-current", String(on));
+      if (on) b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+    const a = selectedAlbum && albumById.get(selectedAlbum);
+    if (!a) {
+      caption.innerHTML = `<span class="muted">Tap a cover, or press Play to flip through the list in order.</span>`;
+      return;
+    }
+    const n = a.personnel.length;
+    const note = !n ? "no personnel found" : includedAlbums.has(a.id) ? `${n} players` : `${n} players · box set, not drawn in the graph`;
+    const src = a.source === "wikipedia" && a.wikipedia[0] ? a.wikipedia[0].url : a.discogs ? a.discogs.url : null;
+    caption.innerHTML = `<b>${esc(a.title)}</b> <span class="muted">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} · ${note}${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener">${a.source === "wikipedia" ? "Wikipedia" : "Discogs"}</a>` : ""}</span>`;
+  }
+
+  function step(dir) {
+    if (!railAlbums.length) return;
+    const i = railAlbums.findIndex((a) => a.id === selectedAlbum);
+    const next = railAlbums[(i + dir + railAlbums.length) % railAlbums.length];
+    selectAlbum(next.id, { toggle: false });
+  }
+  let tour = null;
+  const playBtn = document.getElementById("play");
+  function stopTour() {
+    if (tour) clearInterval(tour);
+    tour = null;
+    if (playBtn) { playBtn.textContent = "Play"; playBtn.setAttribute("aria-pressed", "false"); }
+  }
+  playBtn.addEventListener("click", () => {
+    if (tour) return stopTour();
+    playBtn.textContent = "Pause";
+    playBtn.setAttribute("aria-pressed", "true");
+    step(1);
+    tour = setInterval(() => step(1), 2600);
+  });
+  document.getElementById("prev").addEventListener("click", () => { stopTour(); step(-1); });
+  document.getElementById("next").addEventListener("click", () => { stopTour(); step(1); });
+  window.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, select, textarea")) return;
+    if (e.key === "ArrowRight") { stopTour(); step(1); }
+    else if (e.key === "ArrowLeft") { stopTour(); step(-1); }
+    else if (e.key === "Escape") clearSelection();
+  });
 
   function renderPanel() {
     const n = selected;
@@ -415,11 +522,11 @@
       <p class="meta"><span class="dot" style="color:${n.group.color}">●</span> ${esc(insts.join(", ") || n.group.label)}</p>
       <p class="meta">${n.album_count} album${n.album_count > 1 ? "s" : ""} on the list: ${roleText(n)} · ${collab.length} collaborators
         ${n.wikipedia ? ` · <a href="${esc(n.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</p>
-      <h3>Albums <span class="meta" style="text-transform:none;letter-spacing:0">(tap to show that lineup)</span></h3>
-      <ul>${albums.map((a) => `
+      <h3 class="albums-sec">Albums <span class="meta" style="text-transform:none;letter-spacing:0">(tap to show that lineup)</span></h3>
+      <ul class="albums-sec">${albums.map((a) => `
         <li><button class="album" type="button" data-id="${esc(a.id)}" aria-pressed="false">
-          <span class="t">${esc(a.title)}</span><br>
-          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${(n.leader_albums || []).includes(a.id) ? " · <b>leader</b>" : ""}${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, hidden by the lineup filter`}</span>
+          ${coverHTML(a, "thumb")}<span class="txt"><span class="t">${esc(a.title)}</span><br>
+          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list${(n.leader_albums || []).includes(a.id) ? " · <b>leader</b>" : ""}${includedAlbums.has(a.id) ? "" : ` · ${a.personnel.length} players, box set, not drawn`}</span></span>
         </button></li>`).join("")}</ul>
       <h3>Played with</h3>
       <div class="chips">${collab.slice(0, 60).map(({ n: c, w }) => `
@@ -429,7 +536,7 @@
     else panel.style.top = "";
     panel.hidden = false;
     panel.scrollTop = 0;
-    panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => selectAlbum(b.dataset.id)));
+    panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => { stopTour(); selectAlbum(b.dataset.id); }));
     panelBody.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => select(nodeById.get(b.dataset.id), { center: true })));
   }
 
@@ -488,36 +595,12 @@
   }
   renderLegend();
 
-  function applyFilters() {
-    computeGraph();
-    if (selected && !nodes.includes(selected)) { selected = null; selectedAlbum = null; panel.hidden = true; }
-    computeFocus();
-    if (selected) renderPanel();
-    updateStats();
-    renderLegend();
-    fillNames();
-    loadSimulation(false);
-    setTimeout(() => zoomToFit(500), 900);
-  }
-  const maxSel = document.getElementById("maxLineup"), minSel = document.getElementById("minShared");
-  maxSel.value = String(settings.maxLineup);
-  minSel.value = String(settings.minShared);
-  maxSel.addEventListener("change", () => { settings.maxLineup = +maxSel.value; applyFilters(); });
-  minSel.addEventListener("change", () => { settings.minShared = +minSel.value; applyFilters(); });
-  const sizeSel = document.getElementById("sizeBy");
-  sizeSel.addEventListener("change", () => {
-    settings.sizeBy = sizeSel.value;
-    landmarks = new Set([...nodes].sort((a, b) => sizeKey(b) - sizeKey(a) || b.degree - a.degree).slice(0, 16).map((n) => n.id));
-    sim.force("collide").radius((n) => radius(n) + 1.5);
-    sim.alpha(0.3).restart();
-  });
-
   function zoomToFit(duration = 0) {
     const [x0, x1] = d3.extent(nodes, (n) => n.x);
     const [y0, y1] = d3.extent(nodes, (n) => n.y);
-    const pad = 30;
-    const k = Math.min(4, 0.95 * Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1)));
-    const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    const pad = 30, b = freeBox();
+    const k = Math.min(4, 0.95 * Math.min((b.x1 - pad * 2) / (x1 - x0 || 1), (b.y1 - pad * 2) / (y1 - y0 || 1)));
+    const t = d3.zoomIdentity.translate(b.x1 / 2, b.y1 / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     const sel = d3.select(canvas);
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
   }
@@ -528,6 +611,7 @@
 
   window.addEventListener("resize", resize);
   resize();
+  renderRail();
   zoomToFit();
   // Hide the hint after the first interaction.
   canvas.addEventListener("pointerdown", () => (document.getElementById("hint").style.opacity = 0), { once: true });

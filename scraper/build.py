@@ -205,6 +205,7 @@ def write_outputs(albums: list[dict], musicians: list[dict], failures: list[dict
             "year": a["year"],
             "year_to": a["year_to"],
             "status": a["status"],
+            "cover": (f"covers/{a['rank']:03d}.jpg" if (ROOT / "covers" / f"{a['rank']:03d}.jpg").exists() else None),
             "source": a.get("source"),
             "wikipedia": a["wikipedia"],
             "discogs": a.get("discogs"),
