@@ -62,11 +62,19 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--no-discogs", action="store_true", help="skip the Discogs fallback")
+    ap.add_argument("--discogs-only", action="store_true",
+                    help="reuse data/albums.json and only run the Discogs fallback on albums without personnel")
     ap.add_argument("--limit", type=int, help="only process the first N albums (debugging)")
     args = ap.parse_args()
     cache = None if args.no_cache else ROOT / ".cache"
 
     failures: list[dict] = []
+
+    if args.discogs_only:
+        albums, failures = load_previous()
+        wiki = Wiki(cache / "wikipedia" if cache else None)
+        discogs_fallback(albums, cache, failures)
+        return write_outputs(albums, build_musicians(albums, wiki, failures), failures)
 
     # 1. The list -----------------------------------------------------------
     albums, list_failures = newyorker.parse_list(fetch_list(cache))
@@ -152,7 +160,24 @@ def main() -> int:
     # 3. Musicians ----------------------------------------------------------
     musicians = build_musicians(albums, wiki, failures)
 
-    # Write -----------------------------------------------------------------
+    return write_outputs(albums, musicians, failures)
+
+
+def load_previous() -> tuple[list[dict], list[dict]]:
+    """Reload a finished run so the Discogs pass can be redone on its own."""
+    albums = json.loads((DATA / "albums.json").read_text())["albums"]
+    failures = json.loads((DATA / "failures.json").read_text())["failures"]
+    # Drop the old name-level and Discogs entries; they are recomputed.
+    failures = [f for f in failures if f.get("stage") not in ("names", "discogs")
+                and "Discogs" not in f.get("reason", "")]
+    for a in albums:
+        a["leaders"] = newyorker.leaders(a["artist"])
+        for c in a["personnel"]:
+            c.setdefault("wiki", None)
+    return albums, failures
+
+
+def write_outputs(albums: list[dict], musicians: list[dict], failures: list[dict]) -> int:
     DATA.mkdir(exist_ok=True)
     out_albums = []
     for a in albums:
@@ -173,7 +198,8 @@ def main() -> int:
             "discogs": a.get("discogs"),
             "notes": a["notes"],
             "personnel": [
-                {"musician": c["musician_id"], "name": c["name"], "instruments": c["instruments"]}
+                {"musician": c["musician_id"], "name": c["name"], "instruments": c["instruments"],
+                 "wiki": c.get("wiki"), "discogs_id": c.get("discogs_id"), "namesake": c.get("namesake", False)}
                 for c in a["personnel"]
             ],
         })
