@@ -1,0 +1,270 @@
+"""Build data/albums.json, data/musicians.json and data/failures.json.
+
+    python scraper/build.py            # uses .cache/ for HTTP responses
+    python scraper/build.py --no-cache
+
+Stages:
+  1. Scrape the 100 albums from the New Yorker article.
+  2. Find each album's Wikipedia page and parse its Personnel section.
+  3. Merge name variants into one musician each, and write the JSON files.
+
+Nothing is dropped silently: every album that has no page, no personnel
+section, or an empty one is listed in data/failures.json with the reason
+and what was tried.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import newyorker  # noqa: E402
+from normalize import clean_display_name, instrument_family, name_key, slug  # noqa: E402
+from wikipedia import USER_AGENT, Wiki, find_album_page, parse_personnel  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OVERRIDES = Path(__file__).parent / "overrides.json"
+
+
+def log(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
+def fetch_list(cache: Path | None) -> str:
+    cached = cache / "newyorker.html" if cache else None
+    if cached and cached.exists():
+        return cached.read_text()
+    resp = requests.get(newyorker.URL, headers={"User-Agent": USER_AGENT}, timeout=30)
+    resp.raise_for_status()
+    if cached:
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_text(resp.text)
+    return resp.text
+
+
+def load_overrides() -> dict:
+    if OVERRIDES.exists():
+        raw = json.loads(OVERRIDES.read_text())
+        return {k: v for k, v in raw.items() if not k.startswith("_")}
+    return {}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--limit", type=int, help="only process the first N albums (debugging)")
+    args = ap.parse_args()
+    cache = None if args.no_cache else ROOT / ".cache"
+
+    failures: list[dict] = []
+
+    # 1. The list -----------------------------------------------------------
+    albums, list_failures = newyorker.parse_list(fetch_list(cache))
+    failures.extend(list_failures)
+    log(f"New Yorker: {len(albums)} albums parsed, {len(list_failures)} unparsed entries")
+    if len(albums) != 100:
+        failures.append({"stage": "newyorker", "reason": f"expected 100 albums, parsed {len(albums)}"})
+    if args.limit:
+        albums = albums[: args.limit]
+
+    # 2. Wikipedia ----------------------------------------------------------
+    wiki = Wiki(cache / "wikipedia" if cache else None)
+    overrides = load_overrides()
+    for album in albums:
+        album["id"] = f"{album['rank']:03d}-{slug(album['title'])[:40]}"
+        leader_names = newyorker.leaders(album["artist"])
+        album["leaders"] = leader_names
+        album["personnel"] = []
+        album["wikipedia"] = []
+        label = f"#{album['rank']} {album['artist']} – {album['title']}"
+
+        override = overrides.get(str(album["rank"]), "auto")
+        if override is None:
+            album["status"] = "skipped (override)"
+            failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
+                             "reason": "skipped by overrides.json"})
+            continue
+        try:
+            if override != "auto":
+                titles = override if isinstance(override, list) else [override]
+                pages = [p for p in (wiki.parse(t) for t in titles) if p]
+                for p in pages:
+                    p["match"] = {"how": "override"}
+                attempts = [f"override {t}" for t in titles]
+            else:
+                pages, attempts = find_album_page(wiki, album, leader_names)
+        except requests.RequestException as exc:
+            album["status"] = "error"
+            failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
+                             "reason": "request failed", "detail": str(exc)})
+            log(f"  ERROR {label}: {exc}")
+            continue
+
+        if not pages:
+            album["status"] = "no wikipedia page"
+            failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
+                             "reason": "no matching Wikipedia page", "tried": attempts})
+            log(f"  miss  {label}")
+            continue
+
+        statuses = []
+        for page in pages:
+            credits, status = parse_personnel(page["text"])
+            statuses.append(status)
+            album["wikipedia"].append({
+                "title": page["title"],
+                "url": "https://en.wikipedia.org/wiki/" + page["title"].replace(" ", "_"),
+                "match": page.get("match"),
+                "personnel_status": status,
+            })
+            for c in credits:
+                c["source_page"] = page["title"]
+            album["personnel"].extend(credits)
+        album["status"] = "ok" if "ok" in statuses else statuses[0]
+        if album["status"] != "ok":
+            failures.append({"stage": "personnel", "rank": album["rank"], "album": label,
+                             "reason": album["status"],
+                             "pages": [w["title"] for w in album["wikipedia"]]})
+        match = pages[0].get("match", {})
+        if match.get("how") == "search" or match.get("similarity", 1) < 0.85:
+            failures.append({"stage": "review", "rank": album["rank"], "album": label,
+                             "reason": "matched by search or fuzzy title; check it",
+                             "pages": [w["title"] for w in album["wikipedia"]]})
+        log(f"  {album['status']:<24} {label} -> {', '.join(w['title'] for w in album['wikipedia'])}"
+            f" ({len(album['personnel'])} musicians)")
+
+    # 3. Musicians ----------------------------------------------------------
+    musicians = build_musicians(albums, wiki, failures)
+
+    # Write -----------------------------------------------------------------
+    DATA.mkdir(exist_ok=True)
+    out_albums = []
+    for a in albums:
+        out_albums.append({
+            "id": a["id"],
+            "rank": a["rank"],
+            "artist": a["artist"],
+            "title": a["title"],
+            "extra_titles": a["extra_titles"],
+            "label": a["label"],
+            "release_year": a["release_year"],
+            "recorded": a["recorded"],
+            "year": a["year"],
+            "year_to": a["year_to"],
+            "status": a["status"],
+            "wikipedia": a["wikipedia"],
+            "notes": a["notes"],
+            "personnel": [
+                {"musician": c["musician_id"], "name": c["name"], "instruments": c["instruments"]}
+                for c in a["personnel"]
+            ],
+        })
+    meta = {
+        "source": newyorker.URL,
+        "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    (DATA / "albums.json").write_text(json.dumps({**meta, "albums": out_albums}, indent=1, ensure_ascii=False))
+    (DATA / "musicians.json").write_text(json.dumps({**meta, "musicians": musicians}, indent=1, ensure_ascii=False))
+    (DATA / "failures.json").write_text(json.dumps({**meta, "failures": failures}, indent=1, ensure_ascii=False))
+
+    ok = sum(1 for a in albums if a["status"] == "ok")
+    log(f"\n{ok}/{len(albums)} albums with personnel, {len(musicians)} musicians, "
+        f"{len(failures)} entries in data/failures.json")
+    return 0
+
+
+def build_musicians(albums: list[dict], wiki: Wiki, failures: list[dict]) -> list[dict]:
+    """Give every credit a musician id, merging name variants.
+
+    Identity is the Wikipedia article the name links to, after following
+    redirects ("Julian Adderley" and "Cannonball Adderley" land on the same
+    page). Unlinked names are matched on a normalised name key; if that key
+    belongs to exactly one linked musician they are merged into it.
+    """
+    credits = [c for a in albums for c in a["personnel"]]
+    linked = sorted({c["wiki"] for c in credits if c["wiki"]})
+    resolved = wiki.resolve_redirects(linked) if linked else {}
+
+    key_to_wiki: dict[str, set] = defaultdict(set)
+    for c in credits:
+        if c["wiki"]:
+            c["wiki"] = resolved.get(c["wiki"], c["wiki"])
+            key_to_wiki[name_key(c["name"])].add(c["wiki"])
+            key_to_wiki[name_key(c["wiki"].split(" (")[0])].add(c["wiki"])
+
+    for c in credits:
+        if not c["wiki"]:
+            cands = key_to_wiki.get(name_key(c["name"]), set())
+            if len(cands) == 1:
+                c["wiki"] = next(iter(cands))
+                c["merged_by_name"] = True
+            elif len(cands) > 1:
+                failures.append({"stage": "names", "name": c["name"],
+                                 "reason": "unlinked name matches several musicians; kept separate",
+                                 "candidates": sorted(cands)})
+        c["identity"] = c["wiki"] or "name:" + name_key(c["name"])
+
+    people: dict[str, dict] = {}
+    for a in albums:
+        for c in a["personnel"]:
+            p = people.setdefault(c["identity"], {
+                "names": Counter(), "albums": [], "instruments": Counter(),
+                "families": Counter(), "wiki": c["wiki"],
+            })
+            p["names"][clean_display_name(c["name"])] += 1
+            if a["id"] not in p["albums"]:
+                p["albums"].append(a["id"])
+            for i, inst in enumerate(c["instruments"]):
+                p["instruments"][inst] += 1
+                fam = instrument_family(inst)
+                # The first instrument listed is usually the main one.
+                weight = 2 if i == 0 else 1
+                if fam in ("Other", "Arranger/leader"):
+                    weight *= 0.1  # only wins if nothing else is known
+                p["families"][fam] += weight
+
+    used_ids: set[str] = set()
+    out = []
+    for identity, p in people.items():
+        if p["wiki"]:
+            name = p["wiki"].split(" (")[0]  # "Bill Evans (saxophonist)" -> "Bill Evans"
+        else:
+            name = p["names"].most_common(1)[0][0]
+        mid = slug(p["wiki"] or name)
+        while mid in used_ids:
+            mid += "-x"
+        used_ids.add(mid)
+        p["id"] = mid
+        family = p["families"].most_common(1)[0][0] if p["families"] else "Other"
+        variants = sorted(n for n in p["names"] if n != name)
+        out.append({
+            "id": mid,
+            "name": name,
+            "wikipedia": "https://en.wikipedia.org/wiki/" + p["wiki"].replace(" ", "_") if p["wiki"] else None,
+            "primary_family": family,
+            "instruments": [i for i, _ in p["instruments"].most_common()],
+            "albums": p["albums"],
+            "album_count": len(p["albums"]),
+            "name_variants": variants,
+        })
+        if not p["wiki"]:
+            failures.append({"stage": "names", "name": name,
+                             "reason": "no Wikipedia link; identified by name only",
+                             "albums": p["albums"]})
+    for a in albums:
+        for c in a["personnel"]:
+            c["musician_id"] = people[c["identity"]]["id"]
+    out.sort(key=lambda m: (-m["album_count"], m["name"]))
+    return out
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

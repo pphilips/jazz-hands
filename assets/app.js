@@ -1,0 +1,438 @@
+/* Jazz Hands: force-directed network of musicians on The New Yorker's
+ * "100 Essential Jazz Albums" (2008). D3 v7, canvas rendering, no build step.
+ */
+(async function () {
+  "use strict";
+
+  // --- Instrument groups -------------------------------------------------
+  // The scraper keeps finer families; the graph folds them into eight hues
+  // plus a gray "Other" (more than eight hues stop being distinguishable).
+  const GROUPS = [
+    { key: "Reeds", label: "Sax & reeds", color: "#257de0", from: ["Saxophone", "Clarinet", "Flute"] },
+    { key: "Trumpet", label: "Trumpet & cornet", color: "#f47230", from: ["Trumpet"] },
+    { key: "Bass", label: "Bass", color: "#00b894", from: ["Bass"] },
+    { key: "Vocals", label: "Vocals", color: "#f2a600", from: ["Vocals"] },
+    { key: "Trombone", label: "Trombone & tuba", color: "#ee7fac", from: ["Trombone"] },
+    { key: "Drums", label: "Drums & percussion", color: "#008a17", from: ["Drums", "Percussion"] },
+    { key: "Piano", label: "Piano & keys", color: "#6a4ce2", from: ["Piano & keys"] },
+    { key: "Guitar", label: "Guitar & banjo", color: "#ec4647", from: ["Guitar"] },
+    { key: "Other", label: "Other", color: "#9a9a9a", from: [] },
+  ];
+  const familyToGroup = {};
+  GROUPS.forEach((g) => g.from.forEach((f) => (familyToGroup[f] = g)));
+  const OTHER = GROUPS[GROUPS.length - 1];
+  const groupOf = (m) => familyToGroup[m.primary_family] || OTHER;
+
+  // --- Data ---------------------------------------------------------------
+  let albumsData, musiciansData;
+  if (window.JAZZ_DATA) {
+    ({ albums: albumsData, musicians: musiciansData } = window.JAZZ_DATA);
+  } else {
+    const [a, m] = await Promise.all([
+      fetch("data/albums.json").then((r) => r.json()),
+      fetch("data/musicians.json").then((r) => r.json()),
+    ]);
+    albumsData = a.albums;
+    musiciansData = m.musicians;
+  }
+
+  const albumById = new Map(albumsData.map((a) => [a.id, a]));
+  const nodes = musiciansData.map((m) => ({ ...m, group: groupOf(m) }));
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+
+  // Edge weight = number of albums two musicians share.
+  const linkMap = new Map();
+  for (const album of albumsData) {
+    const ids = [...new Set(album.personnel.map((p) => p.musician))].filter((id) => nodeById.has(id));
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const [s, t] = ids[i] < ids[j] ? [ids[i], ids[j]] : [ids[j], ids[i]];
+        const key = s + "|" + t;
+        let l = linkMap.get(key);
+        if (!l) linkMap.set(key, (l = { source: s, target: t, weight: 0, albums: [], size: 0 }));
+        l.weight += 1;
+        l.albums.push(album.id);
+        l.size = Math.max(l.size, ids.length);
+      }
+    }
+  }
+  const links = [...linkMap.values()];
+  const neighbors = new Map(nodes.map((n) => [n.id, new Map()]));
+  for (const l of links) {
+    neighbors.get(l.source).set(l.target, l.weight);
+    neighbors.get(l.target).set(l.source, l.weight);
+  }
+  nodes.forEach((n) => (n.degree = neighbors.get(n.id).size));
+
+  const radius = (n) => 2.5 + 2.4 * Math.sqrt(n.album_count);
+  // A few hubs get permanent labels so the picture has landmarks.
+  const landmarks = new Set(
+    [...nodes].sort((a, b) => b.album_count - a.album_count || b.degree - a.degree).slice(0, 10).map((n) => n.id)
+  );
+
+  // --- DOM ----------------------------------------------------------------
+  const stage = document.getElementById("stage");
+  const canvas = document.getElementById("graph");
+  const ctx = canvas.getContext("2d");
+  const tooltip = document.getElementById("tooltip");
+  const panel = document.getElementById("panel");
+  const panelBody = document.getElementById("panel-body");
+  const search = document.getElementById("search");
+  const legendEl = document.getElementById("legend");
+
+  document.getElementById("stats").textContent =
+    `${nodes.length} musicians · ${albumsData.filter((a) => a.personnel.length).length} albums with personnel · ${links.length} links. `;
+
+  let width = 0, height = 0, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    draw();
+  }
+
+  // --- State --------------------------------------------------------------
+  let transform = d3.zoomIdentity;
+  let selected = null;       // musician node
+  let selectedAlbum = null;  // album id
+  let hovered = null;
+  const hiddenGroups = new Set();
+  let focusSet = null;       // Set of node ids in focus, or null for all
+
+  function computeFocus() {
+    if (selectedAlbum) {
+      focusSet = new Set(albumById.get(selectedAlbum).personnel.map((p) => p.musician));
+    } else if (selected) {
+      focusSet = new Set([selected.id, ...neighbors.get(selected.id).keys()]);
+    } else {
+      focusSet = null;
+    }
+  }
+  const visibleGroup = (n) => !hiddenGroups.has(n.group.key);
+  const inFocus = (n) => visibleGroup(n) && (!focusSet || focusSet.has(n.id));
+  const linkInFocus = (l) => {
+    if (!visibleGroup(l.source) || !visibleGroup(l.target)) return false;
+    if (selectedAlbum) return l.albums.includes(selectedAlbum);
+    if (selected) return l.source === selected || l.target === selected;
+    return true;
+  };
+
+  // --- Simulation ---------------------------------------------------------
+  const sim = d3
+    .forceSimulation(nodes)
+    .force(
+      "link",
+      d3.forceLink(links).id((d) => d.id)
+        .distance((l) => 18 + 30 / l.weight + Math.min(l.size, 30) * 0.6)
+        .strength((l) => (0.15 + 0.25 * Math.min(l.weight, 4)) / Math.sqrt(Math.min(l.source.degree, l.target.degree) || 1))
+    )
+    .force("charge", d3.forceManyBody().strength((n) => -22 - 6 * n.album_count).distanceMax(400))
+    .force("collide", d3.forceCollide((n) => radius(n) + 1.5))
+    .force("x", d3.forceX(0).strength(0.035))
+    .force("y", d3.forceY(0).strength(0.035))
+    .stop();
+
+  // Settle most of the layout before the first paint so the page doesn't open
+  // on a hairball, then let it finish live.
+  for (let i = 0; i < 160; i++) sim.tick();
+  sim.alpha(0.15).on("tick", draw).restart();
+
+  // --- Drawing ------------------------------------------------------------
+  function draw() {
+    if (!width) return;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(transform.k, transform.k);
+    const k = transform.k;
+
+    // Edges: thin gray; width grows with shared albums.
+    const dimmed = [], lit = [];
+    for (const l of links) (linkInFocus(l) ? lit : dimmed).push(l);
+    const focusing = !!focusSet || hiddenGroups.size > 0;
+    if (focusing) strokeLinks(dimmed, 0.04, k, false);
+    strokeLinks(lit, focusing ? 0.6 : 0.16, k, focusing);
+
+    // Nodes
+    for (const n of nodes) {
+      const on = inFocus(n);
+      ctx.globalAlpha = on ? 1 : 0.12;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, radius(n), 0, 2 * Math.PI);
+      ctx.fillStyle = n.group.color;
+      ctx.fill();
+      ctx.lineWidth = 1.2 / k;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (selected) ring(selected, "#191919", 2);
+    if (hovered && hovered !== selected) ring(hovered, "#191919", 1.2);
+
+    // Labels: selected + its circle when zoomed in enough, landmarks otherwise.
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    const fontPx = 11 / k;
+    ctx.font = `600 ${fontPx}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    const labelled = [];
+    if (focusSet) {
+      const list = nodes.filter((n) => focusSet.has(n.id) && visibleGroup(n));
+      if (list.length <= 40 || k > 1.6) labelled.push(...list);
+      else labelled.push(...list.sort((a, b) => b.album_count - a.album_count).slice(0, 20));
+    } else {
+      for (const n of nodes) if (visibleGroup(n) && (landmarks.has(n.id) || (k > 2.2 && n.album_count > 1) || k > 3.5)) labelled.push(n);
+    }
+    for (const n of labelled) label(n, fontPx);
+    ctx.restore();
+  }
+
+  function strokeLinks(list, alpha, k, emphasise) {
+    // Batch by width so we draw a few paths instead of thousands.
+    const byW = d3.group(list, (l) => Math.min(l.weight, 5));
+    for (const [w, group] of byW) {
+      ctx.beginPath();
+      for (const l of group) {
+        ctx.moveTo(l.source.x, l.source.y);
+        ctx.lineTo(l.target.x, l.target.y);
+      }
+      ctx.lineWidth = (0.5 + (w - 1) * 0.9) / Math.sqrt(k);
+      ctx.strokeStyle = emphasise ? `rgba(60,60,60,${alpha})` : `rgba(110,110,110,${Math.min(1, alpha * (0.8 + 0.5 * w))})`;
+      ctx.stroke();
+    }
+  }
+
+  function ring(n, color, px) {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, radius(n) + 2.5 / transform.k, 0, 2 * Math.PI);
+    ctx.lineWidth = px / transform.k;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function label(n, fontPx) {
+    const y = n.y - radius(n) - 2 / transform.k;
+    ctx.lineWidth = 3 / transform.k;
+    ctx.strokeStyle = "rgba(236,236,236,0.9)";
+    ctx.strokeText(n.name, n.x, y);
+    ctx.fillStyle = "#191919";
+    ctx.fillText(n.name, n.x, y);
+  }
+
+  // --- Interaction --------------------------------------------------------
+  function nodeAt(px, py) {
+    const [x, y] = transform.invert([px, py]);
+    // Hit target larger than the dot (fingers are big).
+    const n = sim.find(x, y, (window.matchMedia("(pointer: coarse)").matches ? 22 : 12) / transform.k + 4);
+    return n && visibleGroup(n) ? n : null;
+  }
+
+  const zoom = d3
+    .zoom()
+    .scaleExtent([0.15, 8])
+    .on("zoom", (e) => {
+      transform = e.transform;
+      draw();
+    });
+
+  const drag = d3
+    .drag()
+    .container(canvas)
+    .subject((e) => {
+      const [px, py] = d3.pointer(e.sourceEvent || e, canvas);
+      const n = nodeAt(px, py);
+      if (!n) return null;
+      const [x, y] = transform.apply([n.x, n.y]);
+      return { node: n, x, y };
+    })
+    .on("start", (e) => {
+      canvas.classList.add("dragging");
+      if (!e.active) sim.alphaTarget(0.2).restart();
+      e.subject.node.fx = e.subject.node.x;
+      e.subject.node.fy = e.subject.node.y;
+    })
+    .on("drag", (e) => {
+      const [x, y] = transform.invert([e.x, e.y]);
+      e.subject.node.fx = x;
+      e.subject.node.fy = y;
+    })
+    .on("end", (e) => {
+      canvas.classList.remove("dragging");
+      if (!e.active) sim.alphaTarget(0);
+      e.subject.node.fx = null;
+      e.subject.node.fy = null;
+    });
+
+  d3.select(canvas).call(drag).call(zoom).on("dblclick.zoom", null);
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const n = nodeAt(e.offsetX, e.offsetY);
+    if (n !== hovered) {
+      hovered = n;
+      draw();
+    }
+    if (n) showTooltip(n, e.offsetX, e.offsetY);
+    else tooltip.hidden = true;
+  });
+  canvas.addEventListener("pointerleave", () => {
+    hovered = null;
+    tooltip.hidden = true;
+    draw();
+  });
+  canvas.addEventListener("click", (e) => {
+    const n = nodeAt(e.offsetX, e.offsetY);
+    if (n) select(n);
+    else if (selected || selectedAlbum) clearSelection();
+  });
+
+  function showTooltip(n, x, y) {
+    tooltip.innerHTML = `<b>${esc(n.name)}</b><br><span class="sub">${esc(n.group.label)} · ${n.album_count} album${n.album_count > 1 ? "s" : ""} · ${n.degree} collaborators</span>`;
+    tooltip.hidden = false;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    let left = x + 14, top = y - th - 10;
+    if (left + tw > width - 8) left = x - tw - 14;
+    if (top < 4) top = y + 16;
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+  }
+
+  function select(n, { center = false } = {}) {
+    selected = n;
+    selectedAlbum = null;
+    computeFocus();
+    renderPanel();
+    if (center) centerOn(n, Math.max(transform.k, 1.6));
+    draw();
+  }
+
+  function clearSelection() {
+    selected = null;
+    selectedAlbum = null;
+    computeFocus();
+    panel.hidden = true;
+    draw();
+  }
+
+  function selectAlbum(id) {
+    selectedAlbum = selectedAlbum === id ? null : id;
+    computeFocus();
+    panelBody.querySelectorAll(".album").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === selectedAlbum)));
+    draw();
+  }
+
+  function centerOn(n, k) {
+    const mobile = width < 720;
+    const cx = mobile ? width / 2 : (width - 330) / 2;
+    const cy = mobile ? height * 0.3 : height / 2;
+    d3.select(canvas).transition().duration(600)
+      .call(zoom.transform, d3.zoomIdentity.translate(cx, cy).scale(k).translate(-n.x, -n.y));
+  }
+
+  function renderPanel() {
+    const n = selected;
+    const albums = n.albums.map((id) => albumById.get(id)).filter(Boolean).sort((a, b) => a.year - b.year);
+    const collab = [...neighbors.get(n.id).entries()]
+      .map(([id, w]) => ({ n: nodeById.get(id), w }))
+      .sort((a, b) => b.w - a.w || b.n.album_count - a.n.album_count || a.n.name.localeCompare(b.n.name));
+    const credit = albums.map((a) => a.personnel.find((p) => p.musician === n.id)).filter(Boolean);
+    const insts = [...new Set(credit.flatMap((c) => c.instruments))].slice(0, 6);
+    panelBody.innerHTML = `
+      <h2>${esc(n.name)}</h2>
+      <p class="meta"><span class="dot" style="color:${n.group.color}">●</span> ${esc(insts.join(", ") || n.group.label)}</p>
+      <p class="meta">${n.album_count} album${n.album_count > 1 ? "s" : ""} on the list · ${collab.length} collaborators
+        ${n.wikipedia ? ` · <a href="${esc(n.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</p>
+      <h3>Albums <span class="meta" style="text-transform:none;letter-spacing:0">(tap to show that lineup)</span></h3>
+      <ul>${albums.map((a) => `
+        <li><button class="album" type="button" data-id="${esc(a.id)}" aria-pressed="false">
+          <span class="t">${esc(a.title)}</span><br>
+          <span class="a">${esc(a.artist)} · ${a.year}${a.year_to && a.year_to !== a.year ? "–" + a.year_to : ""} · #${a.rank} on the list</span>
+        </button></li>`).join("")}</ul>
+      <h3>Played with</h3>
+      <div class="chips">${collab.slice(0, 60).map(({ n: c, w }) => `
+        <button class="chip" type="button" data-id="${esc(c.id)}"><span class="swatch" style="background:${c.group.color}"></span>${esc(c.name)}${w > 1 ? ` ×${w}` : ""}</button>`).join("")}
+        ${collab.length > 60 ? `<span class="meta">and ${collab.length - 60} more</span>` : ""}</div>`;
+    if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px";
+    else panel.style.top = "";
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => selectAlbum(b.dataset.id)));
+    panelBody.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => select(nodeById.get(b.dataset.id), { center: true })));
+  }
+
+  document.getElementById("close").addEventListener("click", clearSelection);
+  document.getElementById("reset").addEventListener("click", () => {
+    clearSelection();
+    hiddenGroups.clear();
+    renderLegend();
+    search.value = "";
+    zoomToFit(600);
+  });
+
+  // Search: pick from the datalist or press Enter for the best match.
+  const names = document.getElementById("names");
+  names.innerHTML = [...nodes].sort((a, b) => a.name.localeCompare(b.name)).map((n) => `<option value="${esc(n.name)}"></option>`).join("");
+  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  function findByName(q) {
+    q = norm(q);
+    if (!q) return null;
+    return (
+      nodes.find((n) => norm(n.name) === q) ||
+      nodes.find((n) => (n.name_variants || []).some((v) => norm(v) === q)) ||
+      nodes.filter((n) => norm(n.name).includes(q)).sort((a, b) => b.album_count - a.album_count)[0] ||
+      null
+    );
+  }
+  search.addEventListener("change", () => {
+    const n = findByName(search.value);
+    if (n) {
+      hiddenGroups.delete(n.group.key);
+      renderLegend();
+      select(n, { center: true });
+      search.blur();
+    }
+  });
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") search.dispatchEvent(new Event("change"));
+  });
+
+  // Legend doubles as a filter: tap a group to hide or show it.
+  function renderLegend() {
+    const counts = d3.rollup(nodes, (v) => v.length, (n) => n.group.key);
+    legendEl.innerHTML = GROUPS.filter((g) => counts.get(g.key)).map((g) => `
+      <li><button type="button" data-key="${g.key}" aria-pressed="${!hiddenGroups.has(g.key)}" title="Show or hide ${esc(g.label)}">
+        <span class="swatch" style="background:${g.color}"></span>${esc(g.label)} <span class="count">${counts.get(g.key)}</span>
+      </button></li>`).join("");
+    legendEl.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        const key = b.dataset.key;
+        hiddenGroups.has(key) ? hiddenGroups.delete(key) : hiddenGroups.add(key);
+        b.setAttribute("aria-pressed", String(!hiddenGroups.has(key)));
+        draw();
+      })
+    );
+  }
+  renderLegend();
+
+  function zoomToFit(duration = 0) {
+    const [x0, x1] = d3.extent(nodes, (n) => n.x);
+    const [y0, y1] = d3.extent(nodes, (n) => n.y);
+    const pad = 30;
+    const k = Math.min(4, 0.95 * Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1)));
+    const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    const sel = d3.select(canvas);
+    (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  zoomToFit();
+  // Hide the hint after the first interaction.
+  canvas.addEventListener("pointerdown", () => (document.getElementById("hint").style.opacity = 0), { once: true });
+})();

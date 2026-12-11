@@ -1,0 +1,3 @@
+{
+  "_comment": "Map an album's rank in the New Yorker list to the Wikipedia page(s) to use, or null to skip it. Leave an album out to let the scraper search. Use this when data/failures.json shows a miss or a wrong match."
+}

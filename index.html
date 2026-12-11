@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz Hands: who played with whom on 100 essential jazz albums</title>
+<meta name="description" content="A network of the musicians on The New Yorker's 100 Essential Jazz Albums (2008), linked when they played on the same record.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div class="titles">
+      <h1>Jazz Hands</h1>
+      <p class="lede">Every musician on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). Two players are linked when they appear on the same album, and thicker lines mean more albums together.</p>
+    </div>
+    <div class="controls">
+      <label class="search">
+        <span class="sr-only">Find a musician</span>
+        <input id="search" type="search" placeholder="Find a musician…" autocomplete="off" list="names">
+        <datalist id="names"></datalist>
+      </label>
+      <button id="reset" type="button" title="Clear selection and recenter">Reset</button>
+    </div>
+    <ul id="legend" class="legend" aria-label="Primary instrument"></ul>
+  </header>
+
+  <main id="stage" aria-label="Musician network">
+    <canvas id="graph" role="img" aria-label="Force-directed network of jazz musicians"></canvas>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <p id="hint" class="hint">Drag to pan · pinch or scroll to zoom · tap a musician</p>
+  </main>
+
+  <aside id="panel" class="panel" hidden aria-live="polite">
+    <button id="close" class="close" type="button" aria-label="Close">×</button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <footer class="foot">
+    <span id="stats"></span>
+    Personnel from Wikipedia album pages. <a href="https://github.com/pphilips/jazz-hands">Data and code</a>.
+  </footer>
+</div>
+<script src="assets/vendor/d3.v7.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
