@@ -338,7 +338,7 @@
   const tooltip = $("tooltip"), panel = $("panel"), panelBody = $("panel-body"), search = $("search");
   const rail = $("rail"), coversEl = $("covers"), caption = $("caption"), railTitle = $("rail-title");
   let width = 0, height = 0, dpr = 1, transform = d3.zoomIdentity;
-  let selected = null, hovered = null, soloGroup = null, focus = null, inner = new Set(), busy = null, sortBy = "met";
+  let selected = null, hovered = null, soloGroup = null, focus = null, busy = null, sortBy = "met";
 
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -362,16 +362,9 @@
   }
 
   function computeFocus() {
-    if (!selected) return (focus = null, inner = new Set());
+    if (!selected) return (focus = null);
     if (selected.kind === "album") focus = new Set([selected.id, ...selected.album.people.map((p) => "p" + p.id)]);
     else focus = new Set([selected.id, ...[...(neighbors.get(selected) || new Map()).keys()].map((n) => n.id)]);
-    // The partners worth naming: the ones they share the most records with.
-    // A followed player can have hundreds of bandmates; naming them all
-    // buries the graph, so only the closest dozen get a label and a ring.
-    if (selected.kind === "person") {
-      const ranked = [...(neighbors.get(selected) || new Map())].sort((a, b) => b[1] - a[1] || b[0].n - a[0].n);
-      inner = new Set(ranked.filter(([m, w], i) => m.explored || (w > 1 && i < 12) || i < 6).map(([m]) => m));
-    } else inner = new Set(nodes.filter((m) => focus.has(m.id)));
   }
   const groupOn = (n) => !soloGroup || (n.kind === "person" ? n.group.key === soloGroup : n.album.people.some((p) => nodeCache.get("p" + p.id).group.key === soloGroup));
   const on = (n) => groupOn(n) && (!focus || focus.has(n.id));
@@ -400,24 +393,12 @@
       stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", w(0.8));
       stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", w(1.8));
     } else {
-      // The web is drawn the same way whether or not someone is selected, so
-      // the clusters keep telling their story. A selection adds to it rather
-      // than fading it: the chosen player's closest partners get a warm line
-      // sized by how many records they share; everyone else they played with
-      // keeps the ordinary line, so a big name doesn't paint a starburst.
-      const sel = !!selected;
-      const other = (l) => (l.source === selected ? l.target : l.source);
-      const own = sel ? new Set(selected.kind === "album" ? lit : lit.filter((l) => inner.has(other(l)))) : null;
-      const rest = sel ? links.filter((l) => !own.has(l)) : lit;
-      stroke(rest.filter((l) => l.weight === 1 && !tie(l)), "rgba(110,110,116,0.2)", w(0.6));
-      stroke(rest.filter((l) => l.weight > 1 && !tie(l)), "rgba(80,80,86,0.38)", w(1.1));
+      // Selecting someone doesn't change the graph: the panel tells their
+      // story, and the web keeps telling everyone else's.
+      stroke(links.filter((l) => l.weight === 1 && !tie(l)), "rgba(110,110,116,0.2)", w(0.6));
+      stroke(links.filter((l) => l.weight > 1 && !tie(l)), "rgba(80,80,86,0.38)", w(1.1));
       // Lines between the players you follow always stay dark.
-      for (const l of links) if (tie(l) && !(sel && own.has(l))) stroke([l], "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
-      if (sel) {
-        const mine = [...own].sort((a, b) => a.weight - b.weight), lw = (l) => Math.min(5, 1 + Math.sqrt(l.weight) * 0.9);
-        for (const l of mine) stroke([l], "rgba(255,255,255,0.85)", w(lw(l) + 2));
-        for (const l of mine) stroke([l], "rgba(201,72,30,0.9)", w(lw(l)));
-      }
+      for (const l of links) if (tie(l)) stroke([l], "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
     }
 
     // Viewport in graph units, to skip drawing what's off screen.
@@ -428,17 +409,13 @@
       if (n.kind !== "person") continue;
       const r = radius(n);
       if (!visible(n, r + 4)) continue;
-      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : !focus || focus.has(n.id) || n.explored ? 1 : 0.55;
+      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color; ctx.fill();
       ctx.lineWidth = 1.1 / k; ctx.strokeStyle = "#fff"; ctx.stroke();
       if (n.explored) {
         ctx.beginPath(); ctx.arc(n.x, n.y, r + 2 / k, 0, 2 * Math.PI);
         ctx.lineWidth = 2 / k; ctx.strokeStyle = "#17171a"; ctx.stroke();
-      }
-      if (n !== selected && inner.has(n)) {
-        ctx.beginPath(); ctx.arc(n.x, n.y, r + (n.explored ? 4.5 : 2) / k, 0, 2 * Math.PI);
-        ctx.lineWidth = 1.6 / k; ctx.strokeStyle = "rgb(201,72,30)"; ctx.stroke();
       }
       if (n === selected || n === hovered) {
         ctx.beginPath(); ctx.arc(n.x, n.y, r + (n.explored ? 4.5 : 2.5) / k, 0, 2 * Math.PI);
@@ -458,17 +435,14 @@
 
   function drawLabels(k) {
     const want = [];
-    if (selected) {
-      // The selected player, their closest partners, and the usual landmarks.
-      for (const n of nodes) if (groupOn(n) && (n === selected || inner.has(n) || n.explored || landmarks.has(n.id) || (k > 1.8 && focus.has(n.id) && n.n > 1))) want.push(n);
-    } else {
+    {
       for (const n of nodes) {
         if (!groupOn(n)) continue;
-        if (n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
+        if (n === selected || n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
 
       }
     }
-    const pri = (n) => (n === selected ? 1e6 : inner.has(n) ? 2e5 + n.n : n.explored ? 1e5 : n.kind === "album" ? n.album.met.length * 50 : n.n);
+    const pri = (n) => (n === selected ? 1e6 : n.explored ? 1e5 : n.kind === "album" ? n.album.met.length * 50 : n.n);
     want.sort((a, b) => pri(b) - pri(a));
     const placed = [];
     ctx.textAlign = "center";
@@ -568,10 +542,10 @@
     renderRail();
     if (fit) requestAnimationFrame(() => {
       if (selected !== n) return;
-      // Only move the camera when the closest partners are out of view, so a
-      // tap doesn't yank the whole picture around.
-      const list = [n, ...inner];
-      if (!list.every(inView)) fitNodes(list, 650, n.kind === "person" ? n : null);
+      // The graph doesn't change on a selection, so only pan (never zoom)
+      // when the player, or a record's lineup, is out of view.
+      const list = nodes.filter((m) => m.kind === "person" && focus.has(m.id) && (m === n || n.kind === "album"));
+      if (!list.every(inView)) panTo(list, 650);
     });
     requestDraw();
   }
@@ -603,6 +577,12 @@
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
   }
   const zoomToFit = (d = 0) => fitNodes(nodes, d);
+  function panTo(list, duration) {
+    if (!list.length) return;
+    const b = freeBox(), cx = d3.mean(list, (n) => n.x), cy = d3.mean(list, (n) => n.y), k = transform.k;
+    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2 - cx * k, (b.y0 + b.y1) / 2 - cy * k).scale(k);
+    d3.select(canvas).transition().duration(duration).call(zoom.transform, t);
+  }
   function inView(n) {
     const b = freeBox(), [x, y] = transform.apply([n.x, n.y]);
     return x > b.x0 + 20 && x < b.x1 - 20 && y > b.y0 + 20 && y < b.y1 - 20;
@@ -629,7 +609,7 @@
     renderTrail(); renderLegend();
     const n = nodeCache.get("p" + id);
     select(n, { fit: false });
-    setTimeout(() => { if (selected === n) fitNodes([n, ...inner], 700, n); }, 900);
+    setTimeout(() => { if (selected === n && !inView(n)) panTo([n], 700); }, 900);
   }
   function startOver() {
     if (busy || !explored.length) return;
@@ -822,7 +802,7 @@
   layoutBtn.addEventListener("click", () => {
     timeline = !timeline; setLayoutLabel(); syncUrl();
     orient(); sim.alpha(0.8).restart();
-    setTimeout(() => (selected ? fitNodes([selected, ...inner], 700, selected.kind === "person" ? selected : null) : zoomToFit(700)), 1300);
+    setTimeout(() => zoomToFit(700), 1300);
   });
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
