@@ -50,7 +50,9 @@
   // The Discogs data dump, split into small files: data/dump/p/<pid % shards>.json
   // holds a few dozen players, each with their records and every lineup, so
   // pulling someone in is one small fetch and no API calls.
-  const DATA = "data/dump/";
+  // Branch previews served from raw.githack.com read the live site's data
+  // (GitHub Pages allows cross-origin reads); the site itself uses its own.
+  const DATA = /(^|\.)githack\.com$/.test(location.hostname) ? "https://pphilips.github.io/jazz-hands/data/dump/" : "data/dump/";
   const params = new URLSearchParams(location.search);
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
