@@ -5,7 +5,7 @@
  *
  * Data comes from the Discogs monthly data dump, pre-split into small
  * per-player files (scraper/build_player_shards.py), so following someone
- * is one static fetch. Covers need a visitor's own Discogs token.
+ * is one static fetch. Covers come from MusicBrainz/Cover Art Archive and Deezer.
  */
 (async function () {
   "use strict";
@@ -50,8 +50,12 @@
   // The Discogs data dump, split into small files: data/dump/p/<pid % shards>.json
   // holds a few dozen players, each with their records and every lineup, so
   // pulling someone in is one small fetch and no API calls.
-  const DATA = "data/dump/";
   const params = new URLSearchParams(location.search);
+  // ?data=live reads the deployed files, so a copy of the page served from a
+  // branch (for a preview) still has data.
+  // Branch previews (raw.githack.com, or any copy with ?data=live) read the
+  // deployed data; the site itself uses its own.
+  const DATA = params.get("data") === "live" || /(^|\.)githack\.com$/.test(location.hostname) ? "https://pphilips.github.io/jazz-hands/data/dump/" : "data/dump/";
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -76,10 +80,10 @@
     const nm = (pid) => (sh.names[pid] || ["?"])[0];
     for (const rid of rids) {
       if (releases.has(rid)) continue;
-      const [title, year, pop, more, lineup] = sh.records[rid];
+      const [title, year, pop, more, lineup, master] = sh.records[rid];
       const leads = lineup.filter((m) => m[1]);
       releases.set(rid, {
-        id: rid, title, year: year || null, pop, more, thumb: covers.get(rid) || null,
+        id: rid, title, year: year || null, pop, more, thumb: covers.get(rid) || null, mbMaster: master || 0,
         artists: leads.map((m, i) => ({ id: m[0], name: nm(m[0]), join: i < leads.length - 1 ? "," : "" })),
         credits: lineup.filter((m) => m.length > 2).map((m) => ({ id: m[0], name: nm(m[0]), role: m.slice(2).map((i) => ROLES[i]).join(", ") })),
       });
@@ -92,9 +96,131 @@
   const canExpand = (id) => recordsOf(id) > 1;
   const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
-  // Covers aren't in the dump. With a Discogs token (kept in this browser)
-  // the page fetches thumbnails for the covers you look at, about one a second.
-  const covers = new Map(Object.entries(store.get("jh:covers") || {}).map(([k, v]) => [+k, v]));
+  // Covers aren't in the dump, so the page finds them as you look, with no key:
+  // 1. MusicBrainz, which links many albums to the exact Discogs master or
+  //    release (about 45 records per request), then the Cover Art Archive.
+  // 2. Deezer album search, kept only when title and artist both match.
+  // 3. A visitor's own Discogs token, if they saved one.
+  // Results ("" = nothing found) are kept in this browser.
+  const covers = new Map();
+  // jh:covers is the older token-only cache; its blanks don't count as "none".
+  for (const [k, v] of Object.entries(store.get("jh:covers") || {})) if (v) covers.set(+k, v);
+  for (const [k, v] of Object.entries(store.get("jh:covers2") || {})) if (v || !covers.has(+k)) covers.set(+k, v);
+  let saveT = 0;
+  const saveCovers = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set("jh:covers2", Object.fromEntries([...covers.entries()].slice(-6000))), 500); };
+  function setCover(rid, url) {
+    covers.set(rid, url);
+    saveCovers();
+    const rel = releases.get(rid);
+    if (rel) rel.thumb = url || null;
+    for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
+    if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
+      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
+    });
+  }
+  const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
+  const fold = (s) => (s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(the|and|a|remaster(ed)?|deluxe|edition|expanded|version|mono|stereo)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+  function sameTitle(a, b) {
+    a = fold(a); b = fold(b);
+    if (!a || !b) return false;
+    if (a === b || a.includes(b) || b.includes(a)) return true;
+    const x = new Set(a.split(" ")), y = new Set(b.split(" "));
+    const both = [...x].filter((w) => y.has(w)).length;
+    return both / new Set([...x, ...y]).size >= 0.6;
+  }
+  const sameArtist = (names, other) => {
+    const o = new Set(fold(other).split(" "));
+    return names.some((n) => fold(cleanName(n)).split(" ").some((w) => w.length > 2 && o.has(w)));
+  };
+
+  const pending = new Set(), mbQ = [], dzQ = [], coverQ = [];
+  let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
+  function wantCover(rid, urgent) {
+    if (covers.has(rid) || !releases.has(rid)) return;
+    if (pending.has(rid)) {
+      const i = mbQ.indexOf(rid);
+      if (!urgent || i < 0) return;
+      mbQ.splice(i, 1);
+    }
+    pending.add(rid);
+    urgent ? mbQ.unshift(rid) : mbQ.push(rid);
+    clearTimeout(mbT);
+    mbT = setTimeout(pumpMB, 250);
+  }
+  async function pumpMB() {
+    if (mbBusy) return;
+    mbBusy = true;
+    while (mbQ.length) {
+      const batch = mbQ.splice(0, 45);
+      const wait = mbLast + 1100 - Date.now();
+      if (wait > 0) await sleep(wait);
+      mbLast = Date.now();
+      const res = batch.flatMap((rid) => {
+        const m = releases.get(rid).mbMaster;
+        return [`https://www.discogs.com/release/${rid}`].concat(m ? [`https://www.discogs.com/master/${m}`] : []);
+      });
+      const url = "https://musicbrainz.org/ws/2/url?" + res.map((r) => "resource=" + encodeURIComponent(r)).join("&") + "&inc=release-rels+release-group-rels&fmt=json";
+      let found = new Map();
+      for (let tries = 0; tries < 3; tries++) {
+        try {
+          const r = await fetch(url);
+          if (r.status === 503 || r.status === 429) { await sleep(2000 * (tries + 1)); continue; }
+          if (r.ok) {
+            const data = await r.json();
+            for (const u of data.urls || (data.resource ? [data] : [])) {
+              const rel = (u.relations || []).find((x) => x["release_group"] || x["release-group"] || x.release);
+              if (!rel) continue;
+              const g = rel["release_group"] || rel["release-group"];
+              found.set(u.resource, g ? `https://coverartarchive.org/release-group/${g.id}/front-250` : `https://coverartarchive.org/release/${rel.release.id}/front-250`);
+            }
+          }
+          break;
+        } catch { await sleep(2000); }
+      }
+      for (const rid of batch) {
+        const rel = releases.get(rid);
+        const tries = [found.get(`https://www.discogs.com/master/${rel.mbMaster}`), found.get(`https://www.discogs.com/release/${rid}`)].filter(Boolean);
+        tryArt(rid, tries);
+      }
+    }
+    mbBusy = false;
+  }
+  async function tryArt(rid, urls) {
+    for (const u of urls) if (await probe(u)) { pending.delete(rid); return setCover(rid, u); }
+    dzQ.push(rid);
+    pumpDZ();
+  }
+  let jsonpN = 0;
+  const jsonp = (url) => new Promise((res) => {
+    const cb = `__jhdz${++jsonpN}`, el = document.createElement("script");
+    const done = (v) => { delete window[cb]; el.remove(); clearTimeout(t); res(v); };
+    const t = setTimeout(() => done(null), 8000);
+    window[cb] = done;
+    el.onerror = () => done(null);
+    el.src = `${url}&output=jsonp&callback=${cb}`;
+    document.head.appendChild(el);
+  });
+  async function pumpDZ() {
+    if (dzBusy) return;
+    dzBusy = true;
+    while (dzQ.length) {
+      const rid = dzQ.shift(), rel = releases.get(rid);
+      const names = rel.artists.map((a) => a.name);
+      const q = `${cleanName(names[0] || "")} ${rel.title.replace(/\([^)]*\)|\[[^\]]*\]/g, "")}`.trim();
+      const r = await jsonp(`https://api.deezer.com/search/album?limit=8&q=${encodeURIComponent(q)}`);
+      const hit = ((r && r.data) || []).find((h) => sameTitle(h.title, rel.title) && sameArtist(names, h.artist && h.artist.name));
+      pending.delete(rid);
+      if (hit && hit.cover_medium) setCover(rid, hit.cover_medium);
+      else if (live.token) { coverQ.push(rid); pumpCovers(); }
+      else if (r) setCover(rid, "");
+      await sleep(150);
+    }
+    dzBusy = false;
+  }
+
+  // Last resort: a visitor's own Discogs token, about one record a second.
   const live = {
     token: store.get("jh:token") || "",
     last: 0,
@@ -108,34 +234,16 @@
       return r.json();
     },
   };
-  const coverQ = [];
   let coverRunning = false;
-  function wantCover(rid, urgent) {
-    if (!live.token || covers.has(rid)) return;
-    const i = coverQ.indexOf(rid);
-    if (i >= 0) { if (!urgent) return; coverQ.splice(i, 1); }
-    urgent ? coverQ.unshift(rid) : coverQ.push(rid);
-    if (coverQ.length > 60) coverQ.length = 60;
-    pumpCovers();
-  }
   async function pumpCovers() {
     if (coverRunning) return;
     coverRunning = true;
     while (coverQ.length && live.token) {
       const rid = coverQ.shift();
-      if (covers.has(rid)) continue;
       let url = "";
       try { const rel = await live.get(`/releases/${rid}`); url = (rel.images && rel.images[0] && rel.images[0].uri150) || ""; }
       catch (e) { if (/401|403/.test(e.message)) { toast("Discogs didn’t accept the token, so covers are off."); live.token = ""; } }
-      covers.set(rid, url);
-      const all = Object.fromEntries([...covers.entries()].slice(-4000));
-      store.set("jh:covers", all);
-      const rel = releases.get(rid);
-      if (rel) rel.thumb = url || null;
-      for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
-      if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
-        if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
-      });
+      setCover(rid, url);
     }
     coverRunning = false;
   }
@@ -393,21 +501,12 @@
       stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", w(0.8));
       stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", w(1.8));
     } else {
-      // The whole web stays drawn, selection or not: every shared record gets a
-      // faint line, repeat partners a stronger one. A selection only lightens it
-      // a little and draws the chosen player's own lines on top.
-      const sel = !!selected;
-      const rest = sel ? dim : lit, litSet = sel ? new Set(lit) : null;
-      stroke(rest.filter((l) => l.weight === 1 && !tie(l)), sel ? "rgba(110,110,116,0.13)" : "rgba(110,110,116,0.2)", w(0.6));
-      stroke(rest.filter((l) => l.weight > 1 && !tie(l)), sel ? "rgba(80,80,86,0.26)" : "rgba(80,80,86,0.38)", w(1.1));
+      // Selecting someone doesn't change the graph: the panel tells their
+      // story, and the web keeps telling everyone else's.
+      stroke(links.filter((l) => l.weight === 1 && !tie(l)), "rgba(110,110,116,0.2)", w(0.6));
+      stroke(links.filter((l) => l.weight > 1 && !tie(l)), "rgba(80,80,86,0.38)", w(1.1));
       // Lines between the players you follow always stay dark.
-      for (const l of links) if (tie(l) && !(sel && litSet.has(l))) stroke([l], sel ? "rgba(23,23,26,0.45)" : "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
-      if (sel) {
-        const own = lit;
-        stroke(own.filter((l) => l.weight === 1 && !tie(l)), "rgba(196,64,40,0.55)", w(0.9));
-        stroke(own.filter((l) => l.weight > 1 && !tie(l)), "rgba(196,64,40,0.8)", w(1.8));
-        for (const l of own) if (tie(l)) stroke([l], "rgba(176,48,28,0.95)", w(Math.min(6, 1.5 + l.weight * 0.6)));
-      }
+      for (const l of links) if (tie(l)) stroke([l], "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
     }
 
     // Viewport in graph units, to skip drawing what's off screen.
@@ -418,7 +517,7 @@
       if (n.kind !== "person") continue;
       const r = radius(n);
       if (!visible(n, r + 4)) continue;
-      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : !focus || focus.has(n.id) ? 1 : n.explored ? 0.85 : 0.4;
+      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color; ctx.fill();
       ctx.lineWidth = 1.1 / k; ctx.strokeStyle = "#fff"; ctx.stroke();
@@ -444,12 +543,10 @@
 
   function drawLabels(k) {
     const want = [];
-    if (selected) {
-      for (const n of nodes) if (focus.has(n.id) && groupOn(n)) want.push(n);
-    } else {
+    {
       for (const n of nodes) {
         if (!groupOn(n)) continue;
-        if (n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
+        if (n === selected || n.kind === "person" && (n.explored || landmarks.has(n.id) || (k > 1.8 && n.n > 1) || k > 3.2)) want.push(n);
 
       }
     }
@@ -553,13 +650,15 @@
     renderRail();
     if (fit) requestAnimationFrame(() => {
       if (selected !== n) return;
-      const list = nodes.filter((m) => focus.has(m.id));
-      fitNodes(list, 650, n.kind === "person" ? n : null);
+      // The graph doesn't change on a selection, so only pan (never zoom)
+      // when the player, or a record's lineup, is out of view.
+      const list = nodes.filter((m) => m.kind === "person" && focus.has(m.id) && (m === n || n.kind === "album"));
+      if (!list.every(inView)) panTo(list, 650);
     });
     requestDraw();
   }
   function clearSelection() {
-    selected = null; computeFocus(); markTrail(); panel.hidden = true; renderRail(); requestDraw();
+    selected = null; computeFocus(); markTrail(); panel.hidden = true; panel.classList.remove("full"); renderRail(); requestDraw();
   }
   function markTrail() {
     $("trail").querySelectorAll(".tchip").forEach((li) => li.classList.toggle("on", !!selected && selected.id === "p" + li.querySelector(".tname").dataset.id));
@@ -568,7 +667,8 @@
   function freeBox() {
     const mobile = width < 720;
     const right = !mobile && !panel.hidden ? 360 : 0;
-    const bottom = rail.offsetHeight + (mobile && !panel.hidden ? panel.offsetHeight : 0);
+    // On phones the card is a bottom sheet over the shelf.
+    const bottom = mobile && !panel.hidden ? panel.offsetHeight : rail.offsetHeight;
     return { x0: 0, y0: 0, x1: width - right, y1: Math.max(120, height - bottom) };
   }
   function fitNodes(list, duration = 650, center = null) {
@@ -580,12 +680,25 @@
       const dx = Math.max(center.x - x0, x1 - center.x), dy = Math.max(center.y - y0, y1 - center.y);
       [x0, x1, y0, y1] = [center.x - dx, center.x + dx, center.y - dy, center.y + dy];
     }
-    const k = Math.max(0.15, Math.min(2.2, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    let k = Math.max(0.15, Math.min(2.2, Math.min((b.x1 - b.x0 - pad * 2) / (x1 - x0 || 1), (b.y1 - b.y0 - pad * 2) / (y1 - y0 || 1))));
+    // A phone can't fit a busy player's whole circle legibly: stay close
+    // enough on them to read names and tap dots; pan for the rest.
+    if (center && width < 720) k = Math.max(k, 0.85);
     const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     const sel = d3.select(canvas);
     (duration ? sel.transition().duration(duration) : sel).call(zoom.transform, t);
   }
   const zoomToFit = (d = 0) => fitNodes(nodes, d);
+  function panTo(list, duration) {
+    if (!list.length) return;
+    const b = freeBox(), cx = d3.mean(list, (n) => n.x), cy = d3.mean(list, (n) => n.y), k = transform.k;
+    const t = d3.zoomIdentity.translate((b.x0 + b.x1) / 2 - cx * k, (b.y0 + b.y1) / 2 - cy * k).scale(k);
+    d3.select(canvas).transition().duration(duration).call(zoom.transform, t);
+  }
+  function inView(n) {
+    const b = freeBox(), [x, y] = transform.apply([n.x, n.y]);
+    return x > b.x0 + 20 && x < b.x1 - 20 && y > b.y0 + 20 && y < b.y1 - 20;
+  }
 
   // --- Pulling in a player ------------------------------------------------------
   async function expand(id) {
@@ -608,7 +721,7 @@
     renderTrail(); renderLegend();
     const n = nodeCache.get("p" + id);
     select(n, { fit: false });
-    setTimeout(() => { if (selected === n) fitNodes(nodes.filter((m) => focus.has(m.id)), 700, n); }, 900);
+    setTimeout(() => { if (selected === n && !inView(n)) panTo([n], 700); }, 900);
   }
   function startOver() {
     if (busy || !explored.length) return;
@@ -664,9 +777,18 @@
 
   // --- Panel ------------------------------------------------------------------
   const discogsArtist = (id) => `https://www.discogs.com/artist/${id}`;
+  // Listening: a search for leader + title (no API). On a phone the Spotify
+  // button goes straight to the app (spotify: link); the web search is the
+  // fallback on computers and sits in the small links on phones.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const listenQ = (al) => `${al.artist.split(/,|&| and /)[0].trim()} ${al.title.replace(/\([^)]*\)|\[[^\]]*\]/g, " ")}`.replace(/\s+/g, " ").trim();
+  const spotifyWeb = (al) => `https://open.spotify.com/search/${encodeURIComponent(listenQ(al))}`;
+  const spotifyUrl = (al) => (touch ? `spotify:search:${encodeURIComponent(listenQ(al))}` : spotifyWeb(al));
+  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="#1ed760" stroke="none"/><path d="M5.6 7.6c3-1 6.4-.7 9 .8M6.1 10.3c2.4-.7 5.1-.5 7.2.7M6.6 12.8c1.9-.5 3.9-.3 5.5.6" stroke="#121212" stroke-width="1.5"/></svg>`;
   const listen = (al) => {
-    const q = encodeURIComponent(`${al.artist.split(/,|&| and /)[0].trim()} ${al.title}`);
-    return `<a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify</a> · <a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a>`;
+    const q = encodeURIComponent(listenQ(al));
+    return `<div class="listen-row"><a class="spotify-btn" href="${esc(spotifyUrl(al))}" ${touch ? "" : 'target="_blank" rel="noopener"'}>${SPOTIFY_ICON}Play on Spotify</a>
+      <p class="listen">${touch ? `<a href="${esc(spotifyWeb(al))}" target="_blank" rel="noopener">Spotify web</a> · ` : ""}<a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${al.id}" target="_blank" rel="noopener">Discogs</a></p></div>`;
   };
   function coverHTML(al, cls = "") {
     const lead = al.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
@@ -681,6 +803,7 @@
   }
   const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || b.pop - a.pop || (b.year || 0) - (a.year || 0));
 
+  let shownInPanel = null;
   function renderPanel() {
     const n = selected;
     if (!n) { panel.hidden = true; return; }
@@ -694,7 +817,7 @@
         <h2>${esc(al.title)}</h2>
         <p class="role">${esc(al.artist)} · ${al.year || "year unknown"}${al.pop > 1 ? ` · ${al.pop} editions on Discogs` : ""}</p>
         ${al.met.length > 1 ? `<p class="meet-note"><b>${al.met.length} players you follow</b> are on this record: ${al.met.map((id) => esc(people.get(id).name)).join(", ")}.</p>` : ""}
-        <p class="listen">Listen: ${listen(al)} · <a href="https://www.discogs.com/release/${al.id}" target="_blank" rel="noopener">Discogs</a></p>
+        ${listen(al)}
         <h3>Lineup · tap a name to follow</h3>
         <ul class="lineup">${ps.map((p) => {
           const m = nodeCache.get("p" + p.id);
@@ -726,10 +849,10 @@
         ${action}
         <h3 class="albums-sec">Records · most shared first</h3>
         <ul class="albums-sec">${al.map((a) => `
-          <li><button class="album" type="button" data-key="${esc(a.key)}">
+          <li class="rec"><button class="album" type="button" data-key="${esc(a.key)}">
             ${coverHTML(a, "thumb")}<span class="txt"><span class="t">${esc(a.title)}</span>${a.met.length > 1 ? `<span class="tag">${a.met.length} YOU FOLLOW</span>` : ""}<br>
             <span class="a">${esc(a.artist)} · ${a.year || "?"}</span></span>
-          </button></li>`).join("")}</ul>
+          </button><a class="sp-mini" href="${esc(spotifyUrl(a))}" ${touch ? "" : 'target="_blank" rel="noopener"'} aria-label="Play ${esc(a.title)} on Spotify" title="Play on Spotify">${SPOTIFY_ICON}</a></li>`).join("")}</ul>
         <h3>Played with</h3>
         <div class="chips">${top.map(([pid, w]) => { const c = nodeCache.get("p" + pid); return `
           <button class="chip${explored.includes(pid) ? " following" : ""}" type="button" data-id="${pid}"><span class="swatch" style="background:${c.group.color}"></span>${esc(c.person.name)}${w > 1 ? ` <span class="x">×${w}</span>` : ""}</button>`; }).join("")}
@@ -740,6 +863,10 @@
       if (un) un.addEventListener("click", () => removeFollowed(id));
     }
     if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px"; else panel.style.top = "";
+    // A new card opens at half height, scrolled to the top, so the graph
+    // above shows who it is about.
+    if (panel.hidden || shownInPanel !== n) { panel.classList.remove("full"); panel.scrollTop = 0; }
+    shownInPanel = n;
     panel.hidden = false;
     panelBody.querySelectorAll(".album").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
     panelBody.querySelectorAll(".chip, .who").forEach((b) => b.addEventListener("click", () => select(nodeCache.get("p" + b.dataset.id))));
@@ -801,7 +928,7 @@
   layoutBtn.addEventListener("click", () => {
     timeline = !timeline; setLayoutLabel(); syncUrl();
     orient(); sim.alpha(0.8).restart();
-    setTimeout(() => (selected ? fitNodes(nodes.filter((m) => focus.has(m.id)), 700, selected.kind === "person" ? selected : null) : zoomToFit(700)), 1300);
+    setTimeout(() => zoomToFit(700), 1300);
   });
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
@@ -888,6 +1015,27 @@
     toast(live.token ? "Token saved in this browser. Covers will fill in as you look." : "Token cleared.");
     if (live.token) renderRail();
   });
+
+  // Phone bottom sheet: tap the grip to open it tall or back to half; drag it
+  // up to open, down to shrink, and down again to close.
+  {
+    let y0 = null;
+    const grip = (e) => e.target.closest(".handle, .panel h2");
+    panel.addEventListener("pointerdown", (e) => { if (window.innerWidth <= 720 && grip(e)) y0 = e.clientY; });
+    panel.addEventListener("pointerup", (e) => {
+      if (y0 === null) return;
+      const dy = e.clientY - y0; y0 = null;
+      const full = panel.classList.contains("full");
+      if (dy < -24) panel.classList.add("full");
+      else if (dy > 24) { if (full) panel.classList.remove("full"); else clearSelection(); }
+      else if (e.target.closest(".handle")) panel.classList.toggle("full");
+      else return;
+      if (!panel.hidden && !panel.classList.contains("full") && selected) setTimeout(() => selected && fitNodes(nodes.filter((m) => focus.has(m.id)), 400, selected.kind === "person" ? selected : null), 260);
+    });
+    panel.addEventListener("pointercancel", () => (y0 = null));
+  }
+  if (window.innerWidth <= 720) search.placeholder = "Any player";
+  if (touch) $("hint").textContent = "Pinch to zoom · drag to pan · tap a player";
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

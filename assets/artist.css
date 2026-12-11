@@ -108,3 +108,62 @@
 .trail .tchip .tname { padding-right: 4px; background: transparent; }
 .trail .tchip .tx { height: 28px; width: 26px; padding: 0; justify-content: center; background: transparent; color: rgba(255,255,255,.6); font-size: 15px; font-weight: 400; border-radius: 0 999px 999px 0; }
 .trail .tchip .tx:hover { color: #fff; background: rgba(255,255,255,.12); }
+
+/* --- Listening ------------------------------------------------------------ */
+.listen-row { margin: 12px 0 0; }
+.spotify-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 12px;
+  border-radius: 999px; background: #121212; color: #fff; font-weight: 600; font-size: 14.5px; text-decoration: none;
+}
+.spotify-btn .sp { width: 22px; height: 22px; }
+.listen-row .listen { margin-top: 8px; }
+.panel .rec { display: flex; align-items: center; gap: 4px; }
+.panel .rec .album { flex: 1; }
+.sp-mini { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.sp-mini:hover { background: #f2f2f0; }
+.sp-mini .sp { width: 22px; height: 22px; }
+
+/* --- Phones ------------------------------------------------------------- */
+@media (max-width: 720px) {
+  /* Header: one row of brand + search + buttons, one row of the players you follow. */
+  .top { padding: calc(8px + env(safe-area-inset-top)) 10px 6px; gap: 6px 8px; }
+  h1 { font-size: 19px; }
+  .controls { gap: 6px; }
+  .icon { width: 34px; height: 34px; }
+  .search input { height: 34px; }
+  .trail-lbl { display: none; }
+  .trail-row { gap: 6px; }
+  .trail .tchip .tname, .trail .tchip .tx { height: 30px; }
+  .start-over { min-height: 30px; }
+  /* The instrument legend is a desktop nicety; the colors repeat in every card. */
+  .legend { display: none; }
+  .suggest { top: calc(52px + env(safe-area-inset-top)); max-height: 50dvh; }
+  .suggest button { min-height: 46px; }
+
+  /* The shelf: swipe the covers; arrows aren't needed. */
+  .rail-nav #prev, .rail-nav #next { display: none; }
+  .rail-title { font-size: 12px; }
+  .hint { bottom: calc(var(--rail-h) + 8px); }
+
+  /* The card is a bottom sheet over the shelf: half height, tall on request. */
+  .panel {
+    bottom: 0; max-height: 55%; z-index: 6;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: max-height .25s ease;
+  }
+  .panel.full { max-height: calc(100% - 56px - env(safe-area-inset-top)); }
+  .panel .handle {
+    position: sticky; top: 0; z-index: 1; width: auto; height: 22px; margin: 0 -16px; border-radius: 0;
+    background: var(--card); touch-action: none; cursor: grab;
+  }
+  .panel .handle::after { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #cfcfcb; margin: 8px auto 0; }
+  .panel h2 { touch-action: none; }
+  #panel-body, .panel.no-mosaic #panel-body { padding: 0 16px 18px; }
+  .close { top: 14px; width: 36px; height: 36px; }
+  /* On a phone the record list (with Spotify buttons) is the point. */
+  .panel .albums-sec { display: block; }
+  .panel .album { padding: 8px 4px; }
+  .lineup .who { min-height: 44px; }
+  .panel .chip { height: 32px; }
+  .figs { margin-top: 8px; }
+}
