@@ -20,7 +20,7 @@ from pathlib import Path
 
 import requests
 
-from normalize import clean_display_name, is_playing_credit, split_instruments
+from normalize import clean_display_name, is_playing_credit, looks_like_person, split_instruments
 from wikipedia import USER_AGENT, title_similarity
 
 API = "https://api.discogs.com"
@@ -91,7 +91,7 @@ def credits_from_release(release: dict) -> list[dict]:
         if not is_playing_credit(insts):
             continue
         name = _artist_name(ea.get("name", ""))
-        if not name or name.lower() in ("various", "unknown artist"):
+        if not name or name.lower() in ("various", "unknown artist") or not looks_like_person(name):
             continue
         c = out.setdefault(name, {
             "name": name, "wiki": None, "discogs_id": ea.get("id"), "instruments": [],

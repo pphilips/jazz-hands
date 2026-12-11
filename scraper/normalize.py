@@ -103,7 +103,7 @@ INSTRUMENT_FAMILIES = [
     ("Vocals", r"vocal|voice|singer|scat"),
     ("Trumpet", r"trumpet|cornet|flugelhorn|flügelhorn|pocket trumpet|mellophone"),
     ("Trombone", r"trombone|euphonium|tuba|baritone horn|french horn|horn \(french\)"),
-    ("Saxophone", r"sax|saxophone|tenor|alto|baritone|soprano|c-melody|stritch|manzello"),
+    ("Saxophone", r"sax|saxophone|tenor|alto|baritone|soprano|c-melody|stritch|manzello|\breeds?\b|woodwinds?"),
     ("Clarinet", r"clarinet"),
     ("Flute", r"flute|piccolo|oboe|bassoon|english horn|cor anglais"),
     ("Piano & keys", r"piano|keyboard|organ|celest|harpsichord|rhodes|synthesi|electric piano|harmonium"),
@@ -111,7 +111,7 @@ INSTRUMENT_FAMILIES = [
     ("Guitar", r"guitar|banjo|mandolin"),
     ("Bass", r"\bbass\b|double bass|contrabass|bass guitar|electric bass|upright"),
     ("Drums", r"drum|traps"),
-    ("Percussion", r"percussion|conga|bongo|timbal|cowbell|tabla|shaker|tambourine|bells"),
+    ("Percussion", r"percussion|conga|bongo|timbal|cowbell|tabla|shaker|tambourine|bells|maracas|claves|guiro|güiro|cajon"),
     ("Strings", r"violin|viola|cello|harp\b|strings"),
 ]
 _FAMILY_RX = [(fam, re.compile(rx, re.I)) for fam, rx in INSTRUMENT_FAMILIES]
@@ -172,3 +172,23 @@ def is_playing_credit(instruments: list[str]) -> bool:
             # Unknown but not obviously technical (e.g. "whistling"): keep.
             return True
     return False
+
+
+_PARTICLES = {"de", "da", "del", "della", "der", "van", "von", "la", "le", "du", "dos", "di", "y", "st."}
+
+
+def looks_like_person(name: str) -> bool:
+    """Reject prose that slipped into a personnel list ("Arrangements are by
+    Duke Ellington"): every word must be capitalised, a particle, or a
+    quoted nickname."""
+    words = name.replace("’", "'").split()
+    if not 1 < len(words) <= 6 and not (len(words) == 1 and words[0][:1].isupper()):
+        return False
+    for w in words:
+        w2 = w.strip("\"“”'‘’().,")
+        if not w2:
+            continue
+        if w2[0].isupper() or w2.lower() in _PARTICLES or w[0] in "\"“'‘(":
+            continue
+        return False
+    return True

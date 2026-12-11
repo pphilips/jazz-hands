@@ -26,9 +26,9 @@ import requests
 sys.path.insert(0, str(Path(__file__).parent))
 
 import newyorker  # noqa: E402
-from normalize import clean_display_name, instrument_family, name_key, slug  # noqa: E402
+from normalize import clean_display_name, instrument_family, is_playing_credit, looks_like_person, name_key, slug  # noqa: E402
 from discogs import Discogs, DiscogsUnavailable, find_release  # noqa: E402
-from wikipedia import USER_AGENT, Wiki, find_album_page, parse_personnel  # noqa: E402
+from wikipedia import USER_AGENT, CacheMiss, Wiki, find_album_page, parse_personnel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -61,6 +61,10 @@ def load_overrides() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--wiki-cache-only", action="store_true",
+                    help="use only cached Wikipedia responses; albums never fetched go to Discogs")
+    ap.add_argument("--discogs-dir", type=Path,
+                    help="read Discogs personnel from per-album files ({rank:03d}.json) instead of the API")
     ap.add_argument("--no-discogs", action="store_true", help="skip the Discogs fallback")
     ap.add_argument("--discogs-only", action="store_true",
                     help="reuse data/albums.json and only run the Discogs fallback on albums without personnel")
@@ -73,7 +77,7 @@ def main() -> int:
     if args.discogs_only:
         albums, failures = load_previous()
         wiki = Wiki(cache / "wikipedia" if cache else None)
-        discogs_fallback(albums, cache, failures)
+        discogs_fallback(albums, cache, failures, args.discogs_dir)
         return write_outputs(albums, build_musicians(albums, wiki, failures), failures)
 
     # 1. The list -----------------------------------------------------------
@@ -86,7 +90,7 @@ def main() -> int:
         albums = albums[: args.limit]
 
     # 2. Wikipedia ----------------------------------------------------------
-    wiki = Wiki(cache / "wikipedia" if cache else None)
+    wiki = Wiki(cache / "wikipedia" if cache else None, cache_only=args.wiki_cache_only)
     overrides = load_overrides()
     for album in albums:
         album["id"] = f"{album['rank']:03d}-{slug(album['title'])[:40]}"
@@ -111,6 +115,11 @@ def main() -> int:
                 attempts = [f"override {t}" for t in titles]
             else:
                 pages, attempts = find_album_page(wiki, album, leader_names)
+        except CacheMiss:
+            album["status"] = "wikipedia not fetched"
+            failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
+                             "reason": "not looked up: the Wikipedia run was stopped early because of rate limits"})
+            continue
         except requests.RequestException as exc:
             album["status"] = "error"
             failures.append({"stage": "wikipedia", "rank": album["rank"], "album": label,
@@ -155,7 +164,7 @@ def main() -> int:
 
     # 2b. Discogs fallback -----------------------------------------------------
     if not args.no_discogs:
-        discogs_fallback(albums, cache, failures)
+        discogs_fallback(albums, cache, failures, args.discogs_dir)
 
     # 3. Musicians ----------------------------------------------------------
     musicians = build_musicians(albums, wiki, failures)
@@ -217,17 +226,42 @@ def write_outputs(albums: list[dict], musicians: list[dict], failures: list[dict
     return 0
 
 
-def discogs_fallback(albums: list[dict], cache: Path | None, failures: list[dict]) -> None:
-    """Fill albums that Wikipedia couldn't cover from Discogs release credits."""
+def _release_from_file(directory: Path, rank: int) -> tuple[dict | None, list[str]]:
+    path = directory / f"{rank:03d}.json"
+    if not path.exists():
+        return None, [f"no file {path.name}"]
+    data = json.loads(path.read_text())
+    if not data.get("release_id"):
+        return None, [data.get("reason", "no release")] + data.get("tried", [])
+    creds = []
+    for p in data.get("personnel", []):
+        name = clean_display_name(p.get("name", ""))
+        insts = [i.lower() for i in p.get("instruments", [])]
+        if not name or not looks_like_person(name) or not is_playing_credit(insts):
+            continue
+        creds.append({"name": name, "wiki": None, "discogs_id": p.get("discogs_id"),
+                      "namesake": bool(p.get("namesake")), "instruments": insts})
+    release = {"id": data["release_id"], "uri": data.get("url"), "title": data.get("title"),
+               "year": data.get("year"), "_credits": creds}
+    return release, []
+
+
+def discogs_fallback(albums: list[dict], cache: Path | None, failures: list[dict],
+                     directory: Path | None = None) -> None:
+    """Fill albums that Wikipedia couldn't cover from Discogs release credits.
+    Wikipedia wins wherever it produced personnel."""
     todo = [a for a in albums if a["status"] != "ok" and a["status"] != "skipped (override)"]
     if not todo:
         return
-    dg = Discogs(cache / "discogs" if cache else None)
-    log(f"\nDiscogs fallback for {len(todo)} albums")
+    dg = None if directory else Discogs(cache / "discogs" if cache else None)
+    log(f"\nDiscogs fallback for {len(todo)} albums" + (f" (from {directory})" if directory else ""))
     for album in todo:
         label = f"#{album['rank']} {album['artist']} – {album['title']}"
         try:
-            release, tried = find_release(dg, album, album["leaders"])
+            if directory:
+                release, tried = _release_from_file(directory, album["rank"])
+            else:
+                release, tried = find_release(dg, album, album["leaders"])
         except DiscogsUnavailable as exc:
             log(f"  Discogs unavailable, skipping the fallback: {exc}")
             failures.append({"stage": "discogs", "reason": "Discogs unavailable; fallback skipped", "detail": str(exc)})

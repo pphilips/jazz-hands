@@ -19,6 +19,7 @@ from normalize import (
     clean_display_name,
     instrument_family,
     is_playing_credit,
+    looks_like_person,
     name_key,
     split_instruments,
     strip_accents,
@@ -43,11 +44,16 @@ HEADING_TAGS = ("h2", "h3", "h4", "h5")
 DASHES = re.compile(r"\s+[–—-]\s+|\s*[–—]\s*")
 
 
+class CacheMiss(Exception):
+    """Raised in cache-only mode when a response was never fetched."""
+
+
 class Wiki:
     """Tiny MediaWiki API client with an on-disk cache, so reruns are cheap
     and polite."""
 
-    def __init__(self, cache_dir: Path | None, delay: float = 1.0):
+    def __init__(self, cache_dir: Path | None, delay: float = 1.0, cache_only: bool = False):
+        self.cache_only = cache_only
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self.cache_dir = cache_dir
@@ -61,6 +67,8 @@ class Wiki:
         path = self.cache_dir / f"{key}.json" if self.cache_dir else None
         if path and path.exists():
             return json.loads(path.read_text())
+        if self.cache_only:
+            raise CacheMiss(params.get("page") or params.get("titles") or params.get("srsearch"))
         for attempt in range(6):
             resp = self.session.get(API, params={**params, "maxlag": "5"}, timeout=30)
             if resp.status_code == 429 or resp.status_code >= 500:
@@ -111,7 +119,10 @@ class Wiki:
         unique = sorted(set(titles))
         for i in range(0, len(unique), 50):
             batch = unique[i : i + 50]
-            data = self.get(action="query", titles="|".join(batch), redirects="1")
+            try:
+                data = self.get(action="query", titles="|".join(batch), redirects="1")
+            except CacheMiss:
+                continue  # offline: keep titles as linked
             q = data.get("query", {})
             norm = {n["from"]: n["to"] for n in q.get("normalized", [])}
             redir = {r["from"]: r["to"] for r in q.get("redirects", [])}
@@ -298,7 +309,7 @@ def parse_credit(li: Tag) -> list[dict]:
         out = []
         for n in names:
             n = clean_display_name(re.sub(r"\([^)]*\)", "", n))
-            if len(n.split()) < 2 or len(n) > 40:
+            if len(n.split()) < 2 or len(n) > 40 or not looks_like_person(n):
                 continue
             out.append({"name": n, "wiki": _match_link(n, links), "instruments": insts})
         return out
@@ -311,13 +322,22 @@ def parse_credit(li: Tag) -> list[dict]:
         if not m:
             return []
         name, inst_text = m.group(1), m.group(2)
-    name = clean_display_name(re.sub(r"\([^)]*\)", "", name))
-    if not name or len(name) > 50 or len(name.split()) > 6 or re.search(r"\d", name):
-        return []
     instruments = split_instruments(inst_text)
     if not is_playing_credit(instruments):
         return []
-    return [{"name": name, "wiki": _match_link(name, links), "instruments": instruments}]
+    name = clean_display_name(re.sub(r"\([^)]*\)", "", name))
+    # Section lists: "Chris Griffin, Ziggy Elman, Harry James – trumpet".
+    pieces = [clean_display_name(p) for p in re.split(r",|\band\b|&", name) if p.strip()]
+    if len(pieces) > 1 and all(1 < len(p.split()) <= 4 for p in pieces):
+        names = pieces
+    else:
+        names = [name]
+    out = []
+    for n in names:
+        if not n or len(n) > 50 or re.search(r"\d", n) or not looks_like_person(n):
+            continue
+        out.append({"name": n, "wiki": _match_link(n, links), "instruments": list(instruments)})
+    return out
 
 
 def _match_link(name: str, links: list[tuple[str, str | None]]) -> str | None:

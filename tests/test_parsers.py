@@ -168,3 +168,18 @@ def test_discogs_credits():
     assert [c["name"] for c in cs] == ["Charlie Parker", "Bill Evans"]
     assert cs[1]["instruments"] == ["tenor saxophone"] and cs[1]["namesake"]
     assert not cs[0]["namesake"]
+
+
+def test_several_names_one_instrument():
+    cs = parse_credit(li('<a href="/wiki/Chris_Griffin">Chris Griffin</a>, <a href="/wiki/Ziggy_Elman">Ziggy Elman</a>, '
+                         '<a href="/wiki/Harry_James">Harry James</a> – trumpet'))
+    assert [c["name"] for c in cs] == ["Chris Griffin", "Ziggy Elman", "Harry James"]
+    assert cs[2]["wiki"] == "Harry James"
+
+
+def test_prose_is_not_a_person():
+    from normalize import looks_like_person
+    assert not looks_like_person("Arrangements are by Duke Ellington")
+    assert looks_like_person('Eddie "Lockjaw" Davis')
+    assert looks_like_person("Machito")
+    assert looks_like_person("Tony de la Rosa")
