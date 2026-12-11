@@ -243,7 +243,7 @@
       const fam = [...m.fam.entries()].filter(([f]) => f !== "Other").sort((a, b) => b[1] - a[1])[0];
       const inst = [...m.insts.entries()].sort((a, b) => b[1] - a[1]).map(([i]) => i);
       Object.assign(n, { kind: "person", person: m, explored: exploredSet.has(m.id), group: G[fam ? fam[0] : "Other"] || G.Other, inst, n: m.albums.length,
-        yearX: d3.mean(m.albums, (a) => a.yearX) });
+        yearX: d3.min(m.albums, (a) => a.year) || d3.min(m.albums, (a) => a.yearX) });
       nodeCache.set(id, n); next.push(n);
     }
     // New nodes start near whoever brought them in.
@@ -299,7 +299,7 @@
     const r = stage.getBoundingClientRect();
     vertical = r.height > r.width * 1.1;
     const pull = (n) => along(n.yearX);
-    const s = 0.12;
+    const s = 0.2;
     sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
     sim.force("y", vertical ? d3.forceY(pull).strength(s) : d3.forceY(0).strength(0.03));
   }
