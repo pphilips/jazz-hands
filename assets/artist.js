@@ -382,25 +382,28 @@
 
     const lit = [], dim = [];
     for (const l of links) (linkOn(l) ? lit : dim).push(l);
-    const focusing = !!selected || !!soloGroup;
-    stroke(dim, focusing ? "rgba(110,110,110,0.035)" : "rgba(110,110,110,0.13)", 0.5 / Math.sqrt(k));
-    if (focusing) {
-      // Around a selected player: their own lines strong, the lines among
-      // their bandmates lighter, so the cluster keeps its shape.
-      if (selected && selected.kind === "person") {
-        const around = dim.filter((l) => focus.has(l.source.id) && focus.has(l.target.id));
-        stroke(around, "rgba(90,90,96,0.22)", 0.6 / Math.sqrt(k));
-      }
-      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", 0.8 / Math.sqrt(k));
-      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", 1.8 / Math.sqrt(k));
-      for (const l of links) if (l.source.explored && l.target.explored) stroke([l], "rgba(23,23,26,0.8)", Math.min(6, 1 + l.weight * 0.6) / Math.sqrt(k));
+    const tie = (l) => l.source.explored && l.target.explored;
+    const w = (x) => x / Math.sqrt(k);
+    if (soloGroup) {
+      stroke(dim, "rgba(110,110,110,0.035)", w(0.5));
+      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", w(0.8));
+      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", w(1.8));
     } else {
-      // At rest, the lines between players you follow carry the story.
-      const ties = lit.filter((l) => l.source.explored && l.target.explored);
-      // Every shared record gets a faint line; repeat partners get a stronger one.
-      stroke(lit.filter((l) => l.weight === 1 && !(l.source.explored && l.target.explored)), "rgba(110,110,116,0.2)", 0.6 / Math.sqrt(k));
-      stroke(lit.filter((l) => l.weight > 1 && !(l.source.explored && l.target.explored)), "rgba(80,80,86,0.38)", 1.1 / Math.sqrt(k));
-      for (const l of ties) stroke([l], "rgba(23,23,26,0.75)", Math.min(6, 1 + l.weight * 0.6) / Math.sqrt(k));
+      // The whole web stays drawn, selection or not: every shared record gets a
+      // faint line, repeat partners a stronger one. A selection only lightens it
+      // a little and draws the chosen player's own lines on top.
+      const sel = !!selected;
+      const rest = sel ? dim : lit, litSet = sel ? new Set(lit) : null;
+      stroke(rest.filter((l) => l.weight === 1 && !tie(l)), sel ? "rgba(110,110,116,0.13)" : "rgba(110,110,116,0.2)", w(0.6));
+      stroke(rest.filter((l) => l.weight > 1 && !tie(l)), sel ? "rgba(80,80,86,0.26)" : "rgba(80,80,86,0.38)", w(1.1));
+      // Lines between the players you follow always stay dark.
+      for (const l of links) if (tie(l) && !(sel && litSet.has(l))) stroke([l], sel ? "rgba(23,23,26,0.45)" : "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
+      if (sel) {
+        const own = lit;
+        stroke(own.filter((l) => l.weight === 1 && !tie(l)), "rgba(196,64,40,0.55)", w(0.9));
+        stroke(own.filter((l) => l.weight > 1 && !tie(l)), "rgba(196,64,40,0.8)", w(1.8));
+        for (const l of own) if (tie(l)) stroke([l], "rgba(176,48,28,0.95)", w(Math.min(6, 1.5 + l.weight * 0.6)));
+      }
     }
 
     // Viewport in graph units, to skip drawing what's off screen.
@@ -411,7 +414,7 @@
       if (n.kind !== "person") continue;
       const r = radius(n);
       if (!visible(n, r + 4)) continue;
-      ctx.globalAlpha = on(n) ? 1 : 0.12;
+      ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : !focus || focus.has(n.id) ? 1 : n.explored ? 0.85 : 0.4;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color; ctx.fill();
       ctx.lineWidth = 1.1 / k; ctx.strokeStyle = "#fff"; ctx.stroke();
@@ -541,6 +544,7 @@
   function select(n, { fit = true } = {}) {
     selected = n;
     computeFocus();
+    markTrail();
     renderPanel();
     renderRail();
     if (fit) requestAnimationFrame(() => {
@@ -551,7 +555,10 @@
     requestDraw();
   }
   function clearSelection() {
-    selected = null; computeFocus(); panel.hidden = true; renderRail(); requestDraw();
+    selected = null; computeFocus(); markTrail(); panel.hidden = true; renderRail(); requestDraw();
+  }
+  function markTrail() {
+    $("trail").querySelectorAll(".tchip").forEach((li) => li.classList.toggle("on", !!selected && selected.id === "p" + li.querySelector(".tname").dataset.id));
   }
 
   function freeBox() {
@@ -619,6 +626,19 @@
     await expand(pick);
     setTimeout(() => zoomToFit(700), 1100);
   }
+  // Drop one followed player from the graph (any of them, not just the last).
+  function removeFollowed(id) {
+    if (busy || !explored.includes(id)) return;
+    if (explored.length === 1) { const name = artists.get(id).name; startOver(); return toast(`Removed ${cleanName(name)}.`); }
+    explored = explored.filter((x) => x !== id);
+    rebuild(); loadSim(false);
+    if (selected && !nodes.includes(selected)) clearSelection();
+    else if (selected) { computeFocus(); renderPanel(); renderRail(); }
+    else renderRail();
+    renderTrail(); renderLegend();
+    toast(`Removed ${cleanName(artists.get(id).name)}.`);
+  }
+
   function unexpandLast() {
     if (explored.length < 2 || busy) return;
     const id = explored.pop();
@@ -713,7 +733,7 @@
       const pull = $("pull");
       if (pull) pull.addEventListener("click", () => expand(id));
       const un = $("unfollow");
-      if (un) un.addEventListener("click", () => { if (explored[explored.length - 1] === id) unexpandLast(); else { explored = explored.filter((x) => x !== id); rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); } });
+      if (un) un.addEventListener("click", () => removeFollowed(id));
     }
     if (window.innerWidth > 720) panel.style.top = stage.offsetTop + 8 + "px"; else panel.style.top = "";
     panel.hidden = false;
@@ -793,11 +813,14 @@
   function renderTrail() {
     $("trail").innerHTML = explored.map((id) => {
       const n = nodeCache.get("p" + id);
-      return `<li><button type="button" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${esc(artists.get(id).name.replace(/\s*\(\d+\)$/, ""))}</button></li>`;
+      const name = esc(artists.get(id).name.replace(/\s*\(\d+\)$/, ""));
+      const on = selected && selected.id === "p" + id ? " on" : "";
+      return `<li class="tchip${on}"><button type="button" class="tname" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${name}</button><button type="button" class="tx" data-id="${id}" aria-label="Remove ${name}" title="Remove ${name}">×</button></li>`;
     }).join("");
     $("start-over").hidden = !explored.length;
     $("empty").hidden = explored.length > 0;
-    $("trail").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (n && nodes.includes(n)) select(n); }));
+    $("trail").querySelectorAll(".tname").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (!n || !nodes.includes(n)) return; if (selected === n) clearSelection(); else select(n); }));
+    $("trail").querySelectorAll(".tx").forEach((b) => b.addEventListener("click", () => removeFollowed(+b.dataset.id)));
     $("undo").disabled = explored.length < 2;
   }
   const legendEl = $("legend");
