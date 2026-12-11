@@ -133,11 +133,42 @@ def main():
     for k, v in buckets.items():
         v.sort(key=lambda x: -x[2])
         (out / "s" / f"{k}.json").write_text(json.dumps(v, separators=(",", ":"), ensure_ascii=False))
-    # "Feeling lucky" pool: the 5,000 players on the most records, weighted by that count.
-    # Skip catch-all names like "Various" or "Unknown Artist".
+    # "Feeling lucky": every well-connected player gets a fame percentile among
+    # players who debuted within 3 years of them (fame = reissues of the records
+    # they're on, led records counting double). Players are stored in 200
+    # percentile bins; the page picks a bin from a slider running from deep cuts
+    # to the famous, then a player at random, so busy decades come up more.
     skip = re.compile(r"^(various|unknown|anonymous|no artist|traditional)", re.I)
-    pool = sorted((p for p in nrec if nrec[p] >= 5 and not skip.match(names.get(str(p), ""))), key=lambda p: -nrec[p])[:5000]
-    (out / "lucky.json").write_text(json.dumps([[p, nrec[p]] for p in pool], separators=(",", ":")))
+    comp = re.compile(r"best of|greatest|collection|complete|essential|anthology|giganti|masters of|very best|hits|compilation|retrospect|platinum|ultimate|definitive|classics", re.I)
+    fame, orig, debut, mates = collections.Counter(), collections.Counter(), {}, collections.defaultdict(set)
+    for r, mem in lineup.items():
+        t = recs[str(r)]
+        if comp.search(t[0] or ""):
+            continue
+        y = int(t[1]) if (t[1] or "").isdigit() and int(t[1]) > 1900 else 0
+        v = pop(r)
+        ps = {q for q, _, _ in mem}
+        for q, l, _ in mem:
+            fame[q] += v * (1 if l else 0.5)
+        for q in ps:
+            orig[q] += 1
+            if y and (q not in debut or y < debut[q]): debut[q] = y
+            if len(ps) <= 30: mates[q] |= ps
+    pool = [q for q, n in orig.items()
+            if n >= 10 and len(mates[q]) > 20 and debut.get(q, 0) >= 1920 and not skip.match(names.get(str(q), ""))]
+    by_year = collections.defaultdict(list)
+    for q in pool: by_year[debut[q]].append(fame[q])
+    import bisect
+    cohort = {}
+    for y in by_year:
+        cohort[y] = sorted(f for yy in range(y - 3, y + 4) for f in by_year.get(yy, ()))
+    BINS = 200
+    bins = [[] for _ in range(BINS)]
+    for q in pool:
+        c = cohort[debut[q]]
+        pct = bisect.bisect_left(c, fame[q]) / len(c)
+        if pct >= 0.3: bins[min(BINS - 1, int(pct * BINS))].append(q)
+    (out / "lucky.json").write_text(json.dumps({"bins": bins}, separators=(",", ":")))
     (out / "roles.json").write_text(json.dumps(roles, separators=(",", ":"), ensure_ascii=False))
     (out / "meta.json").write_text(json.dumps({"shards": SHARDS, "players": expandable, "records": len(lineup),
                                                "source": "Discogs data dump 2026-12-01"}))

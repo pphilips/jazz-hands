@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/artist.css?v=10">
+<link rel="stylesheet" href="assets/artist.css?v=11">
 </head>
 <body>
 <div class="viz-root artist-mode">
@@ -26,7 +26,7 @@
         <input id="search" type="search" placeholder="Find any player" autocomplete="off" autocapitalize="off" spellcheck="false">
         <ul id="suggest" class="suggest" hidden></ul>
       </label>
-      <button id="lucky" class="icon" type="button" aria-label="Feeling lucky: start from a random player" title="Feeling lucky">
+      <button id="lucky" class="icon" type="button" aria-label="Feeling lucky: start from a random player" title="Feeling lucky" aria-haspopup="true" aria-expanded="false" aria-controls="lucky-pop">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><circle cx="7.3" cy="7.3" r=".9" fill="currentColor"/><circle cx="12.7" cy="12.7" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>
       </button>
       <button id="undo" class="icon" type="button" aria-label="Undo last player added" title="Undo last player added">
@@ -97,6 +97,12 @@
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/artist.js?v=9"></script>
+<div id="lucky-pop" class="lucky-pop" role="dialog" aria-label="Feeling lucky" hidden>
+  <label for="depth" class="lp-title">How deep?</label>
+  <input id="depth" type="range" min="0" max="100" step="1">
+  <div class="lp-ends"><span>Deep cuts</span><span>Ken Burns</span></div>
+  <button id="roll" type="button" class="pull">Roll the dice</button>
+</div>
+<script src="assets/artist.js?v=11"></script>
 </body>
 </html>
