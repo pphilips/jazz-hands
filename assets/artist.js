@@ -17,11 +17,13 @@
     { key: "Bass", label: "Bass", color: "#00b894" },
     { key: "Vocals", label: "Vocals", color: "#f2a600" },
     { key: "Trombone", label: "Trombone & tuba", color: "#ee7fac" },
-    { key: "Drums", label: "Drums & percussion", color: "#008a17" },
-    { key: "Piano", label: "Piano & keys", color: "#6a4ce2" },
+    { key: "Drums", label: "Drums & percussion", color: "#2fa84f" },
+    { key: "Piano", label: "Piano & keys", color: "#8468f0" },
     { key: "Guitar", label: "Guitar", color: "#ec4647" },
-    { key: "Other", label: "Other", color: "#9a9a9a" },
+    { key: "Other", label: "Other", color: "#8c8c94" },
   ];
+  // The page is dark: dots sit on a near-black floor, names in off-white.
+  const FLOOR = "#15120f", INK = "#f3ecdf";
   const G = Object.fromEntries(GROUPS.map((g) => [g.key, g]));
   // First match wins; specific "bass ..." horns are tested before Bass.
   const FAMILY_RX = [
@@ -425,8 +427,11 @@
     const s = 0.4;
     if (!timeline) {
       // Free layout: bandmates cluster by who they play with, nothing else.
-      sim.force("x", d3.forceX(0).strength(0.05));
-      sim.force("y", d3.forceY(0).strength(vertical ? 0.035 : 0.06));
+      // Pull harder along the short side so the cloud takes the stage's shape
+      // instead of a round ball in a wide (or tall) box.
+      const b = freeBox(), a = Math.max(0.5, Math.min(2.2, (b.x1 - b.x0) / Math.max(1, b.y1 - b.y0)));
+      sim.force("x", d3.forceX(0).strength(0.05 / Math.sqrt(a)));
+      sim.force("y", d3.forceY(0).strength(0.05 * Math.sqrt(a)));
       return;
     }
     sim.force("x", vertical ? d3.forceX(0).strength(0.03) : d3.forceX(pull).strength(s));
@@ -457,6 +462,8 @@
   let frame = 0;
   const requestDraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); };
   sim.on("tick", requestDraw);
+  let userMoved = false;
+  sim.on("end", () => { if (!userMoved && nodes.length) fitNodes(nodes, 500); });
 
   // Covers: one Image per URL, drawn once loaded. The preview packs its
   // covers into sheets of SHEET x SHEET tiles (TILE px each).
@@ -497,16 +504,16 @@
     const tie = (l) => l.source.explored && l.target.explored;
     const w = (x) => x / Math.sqrt(k);
     if (soloGroup) {
-      stroke(dim, "rgba(110,110,110,0.035)", w(0.5));
-      stroke(lit.filter((l) => l.weight === 1), "rgba(50,50,56,0.45)", w(0.8));
-      stroke(lit.filter((l) => l.weight > 1), "rgba(30,30,36,0.65)", w(1.8));
+      stroke(dim, "rgba(200,200,210,0.04)", w(0.5));
+      stroke(lit.filter((l) => l.weight === 1), "rgba(225,225,232,0.4)", w(0.8));
+      stroke(lit.filter((l) => l.weight > 1), "rgba(240,240,245,0.6)", w(1.8));
     } else {
       // Selecting someone doesn't change the graph: the panel tells their
       // story, and the web keeps telling everyone else's.
-      stroke(links.filter((l) => l.weight === 1 && !tie(l)), "rgba(110,110,116,0.2)", w(0.6));
-      stroke(links.filter((l) => l.weight > 1 && !tie(l)), "rgba(80,80,86,0.38)", w(1.1));
+      stroke(links.filter((l) => l.weight === 1 && !tie(l)), "rgba(190,190,200,0.16)", w(0.6));
+      stroke(links.filter((l) => l.weight > 1 && !tie(l)), "rgba(210,210,220,0.3)", w(1.1));
       // Lines between the players you follow always stay dark.
-      for (const l of links) if (tie(l)) stroke([l], "rgba(23,23,26,0.75)", w(Math.min(6, 1 + l.weight * 0.6)));
+      for (const l of links) if (tie(l)) stroke([l], "rgba(244,244,242,0.8)", w(Math.min(6, 1 + l.weight * 0.6)));
     }
 
     // Viewport in graph units, to skip drawing what's off screen.
@@ -520,14 +527,14 @@
       ctx.globalAlpha = soloGroup ? (on(n) ? 1 : 0.12) : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI);
       ctx.fillStyle = n.group.color; ctx.fill();
-      ctx.lineWidth = 1.1 / k; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.lineWidth = 1.1 / k; ctx.strokeStyle = FLOOR; ctx.stroke();
       if (n.explored) {
         ctx.beginPath(); ctx.arc(n.x, n.y, r + 2 / k, 0, 2 * Math.PI);
-        ctx.lineWidth = 2 / k; ctx.strokeStyle = "#17171a"; ctx.stroke();
+        ctx.lineWidth = 2 / k; ctx.strokeStyle = INK; ctx.stroke();
       }
       if (n === selected || n === hovered) {
         ctx.beginPath(); ctx.arc(n.x, n.y, r + (n.explored ? 4.5 : 2.5) / k, 0, 2 * Math.PI);
-        ctx.lineWidth = (n === selected ? 2 : 1.2) / k; ctx.strokeStyle = "#17171a"; ctx.stroke();
+        ctx.lineWidth = (n === selected ? 2 : 1.2) / k; ctx.strokeStyle = INK; ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
@@ -569,8 +576,8 @@
       placed.push(box);
       const y = below ? n.y + r + 2 / k : n.y - r - 2 / k - (n.explored ? 2 / k : 0);
       ctx.textBaseline = below ? "top" : "bottom";
-      ctx.lineWidth = 3 / k; ctx.strokeStyle = "rgba(235,235,233,0.92)"; ctx.strokeText(short, n.x, y);
-      ctx.fillStyle = isAlbum ? "#3a3a40" : "#17171a"; ctx.fillText(short, n.x, y);
+      ctx.lineWidth = 3 / k; ctx.strokeStyle = "rgba(21,18,15,0.9)"; ctx.strokeText(short, n.x, y);
+      ctx.fillStyle = isAlbum ? "#cfc6b8" : n.explored ? INK : "#e2dbcf"; ctx.fillText(short, n.x, y);
     }
   }
 
@@ -581,12 +588,12 @@
     for (let d = d0; d < d1; d += 10) {
       if ((d / 10) % 2) continue;
       const a = along(d), b = along(d + 10);
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.fillStyle = "rgba(255,255,255,0.035)";
       vertical ? ctx.fillRect(-1e4, a, 2e4, b - a) : ctx.fillRect(a, -1e4, b - a, 2e4);
     }
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(40,40,46,0.45)"; ctx.textBaseline = "top"; ctx.textAlign = "left";
+    ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle = "rgba(230,230,236,0.4)"; ctx.textBaseline = "top"; ctx.textAlign = "left";
     const box = freeBox();
     for (let d = d0; d < d1; d += 10) {
       const s0 = vertical ? transform.applyY(along(d)) : transform.applyX(along(d));
@@ -595,7 +602,7 @@
       if (s1 < 0 || s0 > lim || s1 - s0 < 40) continue;
       const t = `${d}s`;
       if (vertical) { const y = Math.max(s0 + 6, 6); if (y + 14 < Math.min(s1, lim)) ctx.fillText(t, 10, y); }
-      else { const x = Math.max(s0 + 8, 8); if (x + 40 < Math.min(s1, lim)) ctx.fillText(t, x, 8); }
+      else { const x = Math.max(s0 + 8, 8); if (x + 40 < Math.min(s1, lim)) ctx.fillText(t, x, box.y0 + 8); }
     }
     ctx.restore();
   }
@@ -613,7 +620,7 @@
     return best;
   }
 
-  const zoom = d3.zoom().scaleExtent([0.12, 8]).on("zoom", (e) => { transform = e.transform; requestDraw(); });
+  const zoom = d3.zoom().scaleExtent([0.12, 8]).on("zoom", (e) => { transform = e.transform; if (e.sourceEvent) userMoved = true; requestDraw(); });
   const drag = d3.drag().container(canvas)
     .subject((e) => { const [px, py] = d3.pointer(e.sourceEvent || e, canvas); const n = nodeAt(px, py); if (!n) return null; const [x, y] = transform.apply([n.x, n.y]); return { node: n, x, y }; })
     .on("start", (e) => { canvas.classList.add("dragging"); if (!e.active) sim.alphaTarget(0.2).restart(); e.subject.node.fx = e.subject.node.x; e.subject.node.fy = e.subject.node.y; })
@@ -677,14 +684,15 @@
   function freeBox() {
     // Desktop: the side column sits beside the stage. Phone: it is a bottom
     // sheet over the stage.
-    const right = 0;
-    const bottom = window.innerWidth <= 720 ? side.offsetHeight : 0;
-    return { x0: 0, y0: 0, x1: width - right, y1: Math.max(120, height - bottom) };
+    const phone = window.innerWidth <= 720;
+    const bottom = phone ? side.offsetHeight : 0;
+    const top = phone ? 0 : Math.min(80, $("legend").offsetHeight + 6);
+    return { x0: 0, y0: top, x1: width, y1: Math.max(120, height - bottom) };
   }
   function fitNodes(list, duration = 650, center = null) {
     list = list.filter(Boolean);
     if (!list.length) return;
-    const b = freeBox(), pad = 40;
+    const b = freeBox(), pad = width < 720 ? 18 : 28;
     let [x0, x1] = d3.extent(list, (n) => n.x), [y0, y1] = d3.extent(list, (n) => n.y);
     if (center) {
       const dx = Math.max(center.x - x0, x1 - center.x), dy = Math.max(center.y - y0, y1 - center.y);
@@ -754,7 +762,7 @@
   async function startFrom(pid) {
     if (busy) return;
     explored = [];
-    rebuild(); clearSelection();
+    rebuild(); clearSelection(); userMoved = false;
     startEl.hidden = true; startQ.value = "";
     await expand(pid);
     setTimeout(() => zoomToFit(700), 1100);
@@ -917,6 +925,23 @@
     const shared = railList.filter((a) => a.met.length > 1).length;
     railTitle.innerHTML = `Records · <b>${railList.length}</b>${shared ? ` · ${shared} shared` : ""}`;
     $("sort").textContent = sortBy === "met" ? "By year" : "Most shared";
+    coversEl.classList.toggle("crate", crate);
+    renderGlow();
+    if (crate) {
+      // The crate: covers in a bin, with divider cards like a record shop.
+      const sp = (a) => `<a class="sp-mini" href="${esc(spotifyUrl(a))}" ${touch ? "" : 'target="_blank" rel="noopener"'} aria-label="Play ${esc(a.title)} on Spotify" title="Play on Spotify">${SPOTIFY_ICON}</a>`;
+      const tile = (a) => `<div class="tile"><button type="button" class="cover" data-key="${esc(a.key)}">${coverHTML(a, "tileart")}${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}<span class="t">${esc(a.title)}</span><span class="a">${esc(a.artist)} · ${a.year || "?"}</span></button>${sp(a)}</div>`;
+      const groups = [];
+      for (const a of railList) {
+        const label = sortBy === "met" ? (a.met.length > 1 ? "Where your players meet" : explored.length > 1 ? "The rest of the bin" : "In the bin") : a.year ? `${Math.floor(a.year / 10) * 10}s` : "Year unknown";
+        if (!groups.length || groups[groups.length - 1][0] !== label) groups.push([label, []]);
+        groups[groups.length - 1][1].push(a);
+      }
+      coversEl.innerHTML = groups.map(([label, list]) => `<div class="divider"><span>${esc(label)}</span><i>${list.length}</i></div><div class="bin">${list.map(tile).join("")}</div>`).join("");
+      coversEl.querySelectorAll(".cover").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
+      updateRailState();
+      return;
+    }
     coversEl.innerHTML = railList.map((a) => `
       <div class="row"><button type="button" class="cover" data-key="${esc(a.key)}">
         ${coverHTML(a, "rowart")}<span class="txt"><span class="t">${esc(a.title)}</span><span class="a">${esc(a.artist)} · ${a.year || "?"}</span></span>${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}
@@ -962,6 +987,22 @@
     orient(); sim.alpha(0.8).restart();
     setTimeout(() => zoomToFit(700), 1300);
   });
+  let crate = store.get("jh:crate") !== false;
+  const viewBtn = $("view");
+  const setViewBtn = () => { viewBtn.setAttribute("aria-pressed", String(crate)); viewBtn.setAttribute("aria-label", crate ? "Show as a list" : "Show as a crate of covers"); };
+  setViewBtn();
+  viewBtn.addEventListener("click", () => { crate = !crate; store.set("jh:crate", crate); setViewBtn(); renderRail(); coversEl.scrollTop = 0; });
+  // A soft wash of the top records' covers behind the graph: the shop's
+  // light, not a picture. Placeholders tint it by instrument until covers load.
+  const glowEl = $("glow");
+  let glowKeys = "";
+  function renderGlow() {
+    const top = [...albums.values()].sort((a, b) => b.met.length - a.met.length || b.pop - a.pop).slice(0, 4);
+    const keys = top.map((a) => a.key).join("|");
+    if (keys === glowKeys) return;
+    glowKeys = keys;
+    glowEl.innerHTML = top.map((a, i) => `<span class="g g${i}">${coverHTML(a)}</span>`).join("");
+  }
   $("sort").addEventListener("click", () => { sortBy = sortBy === "met" ? "year" : "met"; renderRail(); coversEl.scrollTop = 0; });
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
@@ -979,6 +1020,7 @@
       return `<li class="tchip${on}"><button type="button" class="tname" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${name}</button><button type="button" class="tx" data-id="${id}" aria-label="Remove ${name}" title="Remove ${name}">×</button></li>`;
     }).join("");
     $("new-graph").hidden = !explored.length;
+    document.querySelector(".viz-root").classList.toggle("is-empty", !explored.length);
     if (!explored.length) showStart();
     $("trail").querySelectorAll(".tname").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (!n || !nodes.includes(n)) return; if (selected === n) clearSelection(); else select(n); }));
     $("trail").querySelectorAll(".tx").forEach((b) => b.addEventListener("click", () => removeFollowed(+b.dataset.id)));
@@ -1111,6 +1153,15 @@
   $("new-graph").addEventListener("click", showStart);
   $("start-close").addEventListener("click", hideStart);
   $("surprise").addEventListener("click", lucky);
+  // A few doors in, across the eras, for an empty page.
+  const PICKS = [[59405, "Mary Lou Williams"], [145256, "Thelonious Monk"], [200815, "Charles Mingus"], [29977, "Art Blakey"], [95088, "Ron Carter"], [255882, "Paul Motian"], [327519, "Ben Allison"], [530402, "Mary Halvorson"], [325243, "Ambrose Akinmusire"]];
+  {
+    const nums = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86);
+    for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
+    $("wall").innerHTML = nums.concat(nums.slice(0, 30)).map((i) => `<img src="covers/${String(i).padStart(3, "0")}.jpg" alt="" loading="lazy" decoding="async">`).join("");
+  }
+  $("picks").innerHTML = PICKS.map(([id, nm]) => `<li><button type="button" data-pid="${id}">${esc(nm)}</button></li>`).join("");
+  $("picks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => startFrom(+b.dataset.pid)));
   $("copy-link").addEventListener("click", async () => {
     syncUrl();
     try { await navigator.clipboard.writeText(location.href); toast("Link copied. It opens this graph with the same players."); }
@@ -1131,6 +1182,8 @@
     const was = vertical; orient();
     if (was !== vertical) { sim.alpha(0.7).restart(); setTimeout(() => zoomToFit(600), 1200); }
   });
+  // The stage changes size when the record column comes and goes (empty page).
+  if (window.ResizeObserver) new ResizeObserver(() => { if (stage.getBoundingClientRect().width !== width) resize(); }).observe(stage);
   if (document.fonts) document.fonts.ready.then(requestDraw);
   canvas.addEventListener("pointerdown", () => ($("hint").style.opacity = 0), { once: true });
 })();
