@@ -22,12 +22,20 @@ import time
 import unicodedata
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 import requests
 
 UA = "jazz-hands/1.0 (+https://github.com/pphilips/jazz-hands)"
 MB = "https://musicbrainz.org/ws/2/url"
 CAA = "https://coverartarchive.org"
 BATCH = 40  # resources per MusicBrainz request
+BUDGET = 15 * 60  # seconds: past this, ship what's found so a slow MusicBrainz can't hold up a deploy
+START = time.monotonic()
+
+
+def over_budget() -> bool:
+    return time.monotonic() - START > BUDGET
 
 
 def masters_from_shards(dump: Path | None, rids: set[int]) -> dict[int, int]:
@@ -71,6 +79,8 @@ def parse_url_lookup(data: dict) -> dict[str, list[str]]:
 def lookup(session: requests.Session, resources: list[str]) -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
     for i in range(0, len(resources), BATCH):
+        if over_budget():
+            break
         chunk = resources[i:i + BATCH]
         params = [("resource", r) for r in chunk] + [("inc", "release-rels release-group-rels"), ("fmt", "json")]
         for attempt in range(4):
@@ -128,7 +138,7 @@ def search_release_groups(session: requests.Session, artist: str, title: str) ->
 
 def has_art(session: requests.Session, url: str) -> bool:
     try:
-        r = session.head(url, allow_redirects=True, timeout=30)
+        r = session.head(url, allow_redirects=True, timeout=10)
         return r.status_code == 200
     except requests.RequestException:
         return False
@@ -166,45 +176,52 @@ def main() -> None:
 
     cover: dict[int, str] = {}
     checked: dict[str, bool] = {}
-    for rid in sorted(rids):
-        for res in resources(rid):
-            for c in found.get(res, []):
-                if c not in checked:
-                    checked[c] = has_art(session, c)
-                    time.sleep(0.2)
-                if checked[c]:
-                    cover[rid] = c
-                    break
-            if rid in cover:
-                break
 
-    # Records MusicBrainz doesn't link to Discogs: a strict title + artist search.
+    def check_all(cands_by_rid: dict[int, list[str]]) -> None:
+        """HEAD-check candidates a few at a time (CAA redirects to the Internet
+        Archive, which is slow per request but fine with light concurrency)."""
+        todo = sorted({c for cs in cands_by_rid.values() for c in cs} - checked.keys())
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = {pool.submit(has_art, session, c): c for c in todo}
+            for f in as_completed(futs):
+                checked[futs[f]] = f.result()
+        for rid, cs in cands_by_rid.items():
+            hit = next((c for c in cs if checked.get(c)), None)
+            if hit:
+                cover[rid] = hit
+
+    linked = {rid: [c for res in resources(rid) for c in found.get(res, [])] for rid in rids}
+    check_all({rid: cs for rid, cs in linked.items() if cs})
+
+    # Records MusicBrainz doesn't link to Discogs (or whose link has no art):
+    # a strict title + artist search, one request a second.
     searched = 0
+    by_search: dict[int, list[str]] = {}
     for rid in sorted(rids - cover.keys()):
+        if over_budget():
+            break
         if rid not in names:
             continue
         searched += 1
         try:
-            cands = search_release_groups(session, *names[rid])
+            by_search[rid] = search_release_groups(session, *names[rid])
         except Exception:  # noqa: BLE001
-            cands = []
-        for c in cands:
-            if c not in checked:
-                checked[c] = has_art(session, c)
-                time.sleep(0.2)
-            if checked[c]:
-                cover[rid] = c
-                break
+            pass
+    check_all({rid: cs for rid, cs in by_search.items() if cs})
 
     for a in albums["albums"]:
         a["cover"] = cover.get(a.get("cover_rid")) or None
     albums_p.write_text(json.dumps(albums, ensure_ascii=False, indent=1))
     for p, sd in seeds.items():
         for a in sd["albums"]:
-            a[5] = cover.get(a[0], "")
+            c = cover.get(a[0], "")
+            if len(a) > 5:
+                a[5] = c
+            elif c:  # lists written without a cover field
+                a.extend([""] * (5 - len(a)) + [c])
         p.write_text(json.dumps(sd, ensure_ascii=False, separators=(",", ":")))
     print(f"resolve_covers: {len(cover)} of {len(rids)} records have Cover Art Archive covers "
-          f"({len(found)} MusicBrainz links, {len(masters)} masters known, {searched} searched by title)")
+          f"({len(found)} MusicBrainz links, {len(masters)} masters known, {searched} searched by title, {time.monotonic() - START:.0f}s{', stopped at the time cap' if over_budget() else ''})")
 
 
 if __name__ == "__main__":
