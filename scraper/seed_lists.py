@@ -25,6 +25,18 @@ LISTS = {
     "kmhd": dict(name="KMHD Portland picks",
                  source="https://www.kmhd.org/tag/records-we-love/",
                  blurb="KMHD staff favorites of each year 2021 to 2025, plus their Records We Love."),
+    "wwoz": dict(name="WWOZ New Orleans hosts",
+                 source="https://www.wwoz.org/1285241-wwoz-hosts-favorite-recordings-2025",
+                 blurb="Jazz picks from the WWOZ hosts' favorite recordings of 2024 and 2025."),
+    "kuvo": dict(name="KUVO Denver: the O'Zone Dozen",
+                 source="https://www.kuvo.org/news/a-carton-of-lps-the-ozone-dozen-2025",
+                 blurb="KUVO host Andy O's twelve favorite albums of 2025, plus honorable mentions."),
+    "kcck": dict(name="KCCK Iowa Top 88",
+                 source="https://www.kcck.org/?p=43391",
+                 blurb="Jazz 88.3 KCCK's top 88 jazz releases of 2025 and 2024."),
+    "jazzfm91": dict(name="JAZZ.FM91 Toronto",
+                     source="https://jazz.fm/jazz-fm91-presents-the-best-albums-of-2025/",
+                     blurb="JAZZ.FM91's best albums of 2024 and 2025."),
 }
 
 def norm(s):
@@ -45,6 +57,9 @@ def sim(a, b):
     j = len(x & y) / len(x | y)
     # A list title is often a shortened form of the Discogs title, or vice versa.
     c = len(x & y) / min(len(x), len(y))
+    wa, wb = words(a), words(b)
+    if wa == wb[:len(wa)] or wb == wa[:len(wb)]:       # "Reverence" for "Reverence (A Tribute To ...)"
+        return max(j, 0.85)
     return max(j, 0.85 * c if min(len(x), len(y)) >= 2 or len(x) == len(y) else 0)
 
 GENERIC = {"the", "and", "trio", "quartet", "quintet", "sextet", "septet", "octet", "orchestra", "band", "big",
