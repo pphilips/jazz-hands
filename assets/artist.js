@@ -102,10 +102,9 @@
   // 1. MusicBrainz, which links many albums to the exact Discogs master or
   //    release (about 45 records per request), then the Cover Art Archive.
   // 2. Deezer album search, kept only when title and artist both match.
-  // 3. A visitor's own Discogs token, if they saved one.
   // Results ("" = nothing found) are kept in this browser.
   const covers = new Map();
-  // jh:covers is the older token-only cache; its blanks don't count as "none".
+  // jh:covers is an older cache; its blanks don't count as "none".
   for (const [k, v] of Object.entries(store.get("jh:covers") || {})) if (v) covers.set(+k, v);
   for (const [k, v] of Object.entries(store.get("jh:covers2") || {})) if (v || !covers.has(+k)) covers.set(+k, v);
   let saveT = 0;
@@ -137,7 +136,7 @@
     return names.some((n) => fold(cleanName(n)).split(" ").some((w) => w.length > 2 && o.has(w)));
   };
 
-  const pending = new Set(), mbQ = [], dzQ = [], coverQ = [];
+  const pending = new Set(), mbQ = [], dzQ = [];
   let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
   function wantCover(rid, urgent) {
     if (covers.has(rid) || !releases.has(rid)) return;
@@ -215,42 +214,14 @@
       const hit = ((r && r.data) || []).find((h) => sameTitle(h.title, rel.title) && sameArtist(names, h.artist && h.artist.name));
       pending.delete(rid);
       if (hit && hit.cover_medium) setCover(rid, hit.cover_medium);
-      else if (live.token) { coverQ.push(rid); pumpCovers(); }
       else if (r) setCover(rid, "");
       await sleep(150);
     }
     dzBusy = false;
   }
 
-  // Last resort: a visitor's own Discogs token, about one record a second.
-  const live = {
-    // Kept for this tab only (sessionStorage): a personal token can act as the
-    // whole Discogs account, and every Pages site on this domain shares storage.
-    token: (() => { try { localStorage.removeItem("jh:token"); return sessionStorage.getItem("jh:token") || ""; } catch { return ""; } })(),
-    last: 0,
-    async get(path) {
-      const wait = this.last + 1100 - Date.now();
-      if (wait > 0) await sleep(wait);
-      this.last = Date.now();
-      const r = await fetch("https://api.discogs.com" + path, { headers: { Authorization: `Discogs token=${this.token}` } });
-      if (r.status === 429) { await sleep(20000); return this.get(path); }
-      if (!r.ok) throw new Error(`Discogs answered ${r.status}`);
-      return r.json();
-    },
-  };
-  let coverRunning = false;
-  async function pumpCovers() {
-    if (coverRunning) return;
-    coverRunning = true;
-    while (coverQ.length && live.token) {
-      const rid = coverQ.shift();
-      let url = "";
-      try { const rel = await live.get(`/releases/${rid}`); url = (rel.images && rel.images[0] && rel.images[0].uri150) || ""; }
-      catch (e) { if (/401|403/.test(e.message)) { toast("Discogs didn’t accept the token, so covers are off."); live.token = ""; } }
-      setCover(rid, url);
-    }
-    coverRunning = false;
-  }
+  // An older version kept a visitor's Discogs token here; clear any leftover.
+  try { localStorage.removeItem("jh:token"); } catch {}
 
   // --- Building the graph ---------------------------------------------------
   // explored: the players you follow, in the order you added them.
@@ -1085,14 +1056,7 @@
   $("about-close").addEventListener("click", () => (about.hidden = true));
   about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
   $("source-note").textContent = `Records and credits come from the ${meta.source}: ${meta.records.toLocaleString()} records tagged jazz, and ${meta.players.toLocaleString()} players on two or more of them whom you can follow. Each player brings up to 120 records (the ones they led first, then the most reissued), and each lineup shows its leaders plus up to 8 sidemen.`;
-  $("token").value = live.token;
-  $("token-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    live.token = $("token").value.trim();
-    try { live.token ? sessionStorage.setItem("jh:token", live.token) : sessionStorage.removeItem("jh:token"); } catch {}
-    toast(live.token ? "Token kept for this tab only. Covers will fill in as you look." : "Token cleared.");
-    if (live.token) renderRail();
-  });
+
 
   // Phone: the side column is a bottom sheet that is always there, at one of
   // three heights. Drag the grip (or the list's title, or a card's name) up or

@@ -329,8 +329,6 @@ body:has(.artist-mode) { background: #111113; color-scheme: dark; }
 .artist-mode .about { background: rgba(0,0,0,.6); }
 .artist-mode .about-card { background: var(--card); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px #2e2e33; }
 .artist-mode .about-card .close { background: var(--raise); }
-.artist-mode .token-form input { background: var(--raise); color: var(--ink); border-color: transparent; }
-.artist-mode .token-form button { background: var(--ink); color: #17171a; border: 0; }
 
 /* Desktop masthead: one slim row (name, the players you follow, search), so
    the graph gets the height. The long explainer lives on the start screen
