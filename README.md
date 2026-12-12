@@ -54,3 +54,7 @@ python3 -m pytest tests
 Wikipedia responses are cached in `.cache/` (not committed).
 `--wiki-cache-only` rebuilds from that cache without new requests. See
 `python3 scraper/build.py --help` for the other flags.
+
+## Analytics
+
+The site counts page views with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service that sets no cookies and collects no personal data. Stats are at jazzhands.goatcounter.com.
