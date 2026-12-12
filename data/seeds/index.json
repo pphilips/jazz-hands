@@ -3,5 +3,20 @@
   "id": "newyorker",
   "name": "The New Yorker’s 100",
   "count": 80
+ },
+ {
+  "id": "chinen",
+  "name": "Playing Changes (Nate Chinen)",
+  "count": 49
+ },
+ {
+  "id": "jazzpoll",
+  "name": "Jazz Critics Poll (NPR)",
+  "count": 135
+ },
+ {
+  "id": "kmhd",
+  "name": "KMHD Portland picks",
+  "count": 57
  }
 ]
