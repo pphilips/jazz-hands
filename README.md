@@ -27,7 +27,7 @@ GitHub Pages serves the same files from the repo root.
 - `data/albums.json` holds the 100 albums with personnel (94 have a lineup), source and cover.
 - `data/musicians.json` holds 1,126 musicians with instruments, albums and leader counts.
 - `data/failures.json` logs everything the scraper couldn't match, so nothing is dropped silently.
-- `covers/` holds 98 covers from Discogs (#51 and #86 have none).
+- Covers are not stored in the repo. The Pages build (`scraper/resolve_covers.py`) links each record to its Cover Art Archive image via MusicBrainz; the page looks up the rest (MusicBrainz, then Deezer).
 
 Box sets with more than 30 players are kept in the data and on the shelf,
 but left out of the graph.

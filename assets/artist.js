@@ -117,7 +117,7 @@
     if (rel) rel.thumb = url || null;
     for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
     if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
-      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
+      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" data-err="rm">`);
     });
   }
   const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
@@ -224,7 +224,9 @@
 
   // Last resort: a visitor's own Discogs token, about one record a second.
   const live = {
-    token: store.get("jh:token") || "",
+    // Kept for this tab only (sessionStorage): a personal token can act as the
+    // whole Discogs account, and every Pages site on this domain shares storage.
+    token: (() => { try { localStorage.removeItem("jh:token"); return sessionStorage.getItem("jh:token") || ""; } catch { return ""; } })(),
     last: 0,
     async get(path) {
       const wait = this.last + 1100 - Date.now();
@@ -832,7 +834,8 @@
   const listenQ = (al) => `${al.artist.split(/,|&| and /)[0].trim()} ${al.title.replace(/\([^)]*\)|\[[^\]]*\]/g, " ")}`.replace(/\s+/g, " ").trim();
   const spotifyWeb = (al) => `https://open.spotify.com/search/${encodeURIComponent(listenQ(al))}`;
   const spotifyUrl = (al) => (touch ? `spotify:search:${encodeURIComponent(listenQ(al))}` : spotifyWeb(al));
-  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="#1ed760" stroke="none"/><path d="M5.6 7.6c3-1 6.4-.7 9 .8M6.1 10.3c2.4-.7 5.1-.5 7.2.7M6.6 12.8c1.9-.5 3.9-.3 5.5.6" stroke="#121212" stroke-width="1.5"/></svg>`;
+  // The official Spotify icon (Spotify design guidelines: unaltered, green on black or white, at least 21px).
+  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1ed760" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`;
   const listen = (al) => {
     const q = encodeURIComponent(listenQ(al));
     return `<div class="listen-row"><a class="spotify-btn" href="${esc(spotifyUrl(al))}" ${touch ? "" : 'target="_blank" rel="noopener"'}>${SPOTIFY_ICON}Play on Spotify</a>
@@ -842,12 +845,8 @@
     const lead = al.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
     const c = lead ? lead.group.color : "#555";
     const ph = `<span class="ph" style="--c:${c}"><span class="ph-t">${esc(al.title)}</span><span class="ph-a">${esc(al.artist)}</span></span>`;
-    if (al.sprite) {
-      const [sheet, i] = al.sprite, pc = (v) => (v * 100) / (SHEET - 1);
-      return `<span class="art ${cls}">${ph}<span class="sprite" style="background-image:url(covers/${sheet}.jpg);background-position:${pc(i % SHEET)}% ${pc(Math.floor(i / SHEET))}%"></span></span>`;
-    }
     wantCover(al.id, false);
-    return `<span class="art ${cls}" data-rid="${al.id}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+    return `<span class="art ${cls}" data-rid="${al.id}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" data-err="rm">` : ""}</span>`;
   }
   const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || b.pop - a.pop || (b.year || 0) - (a.year || 0));
 
@@ -1090,8 +1089,8 @@
   $("token-form").addEventListener("submit", (e) => {
     e.preventDefault();
     live.token = $("token").value.trim();
-    store.set("jh:token", live.token);
-    toast(live.token ? "Token saved in this browser. Covers will fill in as you look." : "Token cleared.");
+    try { live.token ? sessionStorage.setItem("jh:token", live.token) : sessionStorage.removeItem("jh:token"); } catch {}
+    toast(live.token ? "Token kept for this tab only. Covers will fill in as you look." : "Token cleared.");
     if (live.token) renderRail();
   });
 
@@ -1158,11 +1157,6 @@
   // A few doors in, across the eras, for an empty page.
   const PICKS = [[59405, "Mary Lou Williams"], [145256, "Thelonious Monk"], [200815, "Charles Mingus"], [29977, "Art Blakey"], [95088, "Ron Carter"], [255882, "Paul Motian"], [327519, "Ben Allison"], [530402, "Mary Halvorson"], [325243, "Ambrose Akinmusire"]];
   if (window.fillWall) fillWall($("wall"));
-  else {
-    const nums = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86);
-    for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
-    $("wall").innerHTML = nums.concat(nums.slice(0, 30)).map((i) => `<img src="covers/${String(i).padStart(3, "0")}.jpg" alt="" loading="lazy" decoding="async">`).join("");
-  }
   $("picks").innerHTML = PICKS.map(([id, nm]) => `<li><button type="button" data-pid="${id}">${esc(nm)}</button></li>`).join("");
   $("picks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => startFrom(+b.dataset.pid)));
   $("copy-link").addEventListener("click", async () => {

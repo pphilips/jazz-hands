@@ -1,0 +1,23 @@
+# TEMPORARY: checks resolve_covers.py against the real MusicBrainz from this branch. Remove before merge.
+name: Covers check
+on:
+  push:
+    branches: [claude/project-thread-qx9ciq]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          mkdir -p /tmp/index
+          tar xzf data-src/jazz-index-20261201.tgz -C /tmp/index
+          python scraper/build_player_shards.py /tmp/index data/dump data-src/band-folds-20261201.json > /dev/null
+          pip install --quiet requests
+          python scraper/resolve_covers.py data data/dump
+          python -c "import json;a=json.load(open('data/albums.json'))['albums'];print('NY covers:',sum(1 for x in a if x['cover']));[print(x['rank'],x['cover']) for x in a[:5]]"
+          for f in data/seeds/*.json; do python -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1], sum(1 for a in d.get('albums',[]) if a[5]), 'of', len(d.get('albums',[])))" $f 2>/dev/null; done
