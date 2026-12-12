@@ -35,7 +35,7 @@ MB = "https://musicbrainz.org/ws/2/url"
 CAA = "https://coverartarchive.org"
 BATCH = 40  # resources per MusicBrainz request
 RETRY_DAYS = 14  # look again for records that had no cover this long ago
-BUDGET = 15 * 60  # seconds: past this, ship what's found so a slow MusicBrainz can't hold up a deploy
+BUDGET = 12 * 60  # seconds, checks included: past this, ship what's found so a slow MusicBrainz can't hold up a deploy
 START = time.monotonic()
 
 
@@ -212,10 +212,15 @@ def main() -> None:
         todo = sorted({c for cs in cands_by_rid.values() for c in cs} - checked.keys())
         if not todo and not cands_by_rid:
             return
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            futs = {pool.submit(has_art, session, c): c for c in todo}
-            for f in as_completed(futs):
+        pool = ThreadPoolExecutor(max_workers=8)
+        futs = {pool.submit(has_art, session, c): c for c in todo}
+        for f in as_completed(futs):
+            if not f.cancelled():
                 checked[futs[f]] = f.result()
+            if over_budget():  # ship what's checked; the rest waits for the next deploy
+                pool.shutdown(wait=True, cancel_futures=True)
+                break
+        pool.shutdown(wait=True)
         for rid, cs in cands_by_rid.items():
             hit = next((checked[c] for c in cs if checked.get(c)), None)
             if hit:
@@ -242,7 +247,8 @@ def main() -> None:
 
     # Remember this run's answers, misses included, so the next deploy skips them.
     # A record the time cap cut off stays unknown and is tried next time.
-    done = set(cover) | ({rid for rid in rids if rid in by_search or rid not in names} if not over_budget() else set(by_search))
+    fully_checked = lambda rid: all(c in checked for c in linked.get(rid, []) + by_search.get(rid, []))  # noqa: E731
+    done = set(cover) | {rid for rid in rids if (rid in by_search or rid not in names) and fully_checked(rid)}
     if not found and rids:
         done &= set(cover)  # MusicBrainz was unreachable: don't cache misses
     for rid in done:
