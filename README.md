@@ -6,6 +6,15 @@ Pick a jazz record you love, or grab one from a list, then see the other times
 those players recorded together. Live at
 **https://pphilips.github.io/jazz-hands/**.
 
+## How it started
+
+Jazz Hands began as a D3 data-visualization exercise: a force graph of who
+played with whom on The New Yorker's
+[100 Essential Jazz Albums](https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums).
+That graph is still here (`newyorker.html`). Somewhere along the way it turned
+into a tool for finding records. The graphs are a fun and dorky way to get
+there, but the point is the next album you'll love.
+
 ## What's on the site
 
 **Records** (`index.html`, the home page). You hold one record at a time:
