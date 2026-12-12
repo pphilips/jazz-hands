@@ -288,8 +288,8 @@
         <p class="now-kicker">${r.year ? esc(r.year) : "Year unknown"}${r.pop > 1 ? ` · ${r.pop} pressings` : ""}</p>
         <h2>${esc(r.title)}</h2>
         <p class="now-by">${leadersOf(r).map((p) => `<button type="button" class="who-link" data-pid="${p}">${esc(nameOf(p))}</button>`).join(", ") || "Various"}</p>
-        <div class="listen-row"><a class="spotify-btn" href="${esc(spotifyUrl(r))}" ${spTarget}>${SPOTIFY_ICON}Play on Spotify</a>
-          <p class="listen">${touch ? `<a href="${esc(spotifyWeb(r))}" target="_blank" rel="noopener">Spotify web</a> · ` : ""}<a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${r.id}" target="_blank" rel="noopener">Discogs</a></p></div>
+        <div class="listen-row"><a class="spotify-btn" data-sp="${r.id}" href="${esc(spotifyUrl(r))}" ${spTarget}>${SPOTIFY_ICON}Play on Spotify</a>
+          <p class="listen">${touch ? `<a data-sp="${r.id}" href="${esc(spotifyWeb(r))}" target="_blank" rel="noopener">Spotify web</a> · ` : ""}<a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${r.id}" target="_blank" rel="noopener">Discogs</a></p></div>
         <h4 class="lineup-h">Who’s on it</h4>
         <ul class="lineup">${lineup.map((m) => `<li><button type="button" class="who" data-pid="${m[0]}">
             <span class="nm">${esc(nameOf(m[0]))}</span><span class="in">${esc(rolesOf(m))}</span>
@@ -368,7 +368,7 @@
         <span class="t">${esc(e.r.title)}</span>
         <span class="a">${esc(artistOf(e.r))}${e.r.year ? ` · ${e.r.year}` : ""}</span>
         <span class="w">with ${esc(withs)}</span></button>
-        <a class="sp-mini" href="${esc(spotifyUrl(e.r))}" ${spTarget} aria-label="Play ${esc(e.r.title)} on Spotify">${SPOTIFY_ICON}</a></div>`;
+        <a class="sp-mini" data-sp="${e.r.id}" href="${esc(spotifyUrl(e.r))}" ${spTarget} aria-label="Play ${esc(e.r.title)} on Spotify">${SPOTIFY_ICON}</a></div>`;
   }
   function drawNext() {
     let html = "";

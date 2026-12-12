@@ -6,6 +6,9 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  # Nightly, so the Spotify album links keep growing between code changes.
+  schedule:
+    - cron: "17 9 * * *"
 permissions:
   contents: read
   pages: write
@@ -42,6 +45,24 @@ jobs:
         with:
           path: .covers-cache
           key: covers-${{ github.run_id }}
+      # Spotify album links found by earlier deploys; each deploy adds more.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .spotify-cache
+          key: spotify-${{ github.run_id }}
+          restore-keys: spotify-
+      - name: Link records straight to their Spotify albums
+        # Needs the SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET repository secrets;
+        # without them the buttons keep their search links. Never fails the build.
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+        run: python scraper/resolve_spotify.py data data/dump .spotify-cache/spotify.json || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .spotify-cache
+          key: spotify-${{ github.run_id }}
       - name: Assemble site
         run: |
           mkdir -p _site

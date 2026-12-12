@@ -40,6 +40,8 @@ body {
 }
 a { color: inherit; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The Spotify icon is drawn as it comes: no outline from the line-icon style above. */
+svg.sp, svg.sp path { stroke: none; }
 button, input { font-family: var(--text); }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
