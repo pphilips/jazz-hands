@@ -740,7 +740,7 @@
     rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); renderRail();
   }
   // The start card: one place to begin a graph, by name or by the dice. It
-  // floats over the graph from "New graph" and sits in the middle of an empty page.
+  // floats over the graph from "Start over" and sits in the middle of an empty page.
   const startEl = $("start"), startQ = $("start-q");
   function showStart() {
     startEl.hidden = false;
