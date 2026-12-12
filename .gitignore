@@ -108,3 +108,4 @@ venv.bak/
 
 # Built by .github/workflows/pages.yml from data-src/
 data/dump
+.covers-cache/
