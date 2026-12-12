@@ -1,8 +1,9 @@
 """Match the New Yorker 100 (data/albums.json) to records in the dump index,
 so the record browser (album.html) can open with their covers as a crate.
 
-Usage: python album_starts.py DUMP_BASE_URL_OR_DIR > data/album-starts.json
-Each entry: [rank, rid, pid] where pid is a player whose shard holds the record.
+Usage: python album_starts.py DUMP_BASE_URL_OR_DIR > data/seeds/newyorker.json
+Writes a seed list (see data/seeds/README.md): albums are
+[rid, pid, artist, title, year, cover], pid = a player whose shard holds the record.
 """
 import json, re, sys, unicodedata, urllib.request
 from pathlib import Path
@@ -50,6 +51,7 @@ def sim(a, b):
     return len(x & y) / len(x | y)
 
 albums = json.loads(Path(__file__).resolve().parent.parent.joinpath("data/albums.json").read_text())["albums"]
+WRONG = {33, 51}   # matched to a different record by the same leader
 out = []
 for al in albums:
     ppl = [p for p in al.get("personnel", []) if p.get("discogs_id")]
@@ -66,5 +68,9 @@ for al in albums:
     ok = best[0] >= 0.39
     print(f"{al['rank']:3} {'OK ' if ok else '-- '}{best[0]:.2f} {al['artist']} / {al['title']} -> "
           f"{shard(best[2] % SHARDS)['records'][str(best[1])][0] if best[1] else ''}", file=sys.stderr)
-    if ok: out.append([al["rank"], best[1], best[2]])
-print(json.dumps(out, separators=(",", ":")))
+    if ok and al["rank"] not in WRONG:
+        out.append([best[1], best[2], al["artist"], al["title"], al.get("year") or 0, al.get("cover") or ""])
+print(json.dumps({"id": "newyorker", "name": "The New Yorker’s 100",
+                  "source": "https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums",
+                  "blurb": "100 essential jazz albums, 2008",
+                  "albums": out}, ensure_ascii=False, separators=(",", ":")))

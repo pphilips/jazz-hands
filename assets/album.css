@@ -189,3 +189,25 @@ body.album-page.sheet-open { overflow: hidden; }
   .album-mode .lineup { columns: 1; }
   .start-hero { padding: 22px 12px 6px; }
 }
+
+/* Start: album lookup up front, then seed lists */
+.album-mode .search.big { margin: 20px 0 0; width: min(560px, 100%); }
+.album-mode .search.big input { height: 50px; font-size: 16px; padding-left: 42px; border-color: #5a4e40; background: #241f1a; }
+.album-mode .search.big svg { left: 14px; width: 18px; height: 18px; }
+.album-mode .search.big .suggest { top: 56px; }
+.album-mode .suggest .sg-h { padding: 8px 10px 2px; font: 700 10.5px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #8a8174; }
+.album-mode .suggest .nm i { font-style: normal; }
+.seed-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 0 0; }
+.seed-lbl { font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.seeds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 0 1 auto; }
+.seeds::-webkit-scrollbar { display: none; }
+.seeds button { flex: none; height: 32px; padding: 0 12px; border: 1px solid #3d352c; border-radius: 999px; background: var(--raise); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.seeds button[aria-selected="true"] { background: var(--ink); color: #1c1814; border-color: var(--ink); }
+.pill.small { height: 32px; padding: 0 14px; font-size: 13px; margin-left: auto; }
+@media (max-width: 720px) {
+  .album-mode .search.big .suggest { position: absolute; top: 56px; left: 0; right: 0; }
+  .seeds { order: 3; flex-basis: 100%; }
+}
+/* The start screen has its own big search box. */
+.is-start .ab-top .search { display: none; }
+@media (max-width: 720px) { .is-start .crate .divider { top: 52px; } }

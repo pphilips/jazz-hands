@@ -11,6 +11,8 @@ dump_index_par.py). Writes:
                                  sidemen), names and record counts for everyone
                                  referenced
   OUT_DIR/s/<key>.json           name search buckets (first 2 letters of a word)
+  OUT_DIR/t/<key>.json           record title search buckets (first 3 letters of a word): [rid, pid
+                                 whose shard holds it, title, leaders, year, reissues]
   OUT_DIR/roles.json             role strings, referenced by index
   OUT_DIR/lucky.json             [pid, records] for the 5,000 busiest players
   OUT_DIR/meta.json              shard count, build date, totals
@@ -84,7 +86,8 @@ def main():
     nrec = {p: len(set(rs)) for p, rs in precs.items()}
     pop = lambda r: ver.get(str(recs[str(r)][2]), 1) if recs[str(r)][2] else 1
     out.mkdir(parents=True, exist_ok=True)
-    (out / "p").mkdir(exist_ok=True); (out / "s").mkdir(exist_ok=True)
+    (out / "p").mkdir(exist_ok=True); (out / "s").mkdir(exist_ok=True); (out / "t").mkdir(exist_ok=True)
+    held = {}   # rid -> pid whose shard holds it (a leader where possible)
     shards = [dict(players={}, records={}, names={}) for _ in range(SHARDS)]
     expandable = 0
     for p, rs in precs.items():
@@ -98,6 +101,8 @@ def main():
         sh = shards[p % SHARDS]
         sh["players"][p] = [rid for rid in rs]
         for r in rs:
+            if r not in held or (r in led and held[r][1] == 0):
+                held[r] = (p, 1 if r in led else 0)
             if r in sh["records"]:
                 continue
             members = {}
@@ -133,6 +138,29 @@ def main():
     for k, v in buckets.items():
         v.sort(key=lambda x: -x[2])
         (out / "s" / f"{k}.json").write_text(json.dumps(v, separators=(",", ":"), ensure_ascii=False))
+    # Title search: every record a page can open, one per master (or title and
+    # leader), bucketed by the first two letters of each word in the title.
+    stop = {"the", "and", "of", "in", "on", "at", "to", "a", "an", "vol", "no", "de", "la", "le", "for", "with", "is"}
+    best = {}
+    for r, (p, _) in held.items():
+        t = recs[str(r)]
+        leaders = [q for q, l, _ in lineup[r] if l]
+        lead_nm = ", ".join(dict.fromkeys(re.sub(r"\s*\(\d+\)$", "", names.get(str(q), "")) for q in leaders))[:60]
+        key = ("m", t[2]) if t[2] else ("t", norm(t[0]).strip(), lead_nm)
+        row = [r, p, t[0][:80], lead_nm, int(t[1]) if (t[1] or "").isdigit() and int(t[1]) > 1800 else 0, pop(r)]
+        if key not in best or row[5] > best[key][5]:
+            best[key] = row
+    tb = collections.defaultdict(list)
+    for row in best.values():
+        for k in {w[:3] for w in norm(row[2]).split() if len(w) >= 2 and w not in stop}:
+            tb[k].append(row)
+    tbytes = 0
+    for k, v in tb.items():
+        v.sort(key=lambda x: -x[5])
+        b = json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode()
+        tbytes += len(b)
+        (out / "t" / f"{k}.json").write_bytes(b)
+    print(f"title search: {len(best)} records, {len(tb)} buckets, {tbytes/1e6:.0f} MB, biggest {max(len(v) for v in tb.values())} rows")
     # "Feeling lucky": every well-connected player gets a fame percentile among
     # players who debuted within 3 years of them (fame = reissues of the records
     # they're on, led records counting double). Players are stored in 200

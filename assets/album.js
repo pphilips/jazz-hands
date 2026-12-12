@@ -259,6 +259,7 @@
     current = r;
     document.title = `${r.title} · Jazz Hands`;
     $("start").hidden = true;
+    document.querySelector(".album-mode").classList.remove("is-start");
     $("now").hidden = false; $("next").hidden = false;
     $("to-graph").href = `artist.html?p=${leadersOf(r).concat(via).slice(0, 1).map((p) => `${slug(nameOf(p))}.${p}`).join(",")}`;
     renderNow(r);
@@ -413,54 +414,110 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
 
-  // --- Search: any player, by name -------------------------------------------------
+  // --- Search: albums by title, and players by name ------------------------------
+  // Both indexes are bucketed by the first two letters of a word.
   const bucketCache = new Map();
-  const loadBucket = (k) => { if (!bucketCache.has(k)) bucketCache.set(k, getJSON(`s/${k}.json`).catch(() => [])); return bucketCache.get(k); };
-  const normName = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-  {
-    const input = $("search"), list = $("suggest");
+  const loadBucket = (dir, k) => { const id = dir + k; if (!bucketCache.has(id)) bucketCache.set(id, getJSON(`${dir}/${k}.json`).catch(() => [])); return bucketCache.get(id); };
+  const normName = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const STOP = new Set(["the", "and", "of", "in", "on", "at", "to", "a", "an", "vol", "no", "de", "la", "le", "for", "with", "is"]);
+  function searchBox(input, list) {
     let timer = 0, seq = 0, shown = [];
     input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 140); });
     async function run() {
       const q = normName(input.value), my = ++seq;
       const words = q.split(" ").filter((w) => w.length >= 2);
       if (!words.length) { list.hidden = true; return; }
-      const bucket = await loadBucket(words[0].slice(0, 2));
+      // Title buckets go by a word's first 3 letters. Try the longest word's
+      // bucket first, then the next, until there are a few hits (the leader's name
+      // isn't in the title index, so "blue train coltrane" needs "train").
+      const tw = words.filter((w) => !STOP.has(w));
+      const keys = [...new Set((tw.length ? tw : words).slice().sort((x, y) => y.length - x.length).map((w) => w.slice(0, 3)))].slice(0, 3);
+      const hasAll = (text) => { const t = normName(text).split(" "); return words.every((w) => t.some((x) => x.startsWith(w))); };
+      const pbP = loadBucket("s", words[0].slice(0, 2));
+      let albums = [];
+      for (const k of keys) {
+        const tb = await loadBucket("t", k);
+        if (my !== seq) return;
+        albums = albums.concat(tb.filter((row) => hasAll(row[2] + " " + row[3])));
+        if (albums.length >= 5) break;
+      }
+      const pb = await pbP;
       if (my !== seq) return;
-      shown = bucket.filter(([, nm]) => { const t = normName(nm).split(" "); return words.every((w) => t.some((x) => x.startsWith(w))); }).slice(0, 8);
-      list.innerHTML = shown.map(([pid, nm, n]) => `<li><button type="button" data-pid="${pid}"><span class="nm">${esc(cleanName(nm))}</span><span class="muted">${n} records</span></button></li>`).join("");
+      const players = pb.filter(([, nm]) => hasAll(nm)).slice(0, 5);
+      // One line per record: reissues under the same title and leader fold in.
+      const seenT = new Set();
+      albums = albums.filter((r) => { const k = normName(r[2]) + "|" + normName(r[3]).split(" ").slice(0, 2).join(" "); return !seenT.has(k) && seenT.add(k); });
+      const exact = normName(input.value);
+      albums.sort((x, y) => (normName(y[2]) === exact) - (normName(x[2]) === exact) || y[5] - x[5]);
+      albums = albums.slice(0, 8);
+      shown = [...albums.map((r) => ({ kind: "r", r })), ...players.map((p) => ({ kind: "p", p }))];
+      list.innerHTML = (albums.length ? `<li class="sg-h">Albums</li>` : "")
+        + albums.map((r, i) => `<li><button type="button" data-i="${i}"><span class="nm"><i>${esc(r[2])}</i></span><span class="muted">${esc(cleanName(r[3]).slice(0, 34))}${r[4] ? ` · ${r[4]}` : ""}</span></button></li>`).join("")
+        + (players.length ? `<li class="sg-h">Players</li>` : "")
+        + players.map((p, i) => `<li><button type="button" data-i="${albums.length + i}"><span class="nm">${esc(cleanName(p[1]))}</span><span class="muted">${p[2]} records</span></button></li>`).join("");
       list.hidden = !shown.length;
     }
-    const pick = (pid) => { list.hidden = true; input.value = ""; input.blur(); openPlayer(pid); };
-    list.addEventListener("pointerdown", (e) => { const b = e.target.closest("button[data-pid]"); if (b) { e.preventDefault(); pick(+b.dataset.pid); } });
+    const pick = (x) => {
+      list.hidden = true; input.value = ""; input.blur();
+      if (x.kind === "r") hop(x.r[0], x.r[1]); else openPlayer(x.p[0]);
+    };
+    list.addEventListener("pointerdown", (e) => { const b = e.target.closest("button[data-i]"); if (b) { e.preventDefault(); pick(shown[+b.dataset.i]); } });
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && shown.length) { e.preventDefault(); pick(shown[0][0]); }
+      if (e.key === "Enter" && shown.length) { e.preventDefault(); pick(shown[0]); }
       else if (e.key === "Escape") list.hidden = true;
     });
     input.addEventListener("blur", () => setTimeout(() => (list.hidden = true), 150));
   }
+  searchBox($("search"), $("suggest"));
+  searchBox($("start-search"), $("start-suggest"));
 
-  // --- Start: the New Yorker 100 as the first crate, or Surprise me -------------------
-  let starts = [];
-  const startsP = Promise.all([fetch("data/album-starts.json").then((r) => r.json()), fetch("data/albums.json").then((r) => r.json())])
-    .then(([list, ny]) => {
-      const byRank = new Map(ny.albums.map((a) => [a.rank, a]));
-      starts = list.map(([rank, rid, pid]) => ({ rank, rid, pid, a: byRank.get(rank) })).filter((x) => x.a);
-      for (const s of starts) if (s.a.cover) fixed.set(s.rid, s.a.cover);
-    }).catch(() => {});
+  // --- Start: seed lists (data/seeds), shuffled, or Surprise me -------------------
+  let seedIndex = [], seedId = store.get("jh:seed") || "newyorker", starts = [];
+  const seedCache = new Map();
+  const loadSeed = (id) => {
+    if (!seedCache.has(id)) seedCache.set(id, fetch(`data/seeds/${id}.json`).then((r) => r.json()).then((sd) => {
+      for (const [rid, , , , , cover] of sd.albums) if (cover) fixed.set(rid, cover);
+      return sd;
+    }));
+    return seedCache.get(id);
+  };
+  const seedsP = fetch("data/seeds/index.json").then((r) => r.json()).then((ix) => {
+    seedIndex = ix;
+    if (!ix.some((x) => x.id === seedId)) seedId = (ix[0] || {}).id;
+    return seedId && loadSeed(seedId);
+  }).catch(() => {});
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  async function drawSeed(reshuffle) {
+    if (!seedId) return;
+    const sd = await loadSeed(seedId).catch(() => null);
+    if (!sd) return;
+    if (reshuffle || !starts.length || starts.id !== seedId) { starts = shuffle(sd.albums.slice()); starts.id = seedId; }
+    $("seeds").innerHTML = seedIndex.length > 1 ? seedIndex.map((x) => `<button type="button" role="tab" data-id="${esc(x.id)}" aria-selected="${x.id === seedId}">${esc(x.name)}</button>`).join("") : "";
+    $("seed-name").textContent = sd.name;
+    $("seed-blurb").textContent = sd.blurb || `${sd.albums.length} records`;
+    $("starts").innerHTML = starts.map(([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
+        <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></span>
+        <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`).join("");
+  }
+  $("seeds").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]");
+    if (!b || b.dataset.id === seedId) return;
+    seedId = b.dataset.id; store.set("jh:seed", seedId);
+    drawSeed(true);
+  });
+  $("shuffle").addEventListener("click", () => drawSeed(true));
   async function renderStart() {
     current = null;
     document.title = "Jazz Hands: record to record";
     $("start").hidden = false; $("now").hidden = true; $("next").hidden = true; $("dig").hidden = true;
+    document.querySelector(".album-mode").classList.add("is-start");
     $("to-graph").href = "artist.html";
-    await startsP;
-    $("starts").innerHTML = starts.map((s, i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
-        <span class="tileart"><span class="art"><span class="ph" style="--c:hsl(${hue(s.a.title)} 38% 42%)"><span class="ph-t">${esc(s.a.title)}</span><span class="ph-a">${esc(s.a.artist)}</span></span>${s.a.cover ? `<img src="${esc(s.a.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></span>
-        <span class="t">${esc(s.a.title)}</span><span class="a">${esc(s.a.artist)} · ${s.a.year || ""}</span></button></div>`).join("");
+    await seedsP;
+    await drawSeed(false);
   }
   $("starts").addEventListener("click", (e) => {
     const b = e.target.closest("button.cover[data-i]");
-    if (b) { const s = starts[+b.dataset.i]; hop(s.rid, s.pid); }
+    if (b) { const [rid, pid] = starts[+b.dataset.i]; hop(rid, pid); }
   });
   // Surprise me: a player from the graph's lucky list at the slider's depth,
   // then one of their own best-known records.
@@ -497,6 +554,6 @@
     await show(...dig[dig.length - 1]);
   }
   window.addEventListener("popstate", () => { closeSheet(); fromUrl(); });
-  await startsP;
+  await seedsP;
   await fromUrl();
 })();
