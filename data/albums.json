@@ -14,7 +14,7 @@
    "year": 1922,
    "year_to": 1943,
    "status": "ok",
-   "cover": "covers/001.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -99,7 +99,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 35692759
   },
   {
    "id": "002-king-oliver-s-creole-jazz-band-the-compl",
@@ -113,7 +114,7 @@
    "year": 1923,
    "year_to": 1923,
    "status": "ok",
-   "cover": "covers/002.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -303,7 +304,8 @@
      "discogs_id": 1408566,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 27223062
   },
   {
    "id": "003-the-complete-hot-five-and-hot-seven-reco",
@@ -317,7 +319,7 @@
    "year": 1925,
    "year_to": 1929,
    "status": "ok",
-   "cover": "covers/003.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -851,7 +853,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4076956
   },
   {
    "id": "004-the-complete-rca-victor-recordings",
@@ -865,7 +868,7 @@
    "year": 1932,
    "year_to": 1947,
    "status": "ok",
-   "cover": "covers/004.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -2076,7 +2079,8 @@
      "discogs_id": 164578,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 5725298
   },
   {
    "id": "005-louis-armstrong-plays-w-c-handy",
@@ -2090,7 +2094,7 @@
    "year": 1954,
    "year_to": 1954,
    "status": "ok",
-   "cover": "covers/005.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -2185,7 +2189,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3051907
   },
   {
    "id": "006-tidal-wave",
@@ -2199,7 +2204,7 @@
    "year": 1931,
    "year_to": 1934,
    "status": "ok",
-   "cover": "covers/006.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -2472,7 +2477,8 @@
      "discogs_id": 304375,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 5749772
   },
   {
    "id": "007-the-essential-bessie-smith",
@@ -2486,7 +2492,7 @@
    "year": 1923,
    "year_to": 1933,
    "status": "ok",
-   "cover": "covers/007.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -2918,7 +2924,8 @@
      "discogs_id": 254768,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 9921256
   },
   {
    "id": "008-the-bix-beiderbecke-story",
@@ -2932,12 +2939,13 @@
    "year": 1924,
    "year_to": 1930,
    "status": "no wikipedia page",
-   "cover": "covers/008.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 22266583
   },
   {
    "id": "009-the-classic-early-recordings-in-chronolo",
@@ -2951,7 +2959,7 @@
    "year": 1934,
    "year_to": 1939,
    "status": "ok",
-   "cover": "covers/009.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -3331,7 +3339,8 @@
      "discogs_id": 835592,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2371061
   },
   {
    "id": "010-jelly-roll-morton-1926-1930",
@@ -3345,7 +3354,7 @@
    "year": 1926,
    "year_to": 1930,
    "status": "ok",
-   "cover": "covers/010.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -4029,7 +4038,8 @@
      "discogs_id": 584051,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2581655
   },
   {
    "id": "011-the-sidney-bechet-story",
@@ -4043,12 +4053,13 @@
    "year": 1923,
    "year_to": 1950,
    "status": "no wikipedia page",
-   "cover": "covers/011.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 2737585
   },
   {
    "id": "012-the-okeh-ellington",
@@ -4062,7 +4073,7 @@
    "year": 1927,
    "year_to": 1931,
    "status": "ok",
-   "cover": "covers/012.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -4362,7 +4373,8 @@
      "discogs_id": 634325,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 32228526
   },
   {
    "id": "013-golden-greats",
@@ -4376,12 +4388,13 @@
    "year": 1927,
    "year_to": 1948,
    "status": "no wikipedia page",
-   "cover": "covers/013.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 8527142
   },
   {
    "id": "014-never-no-lament-the-blanton-webster-band",
@@ -4395,7 +4408,7 @@
    "year": 1940,
    "year_to": 1942,
    "status": "ok",
-   "cover": "covers/014.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -4642,7 +4655,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 27852102
   },
   {
    "id": "015-ellington-at-newport-1956",
@@ -4656,7 +4670,7 @@
    "year": 1956,
    "year_to": 1956,
    "status": "ok",
-   "cover": "covers/015.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -4875,7 +4889,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 30049936
   },
   {
    "id": "016-money-jungle",
@@ -4889,7 +4904,7 @@
    "year": 1962,
    "year_to": 1962,
    "status": "ok",
-   "cover": "covers/016.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -4939,7 +4954,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2936339
   },
   {
    "id": "017-the-essential-sides-remastered-1929-39",
@@ -4953,7 +4969,7 @@
    "year": 1929,
    "year_to": 1939,
    "status": "ok",
-   "cover": "covers/017.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -6472,7 +6488,8 @@
      "discogs_id": 2208323,
      "namesake": true
     }
-   ]
+   ],
+   "cover_rid": 1798044
   },
   {
    "id": "018-the-bebop-years",
@@ -6486,7 +6503,7 @@
    "year": 1939,
    "year_to": 1949,
    "status": "ok",
-   "cover": "covers/018.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -8070,7 +8087,8 @@
      "discogs_id": 255560,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2040983
   },
   {
    "id": "019-lady-day-the-master-takes-and-singles",
@@ -8084,7 +8102,7 @@
    "year": 1933,
    "year_to": 1944,
    "status": "ok",
-   "cover": "covers/019.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -9209,7 +9227,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4722226
   },
   {
    "id": "020-the-noble-art-of-teddy-wilson",
@@ -9223,12 +9242,13 @@
    "year": 1933,
    "year_to": 1946,
    "status": "no wikipedia page",
-   "cover": "covers/020.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 20545573
   },
   {
    "id": "021-the-lester-young-count-basie-sessions-19",
@@ -9242,7 +9262,7 @@
    "year": 2008,
    "year_to": 2008,
    "status": "ok",
-   "cover": "covers/021.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -9520,7 +9540,8 @@
      "discogs_id": 281314,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 10470643
   },
   {
    "id": "022-kansas-city-swing",
@@ -9534,7 +9555,7 @@
    "year": 1938,
    "year_to": 1944,
    "status": "ok",
-   "cover": "covers/022.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -9734,7 +9755,8 @@
      "discogs_id": 265637,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 7646446
   },
   {
    "id": "023-the-complete-decca-recordings",
@@ -9748,7 +9770,7 @@
    "year": 1937,
    "year_to": 1939,
    "status": "ok",
-   "cover": "covers/023.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -9821,7 +9843,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 17609056
   },
   {
    "id": "024-the-complete-atomic-basie",
@@ -9835,7 +9858,7 @@
    "year": 1958,
    "year_to": 1958,
    "status": "ok",
-   "cover": "covers/024.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -10059,7 +10082,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 18913144
   },
   {
    "id": "025-at-carnegie-hall-1938-complete",
@@ -10073,7 +10097,7 @@
    "year": 1938,
    "year_to": 1938,
    "status": "ok",
-   "cover": "covers/025.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -10379,7 +10403,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 15458321
   },
   {
    "id": "026-night-whispers-1938-46",
@@ -10393,7 +10418,7 @@
    "year": 1938,
    "year_to": 1946,
    "status": "ok",
-   "cover": "covers/026.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -10571,7 +10596,8 @@
      "discogs_id": 313002,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 21424726
   },
   {
    "id": "027-stomping-at-the-savoy",
@@ -10585,7 +10611,7 @@
    "year": 1931,
    "year_to": 1939,
    "status": "ok",
-   "cover": "covers/027.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -11018,7 +11044,8 @@
      "discogs_id": 313086,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 8110761
   },
   {
    "id": "028-3-4-5-the-verve-small-group-sessions",
@@ -11032,7 +11059,7 @@
    "year": 1954,
    "year_to": 1954,
    "status": "ok",
-   "cover": "covers/028.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -11153,7 +11180,8 @@
      "discogs_id": 254769,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 11990029
   },
   {
    "id": "029-the-genius-of-the-electric-guitar",
@@ -11167,7 +11195,7 @@
    "year": 1939,
    "year_to": 1941,
    "status": "ok",
-   "cover": "covers/029.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -11387,7 +11415,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2005038
   },
   {
    "id": "030-the-original-james-p-johnson-1942-1945-p",
@@ -11401,7 +11430,7 @@
    "year": 1942,
    "year_to": 1945,
    "status": "ok",
-   "cover": "covers/030.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -11436,7 +11465,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 7518665
   },
   {
    "id": "031-the-best-of-the-nat-king-cole-trio-the-v",
@@ -11450,7 +11480,7 @@
    "year": 1942,
    "year_to": 1946,
    "status": "ok",
-   "cover": "covers/031.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -11497,7 +11527,8 @@
      "discogs_id": 145288,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3088109
   },
   {
    "id": "032-the-complete-savoy-and-dial-sessions",
@@ -11511,7 +11542,7 @@
    "year": 1944,
    "year_to": 1948,
    "status": "ok",
-   "cover": "covers/032.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -12113,7 +12144,8 @@
      "discogs_id": 8284,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 7794147
   },
   {
    "id": "033-bird-the-complete-charlie-parker-on-verv",
@@ -12127,7 +12159,7 @@
    "year": 1946,
    "year_to": 1954,
    "status": "ok",
-   "cover": "covers/033.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -13616,7 +13648,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 7014691
   },
   {
    "id": "034-best-of-the-complete-live-performances-o",
@@ -13630,12 +13663,13 @@
    "year": 1948,
    "year_to": 1949,
    "status": "no wikipedia page",
-   "cover": "covers/034.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 7499972
   },
   {
    "id": "035-town-hall-new-york-city-june-22-1945",
@@ -13649,7 +13683,7 @@
    "year": 1945,
    "year_to": 1945,
    "status": "ok",
-   "cover": "covers/035.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -13739,7 +13773,8 @@
      "discogs_id": 255563,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 11292171
   },
   {
    "id": "036-the-complete-rca-victor-recordings-1947-",
@@ -13753,7 +13788,7 @@
    "year": 1947,
    "year_to": 1949,
    "status": "ok",
-   "cover": "covers/036.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -14607,7 +14642,8 @@
      "discogs_id": 284504,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4814128
   },
   {
    "id": "037-genius-of-modern-music-vol-1",
@@ -14621,7 +14657,7 @@
    "year": 1947,
    "year_to": 1947,
    "status": "ok",
-   "cover": "covers/037.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -14891,7 +14927,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 10083957
   },
   {
    "id": "038-live-at-the-it-club-1964",
@@ -14905,7 +14942,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/038.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -14968,7 +15005,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4416007
   },
   {
    "id": "039-thelonious-monk-with-john-coltrane-the-c",
@@ -14982,7 +15020,7 @@
    "year": 1957,
    "year_to": 1957,
    "status": "ok",
-   "cover": "covers/039.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -15083,7 +15121,8 @@
      "discogs_id": 258087,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 25598215
   },
   {
    "id": "040-intuition",
@@ -15097,7 +15136,7 @@
    "year": 1949,
    "year_to": 1956,
    "status": "ok",
-   "cover": "covers/040.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -15218,7 +15257,8 @@
      "discogs_id": 259089,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1085765
   },
   {
    "id": "041-the-complete-birth-of-the-cool",
@@ -15232,7 +15272,7 @@
    "year": 1948,
    "year_to": 1950,
    "status": "ok",
-   "cover": "covers/041.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -15447,7 +15487,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1063809
   },
   {
    "id": "042-bags-groove",
@@ -15461,7 +15502,7 @@
    "year": 1954,
    "year_to": 1954,
    "status": "ok",
-   "cover": "covers/042.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -15588,7 +15629,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2311979
   },
   {
    "id": "043-kind-of-blue",
@@ -15602,7 +15644,7 @@
    "year": 1959,
    "year_to": 1959,
    "status": "ok",
-   "cover": "covers/043.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -15696,7 +15738,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2252871
   },
   {
    "id": "044-highlights-from-the-plugged-nickel",
@@ -15710,7 +15753,7 @@
    "year": 1965,
    "year_to": 1965,
    "status": "ok",
-   "cover": "covers/044.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -15776,7 +15819,8 @@
      "discogs_id": 23755,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 8421877
   },
   {
    "id": "045-bitches-brew",
@@ -15790,7 +15834,7 @@
    "year": 1969,
    "year_to": 1969,
    "status": "ok",
-   "cover": "covers/045.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -16109,7 +16153,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 37006
   },
   {
    "id": "046-the-amazing-bud-powell-vol-1",
@@ -16125,7 +16170,7 @@
    "year": 1949,
    "year_to": 1951,
    "status": "ok",
-   "cover": "covers/046.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -16275,7 +16320,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2688092
   },
   {
    "id": "047-the-original-quartet-with-chet-baker",
@@ -16289,7 +16335,7 @@
    "year": 1952,
    "year_to": 1953,
    "status": "ok",
-   "cover": "covers/047.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -16400,7 +16446,8 @@
      "discogs_id": 31617,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 7569229
   },
   {
    "id": "048-django",
@@ -16414,7 +16461,7 @@
    "year": 1953,
    "year_to": 1953,
    "status": "ok",
-   "cover": "covers/048.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -16475,7 +16522,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 725193
   },
   {
    "id": "049-the-best-of-the-pablo-solo-masterpieces",
@@ -16489,7 +16537,7 @@
    "year": 1953,
    "year_to": 1956,
    "status": "ok",
-   "cover": "covers/049.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -16511,7 +16559,8 @@
      "discogs_id": 265634,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 35046014
   },
   {
    "id": "050-clifford-brown-max-roach",
@@ -16525,7 +16574,7 @@
    "year": 1954,
    "year_to": 1954,
    "status": "ok",
-   "cover": "covers/050.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -16597,7 +16646,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4869491
   },
   {
    "id": "051-sarah-vaughan-with-clifford-brown",
@@ -16710,7 +16760,8 @@
      "discogs_id": 8284,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 30038170
   },
   {
    "id": "052-mingus-at-the-bohemia",
@@ -16724,7 +16775,7 @@
    "year": 1955,
    "year_to": 1955,
    "status": "ok",
-   "cover": "covers/052.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -16809,7 +16860,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 853177
   },
   {
    "id": "053-mingus-ah-um",
@@ -16823,7 +16875,7 @@
    "year": 1959,
    "year_to": 1959,
    "status": "ok",
-   "cover": "covers/053.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -16924,7 +16976,8 @@
      "discogs_id": 253064,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1355742
   },
   {
    "id": "054-cornell-1964",
@@ -16938,7 +16991,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/054.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17019,7 +17072,8 @@
      "discogs_id": 255109,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1041172
   },
   {
    "id": "055-ella-fitzgerald-sings-the-cole-porter-so",
@@ -17033,7 +17087,7 @@
    "year": 1956,
    "year_to": 1956,
    "status": "ok",
-   "cover": "covers/055.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17066,7 +17120,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 13394849
   },
   {
    "id": "056-saxophone-colossus",
@@ -17080,7 +17135,7 @@
    "year": 1956,
    "year_to": 1956,
    "status": "ok",
-   "cover": "covers/056.jpg",
+   "cover": null,
    "source": "wikipedia",
    "wikipedia": [
     {
@@ -17139,7 +17194,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3395954
   },
   {
    "id": "057-night-at-the-village-vanguard",
@@ -17153,7 +17209,7 @@
    "year": 1957,
    "year_to": 1957,
    "status": "ok",
-   "cover": "covers/057.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17219,7 +17275,8 @@
      "discogs_id": 145264,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4026098
   },
   {
    "id": "058-sonny-meets-hawk",
@@ -17233,7 +17290,7 @@
    "year": 1963,
    "year_to": 1963,
    "status": "ok",
-   "cover": "covers/058.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17310,7 +17367,8 @@
      "discogs_id": 145264,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1013068
   },
   {
    "id": "059-king-of-kings-the-very-best-of-tito-puen",
@@ -17324,12 +17382,13 @@
    "year": 1956,
    "year_to": 1960,
    "status": "wikipedia not fetched",
-   "cover": "covers/059.jpg",
+   "cover": null,
    "source": null,
    "wikipedia": [],
    "discogs": null,
    "notes": [],
-   "personnel": []
+   "personnel": [],
+   "cover_rid": 9653273
   },
   {
    "id": "060-greatest-hits-easy-listening-for-interga",
@@ -17343,7 +17402,7 @@
    "year": 1956,
    "year_to": 1973,
    "status": "ok",
-   "cover": "covers/060.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17365,7 +17424,8 @@
      "discogs_id": 35328,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3200319
   },
   {
    "id": "061-that-s-him",
@@ -17379,7 +17439,7 @@
    "year": 1957,
    "year_to": 1957,
    "status": "ok",
-   "cover": "covers/061.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17457,7 +17517,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2326862
   },
   {
    "id": "062-moanin",
@@ -17471,7 +17532,7 @@
    "year": 1958,
    "year_to": 1958,
    "status": "ok",
-   "cover": "covers/062.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17548,7 +17609,8 @@
      "discogs_id": 339953,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 17360929
   },
   {
    "id": "063-cross-country-tour-1958-1961",
@@ -17562,7 +17624,7 @@
    "year": 1958,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/063.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17608,7 +17670,8 @@
      "discogs_id": 164253,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 5199573
   },
   {
    "id": "064-time-out",
@@ -17622,7 +17685,7 @@
    "year": 1959,
    "year_to": 1959,
    "status": "ok",
-   "cover": "covers/064.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17677,7 +17740,8 @@
      "discogs_id": 37737,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2507986
   },
   {
    "id": "065-the-spoon-concerts",
@@ -17691,7 +17755,7 @@
    "year": 1959,
    "year_to": 1959,
    "status": "ok",
-   "cover": "covers/065.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -17823,7 +17887,8 @@
      "discogs_id": 304917,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 12761631
   },
   {
    "id": "066-beauty-is-a-rare-thing-the-complete-atla",
@@ -17837,7 +17902,7 @@
    "year": 1959,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/066.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -18083,7 +18148,8 @@
      "discogs_id": 372557,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1081900
   },
   {
    "id": "067-dancing-in-your-head",
@@ -18097,7 +18163,7 @@
    "year": 1973,
    "year_to": 1973,
    "status": "ok",
-   "cover": "covers/067.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -18174,7 +18240,8 @@
      "discogs_id": 545515,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 670544
   },
   {
    "id": "068-open-sesame",
@@ -18188,7 +18255,7 @@
    "year": 1960,
    "year_to": 1960,
    "status": "ok",
-   "cover": "covers/068.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -18254,7 +18321,8 @@
      "discogs_id": 55745,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3395165
   },
   {
    "id": "069-back-at-the-chicken-shack",
@@ -18268,7 +18336,7 @@
    "year": 1960,
    "year_to": 1960,
    "status": "ok",
-   "cover": "covers/069.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -18323,7 +18391,8 @@
      "discogs_id": 29974,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 10561464
   },
   {
    "id": "070-first-issue-the-dinah-washington-story",
@@ -18337,7 +18406,7 @@
    "year": 1943,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/070.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19431,7 +19500,8 @@
      "discogs_id": 281335,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 31351117
   },
   {
    "id": "071-my-favorite-things",
@@ -19445,7 +19515,7 @@
    "year": 1960,
    "year_to": 1960,
    "status": "ok",
-   "cover": "covers/071.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19501,7 +19571,8 @@
      "discogs_id": 97545,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4186775
   },
   {
    "id": "072-the-complete-1961-village-vanguard-recor",
@@ -19515,7 +19586,7 @@
    "year": 1961,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/072.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19628,7 +19699,8 @@
      "discogs_id": 97545,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1196907
   },
   {
    "id": "073-a-love-supreme",
@@ -19642,7 +19714,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/073.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19698,7 +19770,8 @@
      "discogs_id": 97545,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 9274031
   },
   {
    "id": "074-ascension",
@@ -19712,7 +19785,7 @@
    "year": 1965,
    "year_to": 1965,
    "status": "ok",
-   "cover": "covers/074.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19844,7 +19917,8 @@
      "discogs_id": 55745,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 890817
   },
   {
    "id": "075-out-there",
@@ -19858,7 +19932,7 @@
    "year": 1960,
    "year_to": 1960,
    "status": "ok",
-   "cover": "covers/075.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19916,7 +19990,8 @@
      "discogs_id": 255556,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1930720
   },
   {
    "id": "076-out-to-lunch",
@@ -19930,7 +20005,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/076.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -19998,7 +20073,8 @@
      "discogs_id": 29968,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1464211
   },
   {
    "id": "077-the-complete-village-vanguard-recordings",
@@ -20012,7 +20088,7 @@
    "year": 1961,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/077.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20058,7 +20134,8 @@
      "discogs_id": 252310,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 5144833
   },
   {
    "id": "078-a-fickle-sonance",
@@ -20072,7 +20149,7 @@
    "year": 1961,
    "year_to": 1961,
    "status": "ok",
-   "cover": "covers/078.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20138,7 +20215,8 @@
      "discogs_id": 305103,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3363619
   },
   {
    "id": "079-getz-gilberto",
@@ -20152,7 +20230,7 @@
    "year": 1963,
    "year_to": 1963,
    "status": "ok",
-   "cover": "covers/079.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20219,7 +20297,8 @@
      "discogs_id": 8699,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 170884
   },
   {
    "id": "080-our-man-in-paris",
@@ -20233,7 +20312,7 @@
    "year": 1963,
    "year_to": 1963,
    "status": "ok",
-   "cover": "covers/080.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20288,7 +20367,8 @@
      "discogs_id": 145263,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 3380679
   },
   {
    "id": "081-smokestack",
@@ -20302,7 +20382,7 @@
    "year": 1963,
    "year_to": 1963,
    "status": "ok",
-   "cover": "covers/081.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20357,7 +20437,8 @@
      "discogs_id": 61584,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1100970
   },
   {
    "id": "082-the-sidewinder",
@@ -20371,7 +20452,7 @@
    "year": 1963,
    "year_to": 1963,
    "status": "ok",
-   "cover": "covers/082.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20437,7 +20518,8 @@
      "discogs_id": 29976,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2033818
   },
   {
    "id": "083-spiritual-unity",
@@ -20451,7 +20533,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/083.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20495,7 +20577,8 @@
      "discogs_id": 202309,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1141294
   },
   {
    "id": "084-four-for-trane",
@@ -20509,7 +20592,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/084.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20586,7 +20669,8 @@
      "discogs_id": 267710,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 1220480
   },
   {
    "id": "085-song-for-my-father",
@@ -20600,7 +20684,7 @@
    "year": 1964,
    "year_to": 1964,
    "status": "ok",
-   "cover": "covers/085.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20666,7 +20750,8 @@
      "discogs_id": 41401,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2033242
   },
   {
    "id": "086-smokin-at-the-half-note",
@@ -20735,7 +20820,8 @@
      "discogs_id": 252308,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 35231047
   },
   {
    "id": "087-conquistador",
@@ -20749,7 +20835,7 @@
    "year": 1966,
    "year_to": 1966,
    "status": "ok",
-   "cover": "covers/087.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -20826,7 +20912,8 @@
      "discogs_id": 258128,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 375950
   },
   {
    "id": "088-betty-carter-s-finest-hour",
@@ -20840,7 +20927,7 @@
    "year": 1958,
    "year_to": 1992,
    "status": "ok",
-   "cover": "covers/088.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21271,7 +21358,8 @@
      "discogs_id": 34183,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 9767810
   },
   {
    "id": "089-sinatra-at-the-sands-with-count-basie-th",
@@ -21285,7 +21373,7 @@
    "year": 1966,
    "year_to": 1966,
    "status": "ok",
-   "cover": "covers/089.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21318,7 +21406,8 @@
      "discogs_id": 52833,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 8756532
   },
   {
    "id": "090-the-capitol-years",
@@ -21332,7 +21421,7 @@
    "year": 1953,
    "year_to": 1962,
    "status": "ok",
-   "cover": "covers/090.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21365,7 +21454,8 @@
      "discogs_id": null,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4808183
   },
   {
    "id": "091-sugar-in-my-bowl-the-very-best-of-nina-s",
@@ -21379,7 +21469,7 @@
    "year": 1967,
    "year_to": 1972,
    "status": "ok",
-   "cover": "covers/091.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21458,7 +21548,8 @@
      "discogs_id": 164266,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 38895417
   },
   {
    "id": "092-karma",
@@ -21472,7 +21563,7 @@
    "year": 1969,
    "year_to": 1969,
    "status": "ok",
-   "cover": "covers/092.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21605,7 +21696,8 @@
      "discogs_id": 282540,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 873261
   },
   {
    "id": "093-return-to-forever",
@@ -21619,7 +21711,7 @@
    "year": 1972,
    "year_to": 1972,
    "status": "ok",
-   "cover": "covers/093.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21689,7 +21781,8 @@
      "discogs_id": 88228,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 2271038
   },
   {
    "id": "094-the-koln-concert-1975",
@@ -21703,7 +21796,7 @@
    "year": 1975,
    "year_to": 1975,
    "status": "ok",
-   "cover": "covers/094.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21727,7 +21820,8 @@
      "discogs_id": 145273,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4753944
   },
   {
    "id": "095-world-saxophone-quartet-plays-duke-ellin",
@@ -21741,7 +21835,7 @@
    "year": 1986,
    "year_to": 1986,
    "status": "ok",
-   "cover": "covers/095.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21796,7 +21890,8 @@
      "discogs_id": 259154,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 15409012
   },
   {
    "id": "096-steal-away",
@@ -21810,7 +21905,7 @@
    "year": 1995,
    "year_to": 1995,
    "status": "ok",
-   "cover": "covers/096.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21843,7 +21938,8 @@
      "discogs_id": 265629,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 6832937
   },
   {
    "id": "097-spirit-of-the-moment-live-at-the-village",
@@ -21857,7 +21953,7 @@
    "year": 1995,
    "year_to": 1995,
    "status": "ok",
-   "cover": "covers/097.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -21912,7 +22008,8 @@
      "discogs_id": 95092,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 14144413
   },
   {
    "id": "098-traveling-miles",
@@ -21926,7 +22023,7 @@
    "year": 1999,
    "year_to": 1999,
    "status": "ok",
-   "cover": "covers/098.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -22157,7 +22254,8 @@
      "discogs_id": 465865,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 12382223
   },
   {
    "id": "099-live-at-the-village-vanguard",
@@ -22171,7 +22269,7 @@
    "year": 1999,
    "year_to": 1999,
    "status": "ok",
-   "cover": "covers/099.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -22297,7 +22395,8 @@
      "discogs_id": 253392,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4136730
   },
   {
    "id": "100-live-at-the-village-vanguard",
@@ -22311,7 +22410,7 @@
    "year": 2007,
    "year_to": 2007,
    "status": "ok",
-   "cover": "covers/100.jpg",
+   "cover": null,
    "source": "discogs",
    "wikipedia": [],
    "discogs": {
@@ -22355,7 +22454,8 @@
      "discogs_id": 619319,
      "namesake": false
     }
-   ]
+   ],
+   "cover_rid": 4615198
   }
  ]
 }

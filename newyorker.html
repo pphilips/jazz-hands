@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.deezer.com; connect-src 'self' https://musicbrainz.org https://pphilips.github.io; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Jazz Hands: who played with whom on 100 essential jazz albums</title>
 <meta name="claude:search" content="An interactive force-directed network of the musicians who played on The New Yorker's 100 Essential Jazz Albums list from 2008, with a shelf of album covers along the bottom. Leaders are ringed and sized by albums led; lines join players who shared an album. Flip through the covers to light up each lineup, search, zoom, drag, or tap a musician to see their albums.">
 <meta name="description" content="A network of the musicians on The New Yorker's 100 Essential Jazz Albums (2008), linked when they played on the same record.">
@@ -69,11 +70,13 @@
         <li><b>The shelf</b> below holds all 100 covers in recording order. Flip through them, or press play, to light up each lineup.</li>
       </ul>
       <p class="muted" id="stats"></p>
-      <p class="muted">Personnel comes from Wikipedia album pages, and from Discogs release credits where Wikipedia has none. Box sets with more than 30 players stay on the shelf but aren’t drawn. Covers come from Discogs. <a href="https://github.com/pphilips/jazz-hands">Data, code and the failures log</a>.</p>
+      <p class="muted"><a href="https://www.discogs.com/">Data provided by Discogs.</a> This site is not affiliated with, sponsored or endorsed by Discogs.</p>
+      <p class="muted">Personnel comes from Wikipedia album pages, and from Discogs release credits where Wikipedia has none. Box sets with more than 30 players stay on the shelf but aren’t drawn. Covers come from the <a href="https://coverartarchive.org/">Cover Art Archive</a>. <a href="https://github.com/pphilips/jazz-hands">Data, code and the failures log</a>.</p>
     </div>
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
+<script src="assets/shell.js?v=3"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

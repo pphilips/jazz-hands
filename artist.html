@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.deezer.com; connect-src 'self' https://musicbrainz.org https://pphilips.github.io; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Jazz Hands: follow the bandmates</title>
 <meta name="claude:search" content="An interactive jazz discovery graph that starts from one musician and grows outward. Players are linked when they share a record; tap a bandmate to pull in their records from Discogs, and a record list beside the graph ranks the records where the players you have explored meet. Like a record-store crawl through liner notes.">
 <meta name="description" content="Album discovery without the bullshit. Pick a jazz player you love, see everyone they played with, and the records where they meet.">
@@ -11,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/shell.css?v=4">
-<link rel="stylesheet" href="assets/artist.css?v=16">
+<link rel="stylesheet" href="assets/artist.css?v=17">
 </head>
 <body>
 <div class="viz-root artist-mode">
@@ -111,16 +112,13 @@
       </ul>
       <p class="muted" id="stats"></p>
       <p class="muted" id="source-note"></p>
-      <form id="token-form" class="token-form">
-        <label for="token">Discogs token <span class="muted">(optional: fills in covers the free sources miss; stays in this browser)</span></label>
-        <div class="token-row"><input id="token" type="password" autocomplete="off" placeholder="Paste a personal access token"><button type="submit">Save</button></div>
-      </form>
       <p class="muted">Data from the <a href="https://data.discogs.com/">Discogs data dumps</a> (CC0). <a href="https://github.com/pphilips/jazz-hands">Code and data</a>.</p>
+      <p class="muted"><a href="https://www.discogs.com/">Data provided by Discogs.</a> This site is not affiliated with, sponsored or endorsed by Discogs. Covers from the <a href="https://coverartarchive.org/">Cover Art Archive</a> and Deezer.</p>
     </div>
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/shell.js?v=2"></script>
-<script src="assets/artist.js?v=16"></script>
+<script src="assets/shell.js?v=3"></script>
+<script src="assets/artist.js?v=18"></script>
 </body>
 </html>

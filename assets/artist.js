@@ -102,10 +102,9 @@
   // 1. MusicBrainz, which links many albums to the exact Discogs master or
   //    release (about 45 records per request), then the Cover Art Archive.
   // 2. Deezer album search, kept only when title and artist both match.
-  // 3. A visitor's own Discogs token, if they saved one.
   // Results ("" = nothing found) are kept in this browser.
   const covers = new Map();
-  // jh:covers is the older token-only cache; its blanks don't count as "none".
+  // jh:covers is an older cache; its blanks don't count as "none".
   for (const [k, v] of Object.entries(store.get("jh:covers") || {})) if (v) covers.set(+k, v);
   for (const [k, v] of Object.entries(store.get("jh:covers2") || {})) if (v || !covers.has(+k)) covers.set(+k, v);
   let saveT = 0;
@@ -117,7 +116,7 @@
     if (rel) rel.thumb = url || null;
     for (const al of albums.values()) if (al.id === rid) al.thumb = url || null;
     if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
-      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" onerror="this.remove()">`);
+      if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" data-err="rm">`);
     });
   }
   const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
@@ -137,7 +136,7 @@
     return names.some((n) => fold(cleanName(n)).split(" ").some((w) => w.length > 2 && o.has(w)));
   };
 
-  const pending = new Set(), mbQ = [], dzQ = [], coverQ = [];
+  const pending = new Set(), mbQ = [], dzQ = [];
   let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
   function wantCover(rid, urgent) {
     if (covers.has(rid) || !releases.has(rid)) return;
@@ -215,40 +214,14 @@
       const hit = ((r && r.data) || []).find((h) => sameTitle(h.title, rel.title) && sameArtist(names, h.artist && h.artist.name));
       pending.delete(rid);
       if (hit && hit.cover_medium) setCover(rid, hit.cover_medium);
-      else if (live.token) { coverQ.push(rid); pumpCovers(); }
       else if (r) setCover(rid, "");
       await sleep(150);
     }
     dzBusy = false;
   }
 
-  // Last resort: a visitor's own Discogs token, about one record a second.
-  const live = {
-    token: store.get("jh:token") || "",
-    last: 0,
-    async get(path) {
-      const wait = this.last + 1100 - Date.now();
-      if (wait > 0) await sleep(wait);
-      this.last = Date.now();
-      const r = await fetch("https://api.discogs.com" + path, { headers: { Authorization: `Discogs token=${this.token}` } });
-      if (r.status === 429) { await sleep(20000); return this.get(path); }
-      if (!r.ok) throw new Error(`Discogs answered ${r.status}`);
-      return r.json();
-    },
-  };
-  let coverRunning = false;
-  async function pumpCovers() {
-    if (coverRunning) return;
-    coverRunning = true;
-    while (coverQ.length && live.token) {
-      const rid = coverQ.shift();
-      let url = "";
-      try { const rel = await live.get(`/releases/${rid}`); url = (rel.images && rel.images[0] && rel.images[0].uri150) || ""; }
-      catch (e) { if (/401|403/.test(e.message)) { toast("Discogs didn’t accept the token, so covers are off."); live.token = ""; } }
-      setCover(rid, url);
-    }
-    coverRunning = false;
-  }
+  // An older version kept a visitor's Discogs token here; clear any leftover.
+  try { localStorage.removeItem("jh:token"); } catch {}
 
   // --- Building the graph ---------------------------------------------------
   // explored: the players you follow, in the order you added them.
@@ -832,7 +805,8 @@
   const listenQ = (al) => `${al.artist.split(/,|&| and /)[0].trim()} ${al.title.replace(/\([^)]*\)|\[[^\]]*\]/g, " ")}`.replace(/\s+/g, " ").trim();
   const spotifyWeb = (al) => `https://open.spotify.com/search/${encodeURIComponent(listenQ(al))}`;
   const spotifyUrl = (al) => (touch ? `spotify:search:${encodeURIComponent(listenQ(al))}` : spotifyWeb(al));
-  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="#1ed760" stroke="none"/><path d="M5.6 7.6c3-1 6.4-.7 9 .8M6.1 10.3c2.4-.7 5.1-.5 7.2.7M6.6 12.8c1.9-.5 3.9-.3 5.5.6" stroke="#121212" stroke-width="1.5"/></svg>`;
+  // The official Spotify icon (Spotify design guidelines: unaltered, green on black or white, at least 21px).
+  const SPOTIFY_ICON = `<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1ed760" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`;
   const listen = (al) => {
     const q = encodeURIComponent(listenQ(al));
     return `<div class="listen-row"><a class="spotify-btn" href="${esc(spotifyUrl(al))}" ${touch ? "" : 'target="_blank" rel="noopener"'}>${SPOTIFY_ICON}Play on Spotify</a>
@@ -842,12 +816,8 @@
     const lead = al.leaders.map((id) => nodeCache.get("p" + id)).find(Boolean);
     const c = lead ? lead.group.color : "#555";
     const ph = `<span class="ph" style="--c:${c}"><span class="ph-t">${esc(al.title)}</span><span class="ph-a">${esc(al.artist)}</span></span>`;
-    if (al.sprite) {
-      const [sheet, i] = al.sprite, pc = (v) => (v * 100) / (SHEET - 1);
-      return `<span class="art ${cls}">${ph}<span class="sprite" style="background-image:url(covers/${sheet}.jpg);background-position:${pc(i % SHEET)}% ${pc(Math.floor(i / SHEET))}%"></span></span>`;
-    }
     wantCover(al.id, false);
-    return `<span class="art ${cls}" data-rid="${al.id}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+    return `<span class="art ${cls}" data-rid="${al.id}">${ph}${al.thumb ? `<img src="${esc(al.thumb)}" alt="" loading="lazy" data-err="rm">` : ""}</span>`;
   }
   const sortAlbums = (list) => list.sort((a, b) => b.met.length - a.met.length || b.pop - a.pop || (b.year || 0) - (a.year || 0));
 
@@ -1086,14 +1056,7 @@
   $("about-close").addEventListener("click", () => (about.hidden = true));
   about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
   $("source-note").textContent = `Records and credits come from the ${meta.source}: ${meta.records.toLocaleString()} records tagged jazz, and ${meta.players.toLocaleString()} players on two or more of them whom you can follow. Each player brings up to 120 records (the ones they led first, then the most reissued), and each lineup shows its leaders plus up to 8 sidemen.`;
-  $("token").value = live.token;
-  $("token-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    live.token = $("token").value.trim();
-    store.set("jh:token", live.token);
-    toast(live.token ? "Token saved in this browser. Covers will fill in as you look." : "Token cleared.");
-    if (live.token) renderRail();
-  });
+
 
   // Phone: the side column is a bottom sheet that is always there, at one of
   // three heights. Drag the grip (or the list's title, or a card's name) up or
@@ -1158,11 +1121,6 @@
   // A few doors in, across the eras, for an empty page.
   const PICKS = [[59405, "Mary Lou Williams"], [145256, "Thelonious Monk"], [200815, "Charles Mingus"], [29977, "Art Blakey"], [95088, "Ron Carter"], [255882, "Paul Motian"], [327519, "Ben Allison"], [530402, "Mary Halvorson"], [325243, "Ambrose Akinmusire"]];
   if (window.fillWall) fillWall($("wall"));
-  else {
-    const nums = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86);
-    for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
-    $("wall").innerHTML = nums.concat(nums.slice(0, 30)).map((i) => `<img src="covers/${String(i).padStart(3, "0")}.jpg" alt="" loading="lazy" decoding="async">`).join("");
-  }
   $("picks").innerHTML = PICKS.map(([id, nm]) => `<li><button type="button" data-pid="${id}">${esc(nm)}</button></li>`).join("");
   $("picks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => startFrom(+b.dataset.pid)));
   $("copy-link").addEventListener("click", async () => {

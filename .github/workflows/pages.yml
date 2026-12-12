@@ -26,10 +26,15 @@ jobs:
           mkdir -p /tmp/index
           tar xzf data-src/jazz-index-20261201.tgz -C /tmp/index
           python scraper/build_player_shards.py /tmp/index data/dump data-src/band-folds-20261201.json
+      - name: Point covers at the Cover Art Archive
+        # Covers are linked, not rehosted. Never fails the build.
+        run: |
+          pip install --quiet requests
+          python scraper/resolve_covers.py data data/dump || true
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html newyorker.html artist.html album.html assets data covers _site/ 2>/dev/null || true
+          cp -r index.html newyorker.html artist.html album.html assets data _site/ 2>/dev/null || true
           touch _site/.nojekyll
           du -sh _site
       - uses: actions/upload-pages-artifact@v3
