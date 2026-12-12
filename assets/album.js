@@ -261,7 +261,6 @@
     $("start").hidden = true;
     document.querySelector(".album-mode").classList.remove("is-start");
     $("now").hidden = false; $("next").hidden = false;
-    $("to-graph").href = `artist.html?p=${leadersOf(r).concat(via).slice(0, 1).map((p) => `${slug(nameOf(p))}.${p}`).join(",")}`;
     renderNow(r);
     renderDig();
     window.scrollTo({ top: 0 });
@@ -523,7 +522,6 @@
     document.title = "Jazz Hands: record to record";
     $("start").hidden = false; $("now").hidden = true; $("next").hidden = true; $("dig").hidden = true;
     document.querySelector(".album-mode").classList.add("is-start");
-    $("to-graph").href = "artist.html";
     if (!wallDone) { wallDone = true; if (window.fillWall) fillWall($("wall")); }
     await seedsP;
     const want = new URLSearchParams(location.search).get("list");

@@ -34,3 +34,9 @@
   .artist-mode .controls { grid-column: 1 / -1; grid-row: 2; }
   .artist-mode .trail-row { grid-row: 3; }
 }
+@media (max-width: 720px) {
+  /* Empty page: no search or undo in the header, so About joins the first row. */
+  .artist-mode.is-empty .top { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+  .artist-mode.is-empty .top-modes { grid-column: 3; }
+  .artist-mode.is-empty .controls { grid-column: 4; grid-row: 1; }
+}
