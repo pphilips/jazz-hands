@@ -1,0 +1,42 @@
+/* Shared across the home page, Records (album.html) and Players (artist.html). */
+.wall {
+  position: absolute; inset: -30% -20%; z-index: -1;
+  display: grid; grid-template-columns: repeat(auto-fill, 132px); gap: 10px; align-content: start;
+  transform: rotate(-9deg); pointer-events: none;
+  animation: wall-drift 120s linear infinite alternate;
+}
+.wall img { width: 132px; height: 132px; object-fit: cover; border-radius: 3px; display: block; box-shadow: 0 6px 14px rgba(0,0,0,.6); background: #2a241e; }
+@keyframes wall-drift { from { translate: 0 0; } to { translate: -120px -80px; } }
+@media (prefers-reduced-motion: reduce) { .wall { animation: none; } }
+@media (max-width: 720px) { .wall { grid-template-columns: repeat(auto-fill, 96px); gap: 8px; } .wall img { width: 96px; height: 96px; } }
+
+/* Records | Players switch */
+.modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #2a241e; flex: none; }
+.modes a { padding: 6px 12px; border-radius: 999px; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; color: #a89f92; }
+.modes a[aria-current="page"] { background: #f3ecdf; color: #1c1814; }
+.home-link { color: inherit; text-decoration: none; }
+@media (max-width: 720px) {
+  .modes a { padding: 6px 9px; font-size: 11px; letter-spacing: .05em; }
+
+}
+
+/* Graph page: the switch sits top right, on phones too. */
+.artist-mode .top-modes { grid-row: 1; grid-column: -2 / -1; justify-self: end; align-self: center; }
+@media (min-width: 721px) {
+  .artist-mode .top { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+  .artist-mode .top-modes { grid-column: 4; }
+}
+@media (max-width: 720px) {
+  /* Row 1: name + switch. Row 2: search, undo, about. Row 3: who you follow. */
+  .artist-mode .top { grid-template-columns: auto minmax(0, 1fr) !important; }
+  .artist-mode .brand h1 { grid-column: 1; grid-row: 1; }
+  .artist-mode .top-modes { grid-column: 2; grid-row: 1; }
+  .artist-mode .controls { grid-column: 1 / -1; grid-row: 2; }
+  .artist-mode .trail-row { grid-row: 3; }
+}
+@media (max-width: 720px) {
+  /* Empty page: no search or undo in the header, so About joins the first row. */
+  .artist-mode.is-empty .top { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+  .artist-mode.is-empty .top-modes { grid-column: 3; }
+  .artist-mode.is-empty .controls { grid-column: 4; grid-row: 1; }
+}

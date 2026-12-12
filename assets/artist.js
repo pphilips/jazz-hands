@@ -259,7 +259,9 @@
   const START = 327519;
   const saved = store.get("jh:explored");
   const fromUrl = (params.get("p") || "").split(",").map((t) => decodeURIComponent(t).trim()).filter(Boolean);
-  let explored = fromUrl.length ? [] : Array.isArray(saved) ? saved.slice(0, 30) : [START];
+  // ?new (the Players link in the header) opens the empty page with the start card.
+  const fresh = params.has("new") && !fromUrl.length;
+  let explored = fromUrl.length || fresh ? [] : Array.isArray(saved) ? saved.slice(0, 30) : [START];
   const slug = (name) => cleanName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   function syncUrl() {
     const q = explored.map((id) => `${slug(artists.get(id) ? artists.get(id).name : "")}.${id}`).join(",");
@@ -1144,7 +1146,7 @@
       }
       if (id && !explored.includes(id) && (await loadPlayer(id).catch(() => null))) explored.push(id);
     }
-    if (!explored.length && !fromUrl.length && !Array.isArray(saved)) { explored = [START]; if (!(await loadPlayer(START))) throw new Error("no start"); }
+    if (!explored.length && !fromUrl.length && !fresh && !Array.isArray(saved)) { explored = [START]; if (!(await loadPlayer(START))) throw new Error("no start"); }
   } catch (e) { caption.textContent = "Couldn’t load the starting player."; return; }
   rebuild();
   resize();
@@ -1155,7 +1157,8 @@
   $("surprise").addEventListener("click", lucky);
   // A few doors in, across the eras, for an empty page.
   const PICKS = [[59405, "Mary Lou Williams"], [145256, "Thelonious Monk"], [200815, "Charles Mingus"], [29977, "Art Blakey"], [95088, "Ron Carter"], [255882, "Paul Motian"], [327519, "Ben Allison"], [530402, "Mary Halvorson"], [325243, "Ambrose Akinmusire"]];
-  {
+  if (window.fillWall) fillWall($("wall"));
+  else {
     const nums = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86);
     for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
     $("wall").innerHTML = nums.concat(nums.slice(0, 30)).map((i) => `<img src="covers/${String(i).padStart(3, "0")}.jpg" alt="" loading="lazy" decoding="async">`).join("");
