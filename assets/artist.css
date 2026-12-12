@@ -113,7 +113,7 @@
 .listen-row { margin: 12px 0 0; }
 .spotify-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 12px;
-  border-radius: 999px; background: #121212; color: #fff; font-weight: 600; font-size: 14.5px; text-decoration: none;
+  border-radius: 999px; background: #000; color: #fff; font-weight: 600; font-size: 14.5px; text-decoration: none;
 }
 .spotify-btn .sp { width: 22px; height: 22px; }
 .listen-row .listen { margin-top: 8px; }
@@ -249,8 +249,7 @@
 .artist-mode .panel .linkish.dark { color: var(--shelf-ink); }
 .artist-mode .busy-bar { background: #2e2e33; }
 .artist-mode .busy-bar i { background: var(--shelf-ink); }
-.artist-mode .panel .spotify-btn { background: #1ed760; color: #0b0b0c; }
-.artist-mode .panel .spotify-btn .sp path { fill: #0b0b0c; } /* black icon on the green button, per Spotify's guidelines */
+.artist-mode .panel .spotify-btn { background: #000; color: #fff; box-shadow: 0 0 0 1px #3d352c; } /* green icon only on black */
 .artist-mode .panel .lineup .who .swatch, .artist-mode .panel .chip .swatch { box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
 .artist-mode .panel button:focus-visible, .artist-mode .panel a:focus-visible { outline-color: var(--shelf-ink); }
 .artist-mode .panel .hero { margin: 0 0 14px; max-width: 220px; }
