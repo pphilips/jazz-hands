@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz Hands: record to record</title>
+<meta name="description" content="Pick a jazz record, see who played on it, and hop to the records that share the most players with it.">
+<meta name="theme-color" content="#15120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/album.css?v=2">
+</head>
+<body class="album-page">
+<div class="album-mode">
+  <header class="ab-top">
+    <a class="brand" href="album.html"><h1>Jazz Hands</h1></a>
+    <nav class="modes" aria-label="Ways to browse">
+      <a href="album.html" aria-current="page">Records</a>
+      <a id="to-graph" href="artist.html">Players</a>
+    </nav>
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <span class="sr-only">Find an album or a player</span>
+      <input id="search" type="search" placeholder="Album or player" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <ul id="suggest" class="suggest" hidden></ul>
+    </label>
+  </header>
+
+  <nav id="dig" class="dig" aria-label="Records you have dug through" hidden>
+    <span class="dig-lbl">Your dig</span>
+    <ol id="dig-list"></ol>
+  </nav>
+
+  <main id="main">
+    <section id="start" class="start" hidden>
+      <div class="start-hero">
+        <h2>Pull a record.<br>Follow the band.</h2>
+        <p>Look up any record and see who played on it. Below it, the records that share the most players with it. Tap one and keep digging.</p>
+        <label class="search big">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+          <span class="sr-only">Look up an album or a player</span>
+          <input id="start-search" type="search" placeholder="Look up an album, or a player" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <ul id="start-suggest" class="suggest" hidden></ul>
+        </label>
+        <div class="start-actions">
+          <button id="surprise" type="button" class="pill">Surprise me</button>
+        </div>
+      </div>
+      <div class="crate">
+        <div class="seed-bar">
+          <span class="seed-lbl">Or dig in a list</span>
+          <div id="seeds" class="seeds" role="tablist"></div>
+          <button id="shuffle" type="button" class="pill ghost small">Shuffle</button>
+        </div>
+        <div class="divider"><span id="seed-name"></span><i id="seed-blurb"></i></div>
+        <div id="starts" class="bin"></div>
+      </div>
+    </section>
+
+    <section id="now" class="now" hidden></section>
+
+    <section id="next" class="next crate" hidden>
+      <div class="next-head">
+        <h3>Next in the crate</h3>
+        <label class="depth">
+          <span>Deep cuts</span>
+          <input id="depth" type="range" min="0" max="100" step="1" aria-label="Deep cuts to Ken Burns">
+          <span>Ken Burns</span>
+        </label>
+      </div>
+      <div id="next-body"></div>
+    </section>
+  </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <div class="sheet-head">
+        <div>
+          <h3 id="sheet-name"></h3>
+          <p id="sheet-sub"></p>
+        </div>
+        <button id="sheet-close" class="icon" type="button" aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <a id="sheet-graph" class="pill ghost" href="artist.html">Follow in the player graph</a>
+      <div id="sheet-body" class="crate sheet-crate"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="assets/album.js?v=2"></script>
+</body>
+</html>
