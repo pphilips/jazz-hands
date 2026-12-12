@@ -17,8 +17,20 @@
 .home-link { color: inherit; text-decoration: none; }
 @media (max-width: 720px) {
   .modes a { padding: 6px 9px; font-size: 11px; letter-spacing: .05em; }
-  /* On the crowded graph header, show only the way across to Records. */
-  .artist-mode .modes { padding: 0; background: none; }
-  .artist-mode .modes a[aria-current="page"] { display: none; }
-  .artist-mode .modes a { height: 34px; display: inline-flex; align-items: center; background: #2a241e; color: #f3ecdf; }
+
+}
+
+/* Graph page: the switch sits top right, on phones too. */
+.artist-mode .top-modes { grid-row: 1; grid-column: -2 / -1; justify-self: end; align-self: center; }
+@media (min-width: 721px) {
+  .artist-mode .top { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+  .artist-mode .top-modes { grid-column: 4; }
+}
+@media (max-width: 720px) {
+  /* Row 1: name + switch. Row 2: search, undo, about. Row 3: who you follow. */
+  .artist-mode .top { grid-template-columns: auto minmax(0, 1fr) !important; }
+  .artist-mode .brand h1 { grid-column: 1; grid-row: 1; }
+  .artist-mode .top-modes { grid-column: 2; grid-row: 1; }
+  .artist-mode .controls { grid-column: 1 / -1; grid-row: 2; }
+  .artist-mode .trail-row { grid-row: 3; }
 }

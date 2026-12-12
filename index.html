@@ -3,81 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jazz Hands: dig through jazz records by who played on them</title>
-<meta name="description" content="Pull a jazz record and follow the band to the next one, or start from a player and follow the bandmates.">
+<title>Jazz Hands: record to record</title>
+<meta name="description" content="Pick a jazz record, see who played on it, and hop to the records that share the most players with it.">
 <meta name="theme-color" content="#15120f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/shell.css?v=1">
-<style>
-  body.home { overflow: hidden auto; background: #15120f; color: #f3ecdf; }
-  .home-root { position: relative; isolation: isolate; overflow: hidden; min-height: 100dvh; display: grid; place-items: center; padding: calc(24px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
-  .home-root .wall { opacity: .55; }
-  .home-root::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse 60% 72% at 50% 50%, rgba(21,18,15,.96) 38%, rgba(21,18,15,.75) 68%, rgba(21,18,15,.35) 100%);
-  }
-  .home-hero { width: min(760px, 100%); text-align: center; }
-  .home-hero h1 { margin: 0; font: 700 clamp(54px, 13vw, 120px)/.86 var(--display); text-transform: uppercase; letter-spacing: -.005em; text-shadow: 0 6px 40px rgba(0,0,0,.8); }
-  .home-hero .tag { margin: 14px auto 0; max-width: 520px; font-size: 16px; color: #cfc5b5; text-shadow: 0 2px 16px rgba(0,0,0,.9); }
-  .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 30px 0 0; }
-  .door {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 20px 18px; text-align: left; text-decoration: none; color: inherit;
-    background: rgba(36,31,26,.88); border: 1px solid #4a4036; border-radius: 16px; backdrop-filter: blur(6px);
-    box-shadow: 0 20px 50px rgba(0,0,0,.55); transition: transform .15s ease, border-color .15s;
-  }
-  .door:hover, .door:focus-visible { transform: translateY(-3px); border-color: #f2a600; }
-  .door .k { font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #f2a600; }
-  .door h2 { margin: 0; font: 700 30px/1 var(--display); text-transform: uppercase; }
-  .door p { margin: 0; font-size: 14px; line-height: 1.4; color: #b9af9f; }
-  .door .go { margin-top: 6px; font-weight: 700; font-size: 14px; }
-  .lists { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-  .lists span { font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b3a894; margin-right: 4px; }
-  .lists a { height: 34px; display: inline-flex; align-items: center; padding: 0 13px; border-radius: 999px; background: rgba(28,24,20,.85); border: 1px solid #4a4036; color: #ece4d6; font-size: 13px; font-weight: 600; text-decoration: none; backdrop-filter: blur(4px); }
-  .lists a:hover { border-color: #f2a600; }
-  .foot { margin: 26px 0 0; font-size: 12.5px; color: #a59b8c; text-shadow: 0 1px 8px #000; }
-  .foot a { color: #b9af9f; }
-  @media (max-width: 600px) {
-    .doors { grid-template-columns: 1fr; gap: 10px; margin-top: 24px; }
-    .door { padding: 16px 16px 14px; }
-    .door h2 { font-size: 26px; }
-    .home-root::before { background: radial-gradient(ellipse 85% 60% at 50% 48%, rgba(21,18,15,.94) 40%, rgba(21,18,15,.62) 78%, rgba(21,18,15,.3) 100%); }
-  }
-</style>
+<link rel="stylesheet" href="assets/shell.css?v=2">
+<link rel="stylesheet" href="assets/album.css?v=3">
 </head>
-<body class="home">
-<div class="home-root">
-  <div id="wall" class="wall" aria-hidden="true"></div>
-  <main class="home-hero">
-    <h1>Jazz Hands</h1>
-    <p class="tag">Dig through jazz by who played on it. Every record leads to the next one through the band.</p>
-    <nav class="doors" aria-label="Ways in">
-      <a class="door" href="album.html">
-        <span class="k">Records</span>
-        <h2>Pull a record</h2>
-        <p>Look up any album and see who’s on it. Next in the crate: the records that share the most players with it.</p>
-        <span class="go">Start digging →</span>
-      </a>
-      <a class="door" href="artist.html">
-        <span class="k">Players</span>
-        <h2>Follow the bandmates</h2>
-        <p>Start from one player and watch the graph fill with everyone they recorded with. Tap a bandmate to pull in their records.</p>
-        <span class="go">Open the graph →</span>
-      </a>
+<body class="album-page">
+<div class="album-mode">
+  <header class="ab-top">
+    <a class="brand" href="index.html" title="Home"><h1>Jazz Hands</h1></a>
+    <nav class="modes" aria-label="Ways to browse">
+      <a href="index.html" aria-current="page">Records</a>
+      <a id="to-graph" href="artist.html">Players</a>
     </nav>
-    <div class="lists" id="lists"><span>Or start from a list</span></div>
-    <p class="foot">Records and credits from the Discogs data dump. Also: <a href="newyorker.html">the original New Yorker 100 graph</a>.</p>
+    <a id="start-over" class="start-over" href="index.html">Start over</a>
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <span class="sr-only">Find an album or a player</span>
+      <input id="search" type="search" placeholder="Album or player" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <ul id="suggest" class="suggest" hidden></ul>
+    </label>
+  </header>
+
+  <nav id="dig" class="dig" aria-label="Records you have dug through" hidden>
+    <span class="dig-lbl">Your dig</span>
+    <ol id="dig-list"></ol>
+  </nav>
+
+  <main id="main">
+    <section id="start" class="start" hidden>
+      <div class="start-stage">
+        <div id="wall" class="wall" aria-hidden="true"></div>
+        <div class="start-hero">
+          <h2>Pull a record.<br>Follow the band.</h2>
+          <p>Look up any album and see who played on it. Below it, the records that share the most players with it. Tap one and keep digging.</p>
+          <label class="search big">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+            <span class="sr-only">Look up an album or a player</span>
+            <input id="start-search" type="search" placeholder="Look up an album, or a player" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <ul id="start-suggest" class="suggest" hidden></ul>
+          </label>
+          <button id="surprise" type="button" class="pill">Surprise me</button>
+          <div class="start-lists">
+            <span>Or dig in a list</span>
+            <div id="seeds" class="seeds"></div>
+          </div>
+          <p class="start-foot">Records and credits from the Discogs data dump. Also: <a href="newyorker.html">the original New Yorker 100 graph</a>.</p>
+        </div>
+      </div>
+      <div id="crate" class="crate" hidden>
+        <div class="divider"><span id="seed-name"></span><i id="seed-blurb"></i><button id="shuffle" type="button" class="pill ghost small">Shuffle</button></div>
+        <div id="starts" class="bin"></div>
+      </div>
+    </section>
+
+    <section id="now" class="now" hidden></section>
+
+    <section id="next" class="next crate" hidden>
+      <div class="next-head">
+        <h3>Next in the crate</h3>
+        <label class="depth">
+          <span>Deep cuts</span>
+          <input id="depth" type="range" min="0" max="100" step="1" aria-label="Deep cuts to Ken Burns">
+          <span>Ken Burns</span>
+        </label>
+      </div>
+      <div id="next-body"></div>
+    </section>
   </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <div class="sheet-head">
+        <div>
+          <h3 id="sheet-name"></h3>
+          <p id="sheet-sub"></p>
+        </div>
+        <button id="sheet-close" class="icon" type="button" aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <a id="sheet-graph" class="pill ghost" href="artist.html">Follow in the player graph</a>
+      <div id="sheet-body" class="crate sheet-crate"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
 </div>
 <script src="assets/shell.js?v=1"></script>
-<script>
-  fillWall(document.getElementById("wall"));
-  fetch("data/seeds/index.json").then((r) => r.json()).then((ix) => {
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    document.getElementById("lists").insertAdjacentHTML("beforeend", ix.map((x) => `<a href="album.html?list=${encodeURIComponent(x.id)}">${esc(x.name)}</a>`).join(""));
-  }).catch(() => {});
-</script>
+<script src="assets/album.js?v=3"></script>
 </body>
 </html>
