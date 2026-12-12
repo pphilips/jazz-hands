@@ -29,7 +29,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html artist.html album.html assets data covers _site/ 2>/dev/null || true
+          cp -r index.html newyorker.html artist.html album.html assets data covers _site/ 2>/dev/null || true
           touch _site/.nojekyll
           du -sh _site
       - uses: actions/upload-pages-artifact@v3

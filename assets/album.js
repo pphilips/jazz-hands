@@ -487,33 +487,48 @@
     return seedId && loadSeed(seedId);
   }).catch(() => {});
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // The start screen offers the lists as buttons; picking one opens its crate
+  // below (shuffled), and ?list=<id> opens it straight away.
+  let crateOpen = false;
+  function drawSeedButtons() {
+    $("seeds").innerHTML = seedIndex.map((x) => `<button type="button" data-id="${esc(x.id)}" aria-pressed="${crateOpen && x.id === seedId}">${esc(x.name)}</button>`).join("");
+  }
   async function drawSeed(reshuffle) {
-    if (!seedId) return;
+    drawSeedButtons();
+    if (!seedId || !crateOpen) { $("crate").hidden = true; return; }
     const sd = await loadSeed(seedId).catch(() => null);
     if (!sd) return;
     if (reshuffle || !starts.length || starts.id !== seedId) { starts = shuffle(sd.albums.slice()); starts.id = seedId; }
-    $("seeds").innerHTML = seedIndex.length > 1 ? seedIndex.map((x) => `<button type="button" role="tab" data-id="${esc(x.id)}" aria-selected="${x.id === seedId}">${esc(x.name)}</button>`).join("") : "";
+    $("crate").hidden = false;
     $("seed-name").textContent = sd.name;
     $("seed-blurb").textContent = sd.blurb || `${sd.albums.length} records`;
     $("starts").innerHTML = starts.map(([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
         <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span></span>
         <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`).join("");
   }
+  async function openList(id) {
+    seedId = id; store.set("jh:seed", id); crateOpen = true;
+    try { history.replaceState(null, "", `?list=${encodeURIComponent(id)}${params.get("data") ? `&data=${params.get("data")}` : ""}`); } catch {}
+    await drawSeed(true);
+    $("crate").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   $("seeds").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-id]");
-    if (!b || b.dataset.id === seedId) return;
-    seedId = b.dataset.id; store.set("jh:seed", seedId);
-    drawSeed(true);
+    if (b) openList(b.dataset.id);
   });
   $("shuffle").addEventListener("click", () => drawSeed(true));
+  let wallDone = false;
   async function renderStart() {
     current = null;
     document.title = "Jazz Hands: record to record";
     $("start").hidden = false; $("now").hidden = true; $("next").hidden = true; $("dig").hidden = true;
     document.querySelector(".album-mode").classList.add("is-start");
     $("to-graph").href = "artist.html";
+    if (!wallDone) { wallDone = true; if (window.fillWall) fillWall($("wall")); }
     await seedsP;
-    await drawSeed(false);
+    const want = new URLSearchParams(location.search).get("list");
+    if (want && seedIndex.some((x) => x.id === want)) await openList(want);
+    else { crateOpen = false; await drawSeed(false); }
   }
   $("starts").addEventListener("click", (e) => {
     const b = e.target.closest("button.cover[data-i]");

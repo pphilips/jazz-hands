@@ -28,9 +28,6 @@ body.album-page.sheet-open { overflow: hidden; }
 }
 .ab-top .brand { text-decoration: none; flex: none; }
 .ab-top h1 { margin: 0; font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
-.modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--raise); flex: none; }
-.modes a { padding: 6px 12px; border-radius: 999px; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; text-decoration: none; color: var(--ink-2); }
-.modes a[aria-current="page"] { background: var(--ink); color: #1c1814; }
 .album-mode .search { position: relative; margin-left: auto; display: flex; align-items: center; width: min(320px, 40vw); }
 .album-mode .search svg { position: absolute; left: 11px; width: 16px; height: 16px; fill: none; stroke: var(--ink-2); stroke-width: 2; }
 .album-mode .search input {
@@ -211,3 +208,40 @@ body.album-page.sheet-open { overflow: hidden; }
 /* The start screen has its own big search box. */
 .is-start .ab-top .search { display: none; }
 @media (max-width: 720px) { .is-start .crate .divider { top: 52px; } }
+
+/* Start screen (Dec 12, third pass): mirrors the player graph's empty page,
+   search and lists over the drifting wall of sleeves. */
+.start-over { flex: none; height: 32px; display: inline-flex; align-items: center; padding: 0 13px; border-radius: 999px; background: var(--raise); border: 1px solid #3d352c; font-size: 13px; font-weight: 600; text-decoration: none; }
+.is-start .start-over { display: none; }
+.start-stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: calc(100dvh - 57px); display: grid; place-items: center; padding: 28px 16px 36px;
+}
+.start-stage .wall { opacity: .5; }
+.start-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(21,18,15,.95) 32%, rgba(21,18,15,.72) 66%, rgba(21,18,15,.35) 100%);
+}
+.start-stage .start-hero { max-width: 600px; margin: 0; padding: 0; text-align: center; }
+.start-stage .start-hero h2 { font-size: clamp(38px, 8vw, 64px); text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+.start-stage .start-hero p { margin: 12px auto 0; color: #cfc5b5; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
+.start-stage .search.big { margin: 22px auto 0; text-align: left; }
+.start-stage .search.big input { background: rgba(36,31,26,.92); backdrop-filter: blur(4px); }
+.start-stage #surprise { margin-top: 14px; }
+.start-lists { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.start-lists > span { font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b3a894; }
+.start-lists .seeds { flex-wrap: wrap; justify-content: center; overflow: visible; }
+.start-lists .seeds button { background: rgba(28,24,20,.85); border-color: #4a4036; color: #ece4d6; backdrop-filter: blur(4px); height: 34px; }
+.start-lists .seeds button[aria-pressed="true"] { background: var(--ink); color: #1c1814; border-color: var(--ink); }
+#crate { padding-top: 6px; scroll-margin-top: 57px; }
+#crate .divider { align-items: center; }
+#crate .divider .pill.small { margin-left: auto; }
+@media (max-width: 720px) {
+  .start-stage { min-height: calc(100dvh - 52px); padding: 22px 12px 30px; }
+  .start-stage::before { background: radial-gradient(ellipse 85% 58% at 50% 46%, rgba(21,18,15,.94) 40%, rgba(21,18,15,.62) 78%, rgba(21,18,15,.3) 100%); }
+  .ab-top .start-over { margin-left: auto; }
+  .ab-top .start-over + .search { order: 3; }
+  .is-start .modes { margin-left: auto; }
+  #crate { scroll-margin-top: 52px; }
+}
+.album-mode .search svg { z-index: 1; pointer-events: none; }
