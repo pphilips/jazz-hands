@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/artist.css?v=13">
+<link rel="stylesheet" href="assets/artist.css?v=14">
 </head>
 <body>
 <div class="viz-root artist-mode">
@@ -43,11 +43,13 @@
   </header>
 
   <main id="stage" aria-label="Record and musician network">
+    <div id="glow" class="glow" aria-hidden="true"></div>
     <canvas id="graph" role="img" aria-label="Network of musicians linked by shared records"></canvas>
     <div id="tooltip" class="tooltip" hidden></div>
     <p id="hint" class="hint">Drag · zoom · tap a player</p>
     <div id="toast" class="toast" hidden></div>
     <div id="start" class="start" hidden>
+      <div id="wall" class="wall" aria-hidden="true"></div>
       <div class="start-hero">
         <h2>Follow the bandmates</h2>
         <p>Pick a player. The graph fills with everyone they’ve recorded with; tap a bandmate to pull in their records, and the list shows where your players meet.</p>
@@ -82,6 +84,7 @@
         <div class="rail-nav">
           <button id="layout" type="button" class="sort" aria-pressed="false" title="Place players by the year of their first record">Timeline</button>
           <button id="sort" type="button" class="sort">By year</button>
+          <button id="view" type="button" class="sort view-btn" aria-pressed="true" title="Show the records as a crate of covers or as a list" aria-label="Crate of covers"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg></button>
         </div>
       </div>
       <div id="caption" class="caption" aria-live="polite"></div>
@@ -115,6 +118,6 @@
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/artist.js?v=13"></script>
+<script src="assets/artist.js?v=14"></script>
 </body>
 </html>

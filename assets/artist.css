@@ -393,3 +393,137 @@ body:has(.artist-mode) { background: #111113; color-scheme: dark; }
 }
 .artist-mode .start-search input { width: 100%; height: 44px; }
 .artist-mode.is-empty .controls .search { display: none; }
+
+/* ==========================================================================
+   Record shop (Dec 12, second pass). Warm late-night palette, a wall of
+   sleeves on the start screen, the record list as a crate of covers with
+   divider cards, and a soft wash of the top records' covers behind the graph.
+   Covers stay out of the graph itself.
+   ========================================================================== */
+body:has(.artist-mode) { background: #15120f; }
+.artist-mode {
+  --floor: #15120f;
+  --card: #241f1a;
+  --ink: #f3ecdf;
+  --ink-2: #a89f92;
+  --line: #322b24;
+  --shelf: #1c1814;
+  --shelf-ink: #f3ecdf;
+  --shelf-ink-2: #a89f92;
+  --raise: #2a241e;
+  --raise-2: #352e26;
+  --sticker: #f2a600;
+}
+.artist-mode h1 { letter-spacing: .01em; }
+.artist-mode .trail .tchip.on { box-shadow: 0 0 0 2px var(--sticker); }
+.artist-mode .covers .row:hover, .artist-mode .covers .sp-mini:hover { background: var(--raise); }
+.artist-mode .covers .cover[aria-current="true"] { background: var(--raise-2); }
+.artist-mode .caption { border-bottom-color: var(--line); }
+.artist-mode .next-chip { background: var(--raise); border-color: #3d352c; }
+.artist-mode .rail-nav button { border-color: #3d352c; }
+.artist-mode .panel .back { background: rgba(28,24,20,.96); border-bottom-color: var(--line); }
+.artist-mode .panel .chip { background: var(--raise); border-color: #3d352c; }
+.artist-mode .panel .meet-note { background: var(--raise); }
+.artist-mode .lineup li { border-bottom-color: var(--line); }
+.artist-mode .figs, .artist-mode .figs div + div { border-color: var(--line); }
+.artist-mode .panel .album:hover, .artist-mode .panel .album[aria-pressed="true"], .artist-mode .panel .sp-mini:hover { background: var(--raise); }
+.artist-mode .top .legend button { background: rgba(42,36,30,.82); color: #ddd4c6; }
+.artist-mode .hint { color: #7a7166; }
+
+/* Cover glow behind the graph. */
+.glow { position: absolute; inset: -10%; z-index: 0; pointer-events: none; opacity: .3; filter: blur(70px) saturate(1.25); }
+.glow .g { position: absolute; width: 42%; aspect-ratio: 1; }
+.glow .g .art { border-radius: 50%; box-shadow: none; }
+.glow .g .ph-t, .glow .g .ph-a { display: none; }
+.glow .g0 { left: 4%; top: 2%; } .glow .g1 { right: 6%; top: 10%; }
+.glow .g2 { left: 18%; bottom: 0; } .glow .g3 { right: 0; bottom: 6%; width: 34%; }
+#graph { z-index: 1; }
+.artist-mode.is-empty .glow { display: none; }
+@media (max-width: 720px) { .glow { opacity: .34; filter: blur(48px) saturate(1.25); } .glow .g { width: 70%; } }
+
+/* The crate. */
+.view-btn { width: 32px; padding: 0 !important; display: inline-grid; place-items: center; }
+.view-btn svg { width: 15px; height: 15px; }
+.view-btn[aria-pressed="false"] svg { opacity: .55; }
+.artist-mode .covers.crate { padding: 0 14px calc(16px + env(safe-area-inset-bottom)); }
+.covers.crate .divider {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 8px;
+  margin: 0 -14px; padding: 12px 18px 8px; background: linear-gradient(var(--shelf) 75%, rgba(28,24,20,0));
+}
+.covers.crate .divider span {
+  font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .08em;
+  color: #1c1814; background: #d9cdb6; padding: 5px 9px 4px; border-radius: 4px 4px 0 0;
+  box-shadow: 0 2px 0 #b8a98e;
+}
+.covers.crate .divider i { font: 500 11.5px/1 var(--text); font-style: normal; color: var(--shelf-ink-2); }
+.covers.crate .bin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 4px 0 10px; }
+.covers.crate .tile { position: relative; }
+.covers.crate .cover {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; min-height: 0;
+  padding: 0; border: 0; background: none; text-align: left; color: var(--shelf-ink);
+}
+.covers.crate .tileart { width: 100%; border-radius: 3px; box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04); transition: transform .15s ease; }
+.covers.crate .tileart .ph-t { font-size: 10.5px; }
+.covers.crate .tileart .ph-a { font-size: 8.5px; }
+.covers.crate .cover:hover .tileart { transform: translateY(-3px) rotate(-.6deg); }
+.covers.crate .cover[aria-current="true"] { background: none; }
+.covers.crate .cover[aria-current="true"] .tileart { box-shadow: 0 0 0 2px var(--sticker), 0 10px 20px rgba(0,0,0,.6); }
+.covers.crate .t { margin-top: 7px; font-weight: 600; font-size: 12px; line-height: 1.25; -webkit-line-clamp: 2; }
+.covers.crate .a { margin-top: 2px; font-size: 11px; color: var(--shelf-ink-2); }
+/* Price-sticker count, slapped on the sleeve. */
+.covers.crate .meet {
+  position: absolute; top: -6px; left: -6px; right: auto; z-index: 1; transform: rotate(-8deg);
+  min-width: 24px; height: 24px; border-radius: 50%; font: 700 12px/24px var(--text);
+  background: var(--sticker); color: #1c1814; box-shadow: 0 2px 6px rgba(0,0,0,.45);
+}
+.covers.crate .sp-mini {
+  position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; z-index: 1;
+  background: rgba(10,10,10,.55); backdrop-filter: blur(4px); opacity: 0; transition: opacity .15s;
+}
+.covers.crate .sp-mini .sp { width: 20px; height: 20px; }
+.covers.crate .tile:hover .sp-mini, .covers.crate .sp-mini:focus-visible { opacity: 1; }
+@media (hover: none) { .covers.crate .sp-mini { opacity: 1; width: 28px; height: 28px; } }
+.covers.crate.has-current .cover { opacity: 1; }
+
+/* The wall of sleeves behind the start screen. */
+.wall {
+  position: absolute; inset: -30% -20%; z-index: -1; display: none;
+  grid-template-columns: repeat(auto-fill, 132px); gap: 10px; align-content: start;
+  transform: rotate(-9deg); pointer-events: none;
+  animation: wall-drift 120s linear infinite alternate;
+}
+.wall img { width: 132px; height: 132px; object-fit: cover; border-radius: 3px; display: block; box-shadow: 0 6px 14px rgba(0,0,0,.6); }
+@keyframes wall-drift { from { translate: 0 0; } to { translate: -120px -80px; } }
+@media (prefers-reduced-motion: reduce) { .wall { animation: none; } }
+.artist-mode.is-empty .start { isolation: isolate; overflow: hidden auto; background: var(--floor); }
+.artist-mode.is-empty .wall { display: grid; opacity: .5; }
+.artist-mode.is-empty .start::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 46% 58% at 50% 50%, rgba(21,18,15,.96) 30%, rgba(21,18,15,.72) 65%, rgba(21,18,15,.35) 100%);
+}
+.artist-mode.is-empty .start-hero h2 { text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+.artist-mode.is-empty .start-picks span { color: #b3a894; }
+.artist-mode.is-empty .start-picks button { background: rgba(28,24,20,.85); border-color: #4a4036; backdrop-filter: blur(4px); color: #ece4d6; }
+@media (max-width: 720px) {
+  .wall { grid-template-columns: repeat(auto-fill, 96px); gap: 8px; }
+  .wall img { width: 96px; height: 96px; }
+  .artist-mode.is-empty .start::before { background: radial-gradient(ellipse 80% 55% at 50% 45%, rgba(21,18,15,.94) 35%, rgba(21,18,15,.6) 75%, rgba(21,18,15,.3) 100%); }
+  .artist-mode .covers.crate { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
+  .covers.crate .divider { margin: 0 -12px; padding: 10px 14px 8px; }
+}
+
+/* Albums first: on desktop the crate gets a real share of the page. */
+@media (min-width: 721px) {
+  .artist-mode { grid-template-columns: minmax(0, 1fr) clamp(380px, 42vw, 680px); }
+  .artist-mode .top .legend { right: calc(clamp(380px, 42vw, 680px) + 20px); }
+  .covers.crate .bin { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 18px 14px; }
+  .artist-mode .covers.crate { padding: 0 18px 18px; }
+  .covers.crate .divider { margin: 0 -18px; padding: 14px 18px 10px; }
+}
+.covers.crate .tileart .ph { padding: 26px 9px 9px; }
+.artist-mode.is-empty .wall { opacity: .42; }
+.artist-mode.is-empty .start::before { background: radial-gradient(ellipse 42% 62% at 50% 50%, rgba(21,18,15,.97) 45%, rgba(21,18,15,.78) 72%, rgba(21,18,15,.4) 100%); }
+.artist-mode.is-empty .start-hero p { color: #cfc6b8; text-shadow: 0 1px 12px rgba(0,0,0,.9); }
+@media (max-width: 720px) {
+  .artist-mode.is-empty .start::before { background: linear-gradient(rgba(21,18,15,.55), rgba(21,18,15,.92) 18%, rgba(21,18,15,.92) 78%, rgba(21,18,15,.6)); }
+}

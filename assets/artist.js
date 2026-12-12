@@ -23,7 +23,7 @@
     { key: "Other", label: "Other", color: "#8c8c94" },
   ];
   // The page is dark: dots sit on a near-black floor, names in off-white.
-  const FLOOR = "#111113", INK = "#f4f4f2";
+  const FLOOR = "#15120f", INK = "#f3ecdf";
   const G = Object.fromEntries(GROUPS.map((g) => [g.key, g]));
   // First match wins; specific "bass ..." horns are tested before Bass.
   const FAMILY_RX = [
@@ -576,8 +576,8 @@
       placed.push(box);
       const y = below ? n.y + r + 2 / k : n.y - r - 2 / k - (n.explored ? 2 / k : 0);
       ctx.textBaseline = below ? "top" : "bottom";
-      ctx.lineWidth = 3 / k; ctx.strokeStyle = "rgba(17,17,19,0.92)"; ctx.strokeText(short, n.x, y);
-      ctx.fillStyle = isAlbum ? "#c8c8ce" : n.explored ? INK : "#dcdce0"; ctx.fillText(short, n.x, y);
+      ctx.lineWidth = 3 / k; ctx.strokeStyle = "rgba(21,18,15,0.9)"; ctx.strokeText(short, n.x, y);
+      ctx.fillStyle = isAlbum ? "#cfc6b8" : n.explored ? INK : "#e2dbcf"; ctx.fillText(short, n.x, y);
     }
   }
 
@@ -925,6 +925,23 @@
     const shared = railList.filter((a) => a.met.length > 1).length;
     railTitle.innerHTML = `Records · <b>${railList.length}</b>${shared ? ` · ${shared} shared` : ""}`;
     $("sort").textContent = sortBy === "met" ? "By year" : "Most shared";
+    coversEl.classList.toggle("crate", crate);
+    renderGlow();
+    if (crate) {
+      // The crate: covers in a bin, with divider cards like a record shop.
+      const sp = (a) => `<a class="sp-mini" href="${esc(spotifyUrl(a))}" ${touch ? "" : 'target="_blank" rel="noopener"'} aria-label="Play ${esc(a.title)} on Spotify" title="Play on Spotify">${SPOTIFY_ICON}</a>`;
+      const tile = (a) => `<div class="tile"><button type="button" class="cover" data-key="${esc(a.key)}">${coverHTML(a, "tileart")}${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}<span class="t">${esc(a.title)}</span><span class="a">${esc(a.artist)} · ${a.year || "?"}</span></button>${sp(a)}</div>`;
+      const groups = [];
+      for (const a of railList) {
+        const label = sortBy === "met" ? (a.met.length > 1 ? "Where your players meet" : explored.length > 1 ? "The rest of the bin" : "In the bin") : a.year ? `${Math.floor(a.year / 10) * 10}s` : "Year unknown";
+        if (!groups.length || groups[groups.length - 1][0] !== label) groups.push([label, []]);
+        groups[groups.length - 1][1].push(a);
+      }
+      coversEl.innerHTML = groups.map(([label, list]) => `<div class="divider"><span>${esc(label)}</span><i>${list.length}</i></div><div class="bin">${list.map(tile).join("")}</div>`).join("");
+      coversEl.querySelectorAll(".cover").forEach((b) => b.addEventListener("click", () => select(nodeCache.get(b.dataset.key))));
+      updateRailState();
+      return;
+    }
     coversEl.innerHTML = railList.map((a) => `
       <div class="row"><button type="button" class="cover" data-key="${esc(a.key)}">
         ${coverHTML(a, "rowart")}<span class="txt"><span class="t">${esc(a.title)}</span><span class="a">${esc(a.artist)} · ${a.year || "?"}</span></span>${a.met.length > 1 ? `<span class="meet" title="${a.met.length} players you follow">${a.met.length}</span>` : ""}
@@ -970,6 +987,22 @@
     orient(); sim.alpha(0.8).restart();
     setTimeout(() => zoomToFit(700), 1300);
   });
+  let crate = store.get("jh:crate") !== false;
+  const viewBtn = $("view");
+  const setViewBtn = () => { viewBtn.setAttribute("aria-pressed", String(crate)); viewBtn.setAttribute("aria-label", crate ? "Show as a list" : "Show as a crate of covers"); };
+  setViewBtn();
+  viewBtn.addEventListener("click", () => { crate = !crate; store.set("jh:crate", crate); setViewBtn(); renderRail(); coversEl.scrollTop = 0; });
+  // A soft wash of the top records' covers behind the graph: the shop's
+  // light, not a picture. Placeholders tint it by instrument until covers load.
+  const glowEl = $("glow");
+  let glowKeys = "";
+  function renderGlow() {
+    const top = [...albums.values()].sort((a, b) => b.met.length - a.met.length || b.pop - a.pop).slice(0, 4);
+    const keys = top.map((a) => a.key).join("|");
+    if (keys === glowKeys) return;
+    glowKeys = keys;
+    glowEl.innerHTML = top.map((a, i) => `<span class="g g${i}">${coverHTML(a)}</span>`).join("");
+  }
   $("sort").addEventListener("click", () => { sortBy = sortBy === "met" ? "year" : "met"; renderRail(); coversEl.scrollTop = 0; });
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, select, textarea")) return;
@@ -1122,6 +1155,11 @@
   $("surprise").addEventListener("click", lucky);
   // A few doors in, across the eras, for an empty page.
   const PICKS = [[59405, "Mary Lou Williams"], [145256, "Thelonious Monk"], [200815, "Charles Mingus"], [29977, "Art Blakey"], [95088, "Ron Carter"], [255882, "Paul Motian"], [327519, "Ben Allison"], [530402, "Mary Halvorson"], [325243, "Ambrose Akinmusire"]];
+  {
+    const nums = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86);
+    for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
+    $("wall").innerHTML = nums.concat(nums.slice(0, 30)).map((i) => `<img src="covers/${String(i).padStart(3, "0")}.jpg" alt="" loading="lazy" decoding="async">`).join("");
+  }
   $("picks").innerHTML = PICKS.map(([id, nm]) => `<li><button type="button" data-pid="${id}">${esc(nm)}</button></li>`).join("");
   $("picks").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => startFrom(+b.dataset.pid)));
   $("copy-link").addEventListener("click", async () => {
