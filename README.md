@@ -1,60 +1,141 @@
 # Jazz Hands
 
-Who played with whom on The New Yorker's
-[100 Essential Jazz Albums](https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums)
-(David Remnick and Richard Brody, 2008).
+**Album discovery. Without the bullshit.**
 
-A force-directed graph of the musicians on those records. Two players are
-linked when they share an album. Dots are colored by instrument family, and
-leaders are ringed and sized by how many list albums they led. Musicians drift
-along a timeline by the median year of their albums, over bands for each era.
-The dark shelf at the bottom holds every album cover; tap one (or press Play)
-to light up its lineup.
+Pick a jazz record you love, or grab one from a list, then see the other times
+those players recorded together. Live at
+**https://pphilips.github.io/jazz-hands/**.
 
-## Run it
+## How it started
 
-It's a static page with no build step. Serve the repo root:
+Jazz Hands began as a D3 data-visualization exercise: a force graph of who
+played with whom on The New Yorker's
+[100 Essential Jazz Albums](https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums).
+That graph is still here (`newyorker.html`). Somewhere along the way it turned
+into a tool for finding records. The graphs are a fun and dorky way to get
+there, but the point is the next album you'll love.
+
+## What's on the site
+
+**Records** (`index.html`, the home page). You hold one record at a time:
+cover, lineup, and links to play it. Below it, *Where the band went* shows
+records under other leaders with players from this one, then more from the
+same leader. The *Deep cuts ↔ Ken Burns* slider sets whether the next
+records lean obscure or canonical (by how often they've been reissued). Search
+finds any album or player. Each step is kept in a "Your dig" trail.
+
+The start screen offers shuffled crates to dig from:
+
+- The New Yorker's 100 Essential Jazz Albums (2008)
+- Nate Chinen, *Playing Changes*
+- Jazz Critics Poll (NPR)
+- KMHD Portland, WWOZ New Orleans, KCCK Iowa, JAZZ.FM91 Toronto, KUVO Denver
+
+**Players** (`artist.html`). A bandmate graph that starts from any musician.
+Players are linked when they share a record; tap a bandmate to pull in their
+records, and a list beside the graph ranks the records where the players
+you've explored meet.
+
+**The original graph** (`newyorker.html`). Who played with whom on the New
+Yorker 100, as a force-directed timeline. This is where the project started.
+
+`album.html` just redirects to the home page so old links keep working.
+
+## Where the data comes from
+
+- **Records and credits:** the [Discogs monthly data dumps](https://data.discogs.com/)
+  (CC0). `scraper/dump_index_par.py` cuts the releases dump down to jazz and
+  writes a compact index, committed as `data-src/jazz-index-YYYYMMDD.tgz`.
+  The Pages Action unpacks it and runs `scraper/build_player_shards.py` to
+  write ~8,000 small per-player files (`data/dump/`, about 600 MB, not
+  committed).
+- **Bands named after a member** ("Art Blakey & The Jazz Messengers") are
+  folded into that member by `scraper/band_folds.py`, from the Discogs
+  artists dump (`data-src/band-folds-*.json`).
+- **Seed crates:** `scraper/seeds/*.tsv` hold the source lists;
+  `scraper/seed_lists.py` matches them to Discogs records and writes
+  `data/seeds/`. See [`data/seeds/README.md`](data/seeds/README.md).
+- **Covers** are linked, never committed or rehosted. During the Pages build,
+  `scraper/resolve_covers.py` points each record at a Deezer or Cover Art
+  Archive image (found via MusicBrainz) and caches the results between
+  builds. Records it can't place are looked up by the page.
+- **Spotify buttons** ask MusicBrainz for the album's Spotify link when a
+  record opens, and fall back to a Spotify search.
+- **New Yorker 100 personnel** (`data/albums.json`, `data/musicians.json`)
+  came from Wikipedia Personnel sections, with Discogs release credits where
+  Wikipedia had none (`scraper/build.py`). Anything that couldn't be matched
+  is logged in `data/failures.json`.
+
+## Run it locally
+
+The pages are static. Serve the repo root:
 
 ```sh
 python3 -m http.server
 # open http://localhost:8000
 ```
 
-GitHub Pages serves the same files from the repo root.
-
-## Data
-
-- `data/albums.json` holds the 100 albums with personnel (94 have a lineup), source and cover.
-- `data/musicians.json` holds 1,126 musicians with instruments, albums and leader counts.
-- `data/failures.json` logs everything the scraper couldn't match, so nothing is dropped silently.
-- Covers are not stored in the repo. The Pages build (`scraper/resolve_covers.py`) links each record to its Cover Art Archive image via MusicBrainz; the page looks up the rest (MusicBrainz, then Deezer).
-
-Box sets with more than 30 players are kept in the data and on the shelf,
-but left out of the graph.
-
-## Scraper
-
-Python 3 with `requests` and `beautifulsoup4`.
+The Records and Players modes need the per-player files. Build them once
+from the committed index:
 
 ```sh
-pip install requests beautifulsoup4
-DISCOGS_TOKEN=... python3 scraper/build.py
+mkdir -p /tmp/index
+tar xzf data-src/jazz-index-20261201.tgz -C /tmp/index
+python3 scraper/build_player_shards.py /tmp/index data/dump data-src/band-folds-20261201.json
+```
+
+Optionally prefill covers (otherwise the page looks them up):
+
+```sh
+pip install requests
+python3 scraper/resolve_covers.py data data/dump .covers-cache/covers.json
+```
+
+Tests:
+
+```sh
+pip install requests beautifulsoup4 pytest
 python3 -m pytest tests
 ```
 
-1. `scraper/newyorker.py` parses the list (artist, title, first recording year).
-2. `scraper/wikipedia.py` finds each album's Wikipedia page and parses its
-   Personnel section.
-3. `scraper/discogs.py` fills in from Discogs release credits. Wikipedia wins
-   where both exist.
-4. `scraper/normalize.py` handles name variants and instrument families.
-5. `scraper/overrides.json` pins a few page matches by hand. Each one carries a
-   note saying why.
+### Refreshing the data
 
-Wikipedia responses are cached in `.cache/` (not committed).
-`--wiki-cache-only` rebuilds from that cache without new requests. See
-`python3 scraper/build.py --help` for the other flags.
+1. Download a new `releases.xml.gz` (and `artists.xml.gz`) from the Discogs dumps.
+2. `python3 scraper/dump_index_par.py releases.xml.gz OUT_DIR`, then tar
+   `OUT_DIR` into `data-src/jazz-index-YYYYMMDD.tgz`.
+3. `python3 scraper/band_folds.py artists.xml.gz OUT_DIR/players.json data-src/band-folds-YYYYMMDD.json`
+4. Re-run `scraper/seed_lists.py` against the new index and shards.
+5. Update the file names in `.github/workflows/pages.yml`.
+
+## Deploy
+
+Every push to `master` runs `.github/workflows/pages.yml`, which builds the
+player files and covers and deploys to GitHub Pages (source: GitHub Actions).
+
+## Layout
+
+```
+index.html        Records mode (home)
+artist.html       Players mode (bandmate graph)
+newyorker.html    The original New Yorker 100 graph
+assets/           JS, CSS, icons, vendored D3 v7
+data/             New Yorker 100 data, seed crates (data/dump/ is built, not committed)
+data-src/         Discogs dump index and band folds
+scraper/          Python build scripts
+tests/            Parser tests
+```
 
 ## Analytics
 
-The site counts page views with [GoatCounter](https://www.goatcounter.com/), a privacy-friendly service that sets no cookies and collects no personal data. Stats are at jazzhands.goatcounter.com.
+Page views are counted with [GoatCounter](https://www.goatcounter.com/),
+which sets no cookies and collects no personal data.
+
+## Credits
+
+[Data provided by Discogs](https://www.discogs.com/). This site is not
+affiliated with, sponsored or endorsed by Discogs. Album links via
+[MusicBrainz](https://musicbrainz.org/); covers from the
+[Cover Art Archive](https://coverartarchive.org/) and Deezer. Graphs drawn with
+[D3](https://d3js.org/). The original list is David Remnick and Richard Brody's
+[100 Essential Jazz Albums](https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums)
+(The New Yorker, 2008).
