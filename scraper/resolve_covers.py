@@ -1,4 +1,8 @@
-"""Point the site's covers at the Cover Art Archive instead of rehosting images.
+"""Point the site's covers at hosted cover images instead of rehosting them.
+
+Deezer's image CDN first (fast for visitors; Deezer's API is non-commercial
+only, so set COVERS_DEEZER=0 if the site ever carries ads or affiliate links),
+then the Cover Art Archive (MusicBrainz's free cover database).
 
 Runs in the Pages build. For every record in data/albums.json (via cover_rid)
 and data/seeds/*.json (via rid), asks MusicBrainz which release or release
@@ -20,6 +24,7 @@ Usage: python resolve_covers.py SITE_DATA_DIR [DUMP_DIR] [CACHE_JSON]
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -141,6 +146,54 @@ def search_release_groups(session: requests.Session, artist: str, title: str) ->
     return []
 
 
+DZ_STOP = re.compile(r"\b(the|and|a|remaster(ed)?|deluxe|edition|expanded|version|mono|stereo)\b")
+
+
+def dz_fold(s: str) -> str:
+    """Same folding as the page's own Deezer check (assets/album.js)."""
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = DZ_STOP.sub(" ", re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", s))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
+def same_title(a: str, b: str) -> bool:
+    a, b = dz_fold(a), dz_fold(b)
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    x, y = set(a.split()), set(b.split())
+    return len(x & y) / len(x | y) >= 0.6
+
+
+def same_artist(artist: str, other: str) -> bool:
+    o = set(dz_fold(other).split())
+    return any(len(w) > 2 and w in o for w in dz_fold(artist).split())
+
+
+def deezer_cover(session: requests.Session, artist: str, title: str) -> str | None:
+    """Deezer album cover (250px) when title and artist both match, "" when
+    Deezer answered with no match, None when it couldn't be asked."""
+    lead = re.split(r",|&| and | with ", artist)[0].strip()
+    bare = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", title)
+    q = f"{lead} {bare}".strip()
+    for attempt in range(3):
+        time.sleep(0.12)  # Deezer allows 50 requests per 5 seconds
+        try:
+            r = session.get("https://api.deezer.com/search/album", params={"q": q, "limit": 8}, timeout=15)
+            data = r.json()
+        except (requests.RequestException, ValueError):
+            continue
+        if "error" in data:  # quota: {"error": {"code": 4, ...}}
+            time.sleep(5 * (attempt + 1))
+            continue
+        for h in data.get("data", []):
+            if same_title(h.get("title", ""), title) and same_artist(artist, (h.get("artist") or {}).get("name", "")) and h.get("cover_medium"):
+                return h["cover_medium"]
+        return ""
+    return None
+
+
 def has_art(session: requests.Session, url: str) -> str:
     """The image's link if the Cover Art Archive has it, else "". Returns the
     Internet Archive address CAA redirects to, which saves visitors a hop."""
@@ -187,6 +240,21 @@ def main() -> None:
     known = {rid for rid in rids if str(rid) in cache and (cache[str(rid)][0] or cache[str(rid)][1] >= stale)}
     every = rids
     rids = rids - known  # only these are looked up this time
+    # Deezer first: its CDN is fast for visitors.
+    session = requests.Session()
+    session.headers["User-Agent"] = UA
+    dz_asked = 0
+    if os.environ.get("COVERS_DEEZER", "1") != "0":
+        for rid in sorted(rids):
+            if over_budget() or rid not in names:
+                continue
+            url = deezer_cover(session, *names[rid])
+            dz_asked += url is not None
+            if url:
+                cover[rid] = url
+    dz_hits = len(cover.keys() & rids)
+    rids_all = rids
+    rids = rids - cover.keys()  # the Cover Art Archive looks for the rest
     masters = masters_from_shards(dump, rids)
 
     def resources(rid: int) -> list[str]:
@@ -195,8 +263,6 @@ def main() -> None:
             res.insert(0, f"https://www.discogs.com/master/{masters[rid]}")
         return res
 
-    session = requests.Session()
-    session.headers["User-Agent"] = UA
     all_res = sorted({r for rid in rids for r in resources(rid)})
     try:
         found = lookup(session, all_res)
@@ -247,8 +313,11 @@ def main() -> None:
 
     # Remember this run's answers, misses included, so the next deploy skips them.
     # A record the time cap cut off stays unknown and is tried next time.
+    rids = rids_all
     fully_checked = lambda rid: all(c in checked for c in linked.get(rid, []) + by_search.get(rid, []))  # noqa: E731
     done = set(cover) | {rid for rid in rids if (rid in by_search or rid not in names) and fully_checked(rid)}
+    if dz_asked == 0 and os.environ.get("COVERS_DEEZER", "1") != "0":
+        done &= set(cover)  # Deezer was unreachable: don't cache misses
     if not found and rids:
         done &= set(cover)  # MusicBrainz was unreachable: don't cache misses
     for rid in done:
@@ -268,7 +337,7 @@ def main() -> None:
             elif c:  # lists written without a cover field
                 a.extend([""] * (5 - len(a)) + [c])
         p.write_text(json.dumps(sd, ensure_ascii=False, separators=(",", ":")))
-    print(f"resolve_covers: {len(cover)} of {len(every)} records have covers; looked up {len(rids)} not in the cache "
+    print(f"resolve_covers: {len(cover)} of {len(every)} records have covers; looked up {len(rids)} not in the cache, {dz_hits} from Deezer "
           f"({len(found)} MusicBrainz links, {len(masters)} masters known, {searched} searched by title, {time.monotonic() - START:.0f}s{', stopped at the time cap' if over_budget() else ''})")
 
 
