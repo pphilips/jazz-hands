@@ -16,8 +16,10 @@ Usage: python resolve_covers.py SITE_DATA_DIR [DUMP_DIR]
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 import requests
@@ -88,6 +90,42 @@ def lookup(session: requests.Session, resources: list[str]) -> dict[str, list[st
     return found
 
 
+def fold(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", s)
+    s = re.sub(r"\b(the|and|a|vol|volume)\b", " ", s.replace("&", " and "))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
+
+
+def search_release_groups(session: requests.Session, artist: str, title: str) -> list[str]:
+    """Fallback: release groups whose title matches exactly (folded) and whose
+    artist credit shares the leader's surname. Strict, to avoid wrong covers."""
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", title).strip()
+    a = re.split(r",|&| and | with ", artist)[0].strip()
+    if not t or not a:
+        return []
+    q = f'releasegroup:"{t.replace(chr(34), "")}" AND artist:"{a.replace(chr(34), "")}"'.replace("\\", "")
+    for attempt in range(3):
+        time.sleep(1.1)
+        try:
+            r = session.get("https://musicbrainz.org/ws/2/release-group", params={"query": q, "fmt": "json", "limit": 5}, timeout=30)
+        except requests.RequestException:
+            continue
+        if r.status_code in (429, 503):
+            time.sleep(5 * (attempt + 1))
+            continue
+        if not r.ok:
+            return []
+        surname = fold(a).split()[-1:] or [""]
+        out = []
+        for rg in r.json().get("release-groups", []):
+            credit = fold(" ".join(c.get("name", "") + " " + c.get("artist", {}).get("name", "") for c in rg.get("artist-credit", [])))
+            if rg.get("score", 0) >= 90 and fold(rg.get("title", "")) == fold(t) and surname[0] in credit.split():
+                out.append(f"{CAA}/release-group/{rg['id']}/front-250")
+        return out
+    return []
+
+
 def has_art(session: requests.Session, url: str) -> bool:
     try:
         r = session.head(url, allow_redirects=True, timeout=30)
@@ -104,8 +142,11 @@ def main() -> None:
     seeds = {p: json.loads(p.read_text()) for p in sorted((data / "seeds").glob("*.json")) if p.name != "index.json"}
 
     rids = {a["cover_rid"] for a in albums["albums"] if a.get("cover_rid")}
+    names: dict[int, tuple[str, str]] = {a["cover_rid"]: (a["artist"], a["title"]) for a in albums["albums"] if a.get("cover_rid")}
     for sd in seeds.values():
         rids.update(a[0] for a in sd["albums"])
+        for a in sd["albums"]:
+            names.setdefault(a[0], (a[2], a[3]))
     masters = masters_from_shards(dump, rids)
 
     def resources(rid: int) -> list[str]:
@@ -137,6 +178,24 @@ def main() -> None:
             if rid in cover:
                 break
 
+    # Records MusicBrainz doesn't link to Discogs: a strict title + artist search.
+    searched = 0
+    for rid in sorted(rids - cover.keys()):
+        if rid not in names:
+            continue
+        searched += 1
+        try:
+            cands = search_release_groups(session, *names[rid])
+        except Exception:  # noqa: BLE001
+            cands = []
+        for c in cands:
+            if c not in checked:
+                checked[c] = has_art(session, c)
+                time.sleep(0.2)
+            if checked[c]:
+                cover[rid] = c
+                break
+
     for a in albums["albums"]:
         a["cover"] = cover.get(a.get("cover_rid")) or None
     albums_p.write_text(json.dumps(albums, ensure_ascii=False, indent=1))
@@ -145,7 +204,7 @@ def main() -> None:
             a[5] = cover.get(a[0], "")
         p.write_text(json.dumps(sd, ensure_ascii=False, separators=(",", ":")))
     print(f"resolve_covers: {len(cover)} of {len(rids)} records have Cover Art Archive covers "
-          f"({len(found)} MusicBrainz links, {len(masters)} masters known)")
+          f"({len(found)} MusicBrainz links, {len(masters)} masters known, {searched} searched by title)")
 
 
 if __name__ == "__main__":

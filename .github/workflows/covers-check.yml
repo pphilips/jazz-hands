@@ -19,5 +19,12 @@ jobs:
           python scraper/build_player_shards.py /tmp/index data/dump data-src/band-folds-20261201.json > /dev/null
           pip install --quiet requests
           python scraper/resolve_covers.py data data/dump
-          python -c "import json;a=json.load(open('data/albums.json'))['albums'];print('NY covers:',sum(1 for x in a if x['cover']));[print(x['rank'],x['cover']) for x in a[:5]]"
-          for f in data/seeds/*.json; do python -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1], sum(1 for a in d.get('albums',[]) if a[5]), 'of', len(d.get('albums',[])))" $f 2>/dev/null; done
+          python - <<'PY'
+          import json, glob
+          a = json.load(open("data/albums.json"))["albums"]
+          print("NY covers:", sum(1 for x in a if x["cover"]), "of", len(a))
+          print("NY missing:", [f'{x["rank"]} {x["artist"]} - {x["title"]}' for x in a if not x["cover"]])
+          for f in sorted(glob.glob("data/seeds/*.json")):
+              if f.endswith("index.json"): continue
+              d = json.load(open(f)); print(f, sum(1 for r in d["albums"] if r[5]), "of", len(d["albums"]))
+          PY
