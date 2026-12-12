@@ -101,6 +101,16 @@
     return ns.some((n) => fold(n).split(" ").some((w) => w.length > 2 && o.has(w)));
   };
   const pending = new Set(), mbQ = [], dzQ = [];
+  // Seed-list tiles on the start screen have no record data loaded, only the
+  // list's artist and title, so they go straight to the Deezer lookup.
+  const seedInfo = new Map();
+  function wantSeedCover(rid, artist, title) {
+    if (covers.has(rid) || fixed.has(rid) || pending.has(rid)) return;
+    seedInfo.set(rid, { artist, title });
+    pending.add(rid);
+    dzQ.push(rid);
+    pumpDZ();
+  }
   let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
   function wantCover(rid, urgent) {
     if (covers.has(rid) || fixed.has(rid) || !recs.has(rid)) return;
@@ -170,8 +180,8 @@
     if (dzBusy) return;
     dzBusy = true;
     while (dzQ.length) {
-      const rid = dzQ.shift(), r = recs.get(rid);
-      const ns = leadersOf(r).map(nameOf);
+      const rid = dzQ.shift(), r = recs.get(rid) || seedInfo.get(rid);
+      const ns = r.lineup ? leadersOf(r).map(nameOf) : [r.artist];
       const q = `${ns[0] || ""} ${r.title.replace(/\([^)]*\)|\[[^\]]*\]/g, "")}`.trim();
       const res = await jsonp(`https://api.deezer.com/search/album?limit=8&q=${encodeURIComponent(q)}`);
       const hit = ((res && res.data) || []).find((h) => sameTitle(h.title, r.title) && sameArtist(ns, h.artist && h.artist.name));
@@ -502,6 +512,7 @@
     $("crate").hidden = false;
     $("seed-name").textContent = sd.name;
     $("seed-blurb").textContent = sd.blurb || `${sd.albums.length} records`;
+    for (const [rid, , artist, title, , cover] of starts) if (!cover && !covers.get(rid)) wantSeedCover(rid, artist, title);
     $("starts").innerHTML = starts.map(([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
         <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" data-err="rm">` : ""}</span></span>
         <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`).join("");
