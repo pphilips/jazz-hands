@@ -147,11 +147,10 @@
   .panel .chip { height: 32px; }
   .figs { margin-top: 8px; }
 }
-.lucky-pop { position: fixed; z-index: 40; width: 240px; padding: 14px 16px 16px; background: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
-.lucky-pop .lp-title { display: block; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 10px; }
-.lucky-pop input[type=range] { width: 100%; accent-color: var(--ink); }
-.lucky-pop .lp-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin: 2px 0 12px; }
-.lucky-pop #roll { width: 100%; }
+.start-card .lp-title { display: block; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 10px; }
+.start-card input[type=range] { width: 100%; accent-color: var(--ink); }
+.start-card .lp-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin: 2px 0 12px; }
+
 
 /* --- Side column: the record list, always there; cards open over it ------- */
 .artist-mode { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); }
@@ -257,3 +256,22 @@
 .artist-mode .panel button:focus-visible, .artist-mode .panel a:focus-visible { outline-color: var(--shelf-ink); }
 .artist-mode .panel .hero { margin: 0 0 14px; max-width: 220px; }
 .artist-mode .panel .hero .art { border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+
+/* Start card: begin a graph by name or by the dice. */
+.start { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(235,235,233,.72); backdrop-filter: blur(2px); }
+.start[hidden] { display: none; }
+.start-card { position: relative; width: min(380px, 100%); padding: 22px 22px 20px; background: #fff; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.16); }
+.start-card h2 { margin: 0 0 14px; font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.start-close { position: absolute; top: 12px; right: 12px; font-size: 20px; line-height: 1; }
+.start-close[hidden] { display: none; }
+.start-search { display: flex; width: 100%; position: relative; }
+.start-search input { width: 100%; }
+.start-or { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px; font-size: 12px; color: var(--ink-2); }
+.start-or::before, .start-or::after { content: ""; flex: 1; height: 1px; background: rgba(0,0,0,.12); }
+.start-card .surprise { width: 100%; height: 44px; font-size: 15px; }
+.new-graph { flex: none; height: 28px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.new-graph[hidden] { display: none; }
+.new-graph:hover { background: var(--ink); color: #fff; }
+.start-search input { background: #f3f3f1; border-color: transparent; height: 42px; font-size: 16px; }
+.start-search input:focus { background: #fff; border-color: var(--line); }
+.start .start-search .suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 40vh; }

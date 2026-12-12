@@ -733,17 +733,37 @@
     select(n, { fit: false });
     setTimeout(() => { if (selected === n && !inView(n)) panTo([n], 700); }, 900);
   }
+  // Empty the graph and show the start card.
   function startOver() {
-    if (busy || !explored.length) return;
+    if (busy) return;
     explored = [];
     rebuild(); loadSim(false); clearSelection(); renderTrail(); renderLegend(); renderRail();
-    search.focus();
   }
-  // Feeling lucky: start fresh from a random player. Each player has a fame
-  // percentile among those who debuted around the same time; the slider sets
-  // how far up that scale to look, from deep cuts (around the 50th) to
-  // Ken Burns (the top 0.3%), and a player is drawn evenly from there, so
-  // decades with more players come up more often.
+  // The start card: one place to begin a graph, by name or by the dice. It
+  // floats over the graph from "New graph" and sits in the middle of an empty page.
+  const startEl = $("start"), startQ = $("start-q");
+  function showStart() {
+    startEl.hidden = false;
+    $("start-close").hidden = !explored.length;
+    if (window.innerWidth > 720) setTimeout(() => startQ.focus(), 30);
+  }
+  function hideStart() {
+    if (!explored.length) return;
+    startEl.hidden = true; startQ.value = ""; $("start-suggest").hidden = true;
+  }
+  async function startFrom(pid) {
+    if (busy) return;
+    explored = [];
+    rebuild(); clearSelection();
+    startEl.hidden = true; startQ.value = "";
+    await expand(pid);
+    setTimeout(() => zoomToFit(700), 1100);
+  }
+  // Surprise me: a random player. Each player has a fame percentile among
+  // those who debuted around the same time; the slider sets how far up that
+  // scale to look, from deep cuts (around the 50th) to Ken Burns (the top
+  // 0.3%), and a player is drawn evenly from there, so decades with more
+  // players come up more often.
   let luckyData = null;
   let depth = store.get("jh:depth"); if (typeof depth !== "number") depth = 0.5;
   async function lucky() {
@@ -754,28 +774,13 @@
     const g = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
     let bin = Math.min(B - 1, Math.max(0, Math.floor((1 - tail * Math.exp(0.5 * g)) * B)));
     while (!bins[bin].length && bin > 0) bin--;
-    const pick = bins[bin][Math.floor(Math.random() * bins[bin].length)];
-    explored = [];
-    rebuild(); clearSelection();
-    await expand(pick);
-    setTimeout(() => zoomToFit(700), 1100);
+    await startFrom(bins[bin][Math.floor(Math.random() * bins[bin].length)]);
   }
-  const luckyPop = $("lucky-pop"), depthEl = $("depth");
+  const depthEl = $("depth");
   depthEl.value = Math.round(depth * 100);
   depthEl.addEventListener("input", () => { depth = depthEl.value / 100; store.set("jh:depth", depth); });
-  function placeLuckyPop() {
-    const b = $("lucky").getBoundingClientRect();
-    luckyPop.style.top = b.bottom + 8 + "px";
-    luckyPop.style.left = Math.max(8, Math.min(window.innerWidth - luckyPop.offsetWidth - 8, b.right - luckyPop.offsetWidth)) + "px";
-  }
-  function toggleLuckyPop(show = luckyPop.hidden) {
-    luckyPop.hidden = !show;
-    $("lucky").setAttribute("aria-expanded", String(show));
-    if (show) placeLuckyPop();
-  }
-  document.addEventListener("pointerdown", (e) => { if (!luckyPop.hidden && !luckyPop.contains(e.target) && !$("lucky").contains(e.target)) toggleLuckyPop(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !luckyPop.hidden) toggleLuckyPop(false); });
-  window.addEventListener("resize", () => { if (!luckyPop.hidden) placeLuckyPop(); });
+  startEl.addEventListener("pointerdown", (e) => { if (e.target === startEl) hideStart(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !startEl.hidden) hideStart(); });
   // Drop one followed player from the graph (any of them, not just the last).
   function removeFollowed(id) {
     if (busy || !explored.includes(id)) return;
@@ -973,8 +978,8 @@
       const on = selected && selected.id === "p" + id ? " on" : "";
       return `<li class="tchip${on}"><button type="button" class="tname" data-id="${id}"><span class="swatch" style="background:${n ? n.group.color : "#999"}"></span>${name}</button><button type="button" class="tx" data-id="${id}" aria-label="Remove ${name}" title="Remove ${name}">×</button></li>`;
     }).join("");
-    $("start-over").hidden = !explored.length;
-    $("empty").hidden = explored.length > 0;
+    $("new-graph").hidden = !explored.length;
+    if (!explored.length) showStart();
     $("trail").querySelectorAll(".tname").forEach((b) => b.addEventListener("click", () => { const n = nodeCache.get("p" + b.dataset.id); if (!n || !nodes.includes(n)) return; if (selected === n) clearSelection(); else select(n); }));
     $("trail").querySelectorAll(".tx").forEach((b) => b.addEventListener("click", () => removeFollowed(+b.dataset.id)));
     $("undo").disabled = explored.length < 2;
@@ -996,34 +1001,39 @@
   const bucketCache = new Map();
   const loadBucket = (k) => { if (!bucketCache.has(k)) bucketCache.set(k, getJSON(`s/${k}.json`).catch(() => [])); return bucketCache.get(k); };
   const normName = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-  let sTimer = 0, sSeq = 0, hitsShown = [];
-  search.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(suggest, 140); });
-  async function suggest() {
-    const q = normName(search.value), seq = ++sSeq;
-    const words = q.split(" ").filter((w) => w.length >= 2);
-    if (!words.length) { sugg.hidden = true; return; }
-    const list = await loadBucket(words[0].slice(0, 2));
-    if (seq !== sSeq) return;
-    const hits = list.filter(([, nm]) => { const t = normName(nm).split(" "); return words.every((w) => t.some((x) => x.startsWith(w))); }).slice(0, 8);
-    const recs = q.length > 2 ? [...albums.values()].filter((x) => normName(x.title).includes(q)).slice(0, 3) : [];
-    hitsShown = hits;
-    sugg.innerHTML = hits.map(([pid, nm, n]) => `<li><button type="button" data-pid="${pid}"><span class="nm">${esc(nm.replace(/\s*\(\d+\)$/, ""))}</span><span class="muted">${explored.includes(pid) ? "following" : people.has(pid) ? "in the graph" : `${n} records`}</span></button></li>`).join("")
-      + recs.map((x) => `<li><button type="button" data-key="${esc(x.key)}"><span class="nm"><i>${esc(x.title)}</i></span><span class="muted">${esc(x.artist)}</span></button></li>`).join("");
-    sugg.hidden = !(hits.length || recs.length);
-    sugg.querySelectorAll("button").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); pick(b.dataset.pid ? +b.dataset.pid : null, b.dataset.key); }));
+  // A name box with suggestions. The header one adds players (or jumps to a
+  // record); the start card's one starts a fresh graph from a player.
+  function nameSearch(input, list, onPick, withRecords) {
+    let timer = 0, seq = 0, shown = [];
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 140); });
+    async function run() {
+      const q = normName(input.value), my = ++seq;
+      const words = q.split(" ").filter((w) => w.length >= 2);
+      if (!words.length) { list.hidden = true; return; }
+      const bucket = await loadBucket(words[0].slice(0, 2));
+      if (my !== seq) return;
+      const hits = bucket.filter(([, nm]) => { const t = normName(nm).split(" "); return words.every((w) => t.some((x) => x.startsWith(w))); }).slice(0, 8);
+      const recs = withRecords && q.length > 2 ? [...albums.values()].filter((x) => normName(x.title).includes(q)).slice(0, 3) : [];
+      shown = hits;
+      list.innerHTML = hits.map(([pid, nm, n]) => `<li><button type="button" data-pid="${pid}"><span class="nm">${esc(nm.replace(/\s*\(\d+\)$/, ""))}</span><span class="muted">${withRecords && explored.includes(pid) ? "following" : withRecords && people.has(pid) ? "in the graph" : `${n} records`}</span></button></li>`).join("")
+        + recs.map((x) => `<li><button type="button" data-key="${esc(x.key)}"><span class="nm"><i>${esc(x.title)}</i></span><span class="muted">${esc(x.artist)}</span></button></li>`).join("");
+      list.hidden = !(hits.length || recs.length);
+      list.querySelectorAll("button").forEach((b) => b.addEventListener("pointerdown", (e) => { e.preventDefault(); done(b.dataset.pid ? +b.dataset.pid : null, b.dataset.key); }));
+    }
+    function done(pid, key) { list.hidden = true; input.value = ""; input.blur(); onPick(pid, key); }
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && shown.length) { e.preventDefault(); done(shown[0][0]); }
+      else if (e.key === "Escape") list.hidden = true;
+    });
+    input.addEventListener("blur", () => setTimeout(() => (list.hidden = true), 150));
   }
-  function pick(pid, key) {
-    sugg.hidden = true; search.value = ""; search.blur();
+  nameSearch(search, sugg, (pid, key) => {
     if (key) return select(nodeCache.get(key));
     const n = nodeCache.get("p" + pid);
     if (n && nodes.includes(n)) select(n);
     else expand(pid);
-  }
-  search.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && hitsShown.length) { e.preventDefault(); pick(hitsShown[0][0]); }
-    else if (e.key === "Escape") sugg.hidden = true;
-  });
-  search.addEventListener("blur", () => setTimeout(() => (sugg.hidden = true), 150));
+  }, true);
+  nameSearch(startQ, $("start-suggest"), (pid) => startFrom(pid), false);
 
   $("undo").addEventListener("click", unexpandLast);
   $("close").addEventListener("click", goBack);
@@ -1098,10 +1108,9 @@
   resize();
   loadSim(true);
   renderTrail(); renderLegend(); renderRail();
-  $("start-over").addEventListener("click", startOver);
-  $("lucky").addEventListener("click", () => toggleLuckyPop());
-  $("roll").addEventListener("click", lucky);
-  $("empty-lucky").addEventListener("click", lucky);
+  $("new-graph").addEventListener("click", showStart);
+  $("start-close").addEventListener("click", hideStart);
+  $("surprise").addEventListener("click", lucky);
   $("copy-link").addEventListener("click", async () => {
     syncUrl();
     try { await navigator.clipboard.writeText(location.href); toast("Link copied. It opens this graph with the same players."); }
