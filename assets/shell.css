@@ -1,14 +1,15 @@
 /* Shared across the home page, Records (album.html) and Players (artist.html). */
 .wall {
   position: absolute; inset: -30% -20%; z-index: -1;
-  display: grid; grid-template-columns: repeat(auto-fill, 132px); gap: 10px; align-content: start;
+  --cell: clamp(132px, 6.5vw, 260px);
+  display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); gap: 10px; align-content: start;
   transform: rotate(-9deg); pointer-events: none;
   animation: wall-drift 120s linear infinite alternate;
 }
-.wall img { width: 132px; height: 132px; object-fit: cover; border-radius: 3px; display: block; box-shadow: 0 6px 14px rgba(0,0,0,.6); background: #2a241e; }
+.wall img { width: var(--cell); height: var(--cell); object-fit: cover; border-radius: 3px; display: block; box-shadow: 0 6px 14px rgba(0,0,0,.6); background: #2a241e; }
 @keyframes wall-drift { from { translate: 0 0; } to { translate: -120px -80px; } }
 @media (prefers-reduced-motion: reduce) { .wall { animation: none; } }
-@media (max-width: 720px) { .wall { grid-template-columns: repeat(auto-fill, 96px); gap: 8px; } .wall img { width: 96px; height: 96px; } }
+@media (max-width: 720px) { .wall { --cell: 96px; gap: 8px; } }
 
 /* Records | Players switch */
 .modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #2a241e; flex: none; }
@@ -39,4 +40,12 @@
   .artist-mode.is-empty .top { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
   .artist-mode.is-empty .top-modes { grid-column: 3; }
   .artist-mode.is-empty .controls { grid-column: 4; grid-row: 1; }
+}
+
+/* Records page: the switch sits at the far right, as on the graph page. */
+@media (min-width: 721px) {
+  .album-mode .ab-top .modes { order: 5; }
+  .album-mode.is-start .ab-top .modes { margin-left: auto; }
+  .album-mode .ab-top .search { margin-left: auto; }
+  .album-mode .ab-top .start-over { order: 4; }
 }
