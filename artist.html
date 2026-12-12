@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/artist.css?v=12">
+<link rel="stylesheet" href="assets/artist.css?v=13">
 </head>
 <body>
 <div class="viz-root artist-mode">
@@ -48,6 +48,10 @@
     <p id="hint" class="hint">Drag · zoom · tap a player</p>
     <div id="toast" class="toast" hidden></div>
     <div id="start" class="start" hidden>
+      <div class="start-hero">
+        <h2>Follow the bandmates</h2>
+        <p>Pick a player. The graph fills with everyone they’ve recorded with; tap a bandmate to pull in their records, and the list shows where your players meet.</p>
+      </div>
       <div class="start-card" role="dialog" aria-labelledby="start-title">
         <button id="start-close" class="icon start-close" type="button" aria-label="Close">×</button>
         <h2 id="start-title">Start a new graph</h2>
@@ -62,6 +66,10 @@
         <input id="depth" type="range" min="0" max="100" step="1">
         <div class="lp-ends"><span>Deep cuts</span><span>Ken Burns</span></div>
         <button id="surprise" type="button" class="pull surprise">Surprise me</button>
+      </div>
+      <div class="start-picks">
+        <span>Or start with</span>
+        <ul id="picks"></ul>
       </div>
     </div>
   </main>
@@ -107,6 +115,6 @@
   </div>
 </div>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/artist.js?v=12"></script>
+<script src="assets/artist.js?v=13"></script>
 </body>
 </html>

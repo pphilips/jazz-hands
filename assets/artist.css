@@ -275,3 +275,121 @@
 .start-search input { background: #f3f3f1; border-color: transparent; height: 42px; font-size: 16px; }
 .start-search input:focus { background: #fff; border-color: var(--line); }
 .start .start-search .suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 40vh; }
+
+/* ==========================================================================
+   Dark page (Dec 12 design pass). One late-night surface: the graph floor,
+   the masthead and the record column are all charcoal, so the instrument
+   colours and the covers carry the page instead of empty light gray.
+   ========================================================================== */
+body:has(.artist-mode) { background: #111113; color-scheme: dark; }
+.artist-mode {
+  color-scheme: dark;
+  --floor: #111113;
+  --card: #1c1c20;
+  --ink: #f4f4f2;
+  --ink-2: #a1a1a8;
+  --line: #2b2b30;
+  --shelf: #18181b;
+  --raise: #232327;          /* inputs, pills, icon buttons */
+  --raise-2: #2c2c31;
+  background: var(--floor); color: var(--ink);
+}
+.artist-mode button:focus-visible, .artist-mode input:focus-visible, .artist-mode a:focus-visible { outline-color: var(--ink); }
+
+/* Masthead: same family as the record column, a hair lighter than the floor. */
+.artist-mode .top { background: var(--shelf); border-bottom: 1px solid var(--line); box-shadow: none; }
+.artist-mode .top .search input, .artist-mode .search input { background: var(--raise); border-color: transparent; color: var(--ink); box-shadow: none; }
+.artist-mode .top .search input:focus, .artist-mode .search input:focus { background: var(--raise-2); border-color: #3a3a40; }
+.artist-mode .search input::placeholder { color: #85858c; }
+.artist-mode .top .icon, .artist-mode .icon { background: var(--raise); border-color: transparent; color: var(--ink); box-shadow: none; }
+.artist-mode .icon:hover { background: var(--raise-2); }
+.artist-mode .trail .tchip { background: var(--ink); }
+.artist-mode .trail button { background: transparent; color: #17171a; }
+.artist-mode .trail .tchip .tx { color: rgba(23,23,26,.5); }
+.artist-mode .trail .tchip .tx:hover { color: #17171a; background: rgba(0,0,0,.08); }
+.artist-mode .trail .swatch { box-shadow: 0 0 0 2px var(--ink) inset; }
+.artist-mode .trail .tchip.on { box-shadow: 0 0 0 2px #f2a600; }
+.artist-mode .linkish.dark { color: var(--ink-2); }
+.artist-mode .linkish.dark:hover { color: var(--ink); }
+.artist-mode .new-graph { background: transparent; color: var(--ink); border-color: #4a4a52; }
+.artist-mode .new-graph:hover { background: var(--ink); color: #17171a; border-color: var(--ink); }
+
+/* Instrument key: small pills that float over the top-left of the graph. */
+.artist-mode .top .legend button { background: rgba(35,35,39,.82); border-color: transparent; color: #d6d6da; backdrop-filter: blur(4px); }
+.artist-mode .top .legend button[aria-pressed="true"] { background: var(--ink); color: #17171a; }
+.artist-mode .legend .count { color: #85858c; }
+.artist-mode .legend button[aria-pressed="true"] .count { color: #55555c; }
+
+.artist-mode .hint { color: #6e6e76; }
+.artist-mode .toast { background: var(--ink); color: #17171a; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.artist-mode .tooltip { background: #f4f4f2; color: #17171a; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.artist-mode .tooltip .sub { color: #5d5d63; }
+.artist-mode .suggest { background: var(--raise); box-shadow: 0 12px 36px rgba(0,0,0,.6), 0 0 0 1px #34343a; }
+.artist-mode .suggest button:hover, .artist-mode .suggest button:focus-visible { background: var(--raise-2); }
+.artist-mode .side { background: var(--shelf); border-left-color: var(--line); }
+.artist-mode .about { background: rgba(0,0,0,.6); }
+.artist-mode .about-card { background: var(--card); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px #2e2e33; }
+.artist-mode .about-card .close { background: var(--raise); }
+.artist-mode .token-form input { background: var(--raise); color: var(--ink); border-color: transparent; }
+.artist-mode .token-form button { background: var(--ink); color: #17171a; border: 0; }
+
+/* Desktop masthead: one slim row (name, the players you follow, search), so
+   the graph gets the height. The long explainer lives on the start screen
+   and in About. */
+@media (min-width: 721px) {
+  .artist-mode .top { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 22px; padding: 10px 20px; position: relative; }
+  .artist-mode .brand { grid-column: 1; grid-row: 1; }
+  .artist-mode h1 { font-size: 26px; }
+  .artist-mode .lede { display: none; }
+  .artist-mode .trail-row { grid-column: 2; grid-row: 1; min-width: 0; }
+  .artist-mode .controls { grid-column: 3; grid-row: 1; align-self: center; }
+  .artist-mode .search input { width: 220px; height: 36px; }
+  .artist-mode .icon { width: 36px; height: 36px; }
+  .artist-mode .top .legend {
+    position: absolute; top: calc(100% + 12px); left: 20px; right: calc(380px + 20px);
+    gap: 5px; pointer-events: none;
+  }
+  .artist-mode .top .legend li { pointer-events: auto; }
+  .artist-mode .top .legend button { height: 26px; font-size: 11.5px; }
+}
+
+/* --- Start screen --------------------------------------------------------
+   Over a graph ("New graph") it is a card on a dimmed graph. On an empty
+   page (Start over, or removing the last player) it is the whole page:
+   no empty record column, no empty "Following" row, a headline, the card,
+   and a few players to start from. */
+.artist-mode .start { background: rgba(10,10,12,.72); backdrop-filter: blur(3px); align-content: center; gap: 18px; }
+.artist-mode .start-card { background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px #2e2e33; }
+.artist-mode .start-card .lp-title, .artist-mode .start-card .lp-ends, .artist-mode .start-or { color: var(--ink-2); }
+.artist-mode .start-or::before, .artist-mode .start-or::after { background: #34343a; }
+.artist-mode .start-card input[type=range] { accent-color: #f2a600; }
+.artist-mode .start-card .surprise { background: var(--ink); color: #17171a; }
+.artist-mode .start-close { background: var(--raise); color: var(--ink); }
+.start-hero, .start-picks { display: none; }
+
+.artist-mode.is-empty { grid-template-columns: minmax(0, 1fr); }
+.artist-mode.is-empty .side, .artist-mode.is-empty .trail-row, .artist-mode.is-empty .legend,
+.artist-mode.is-empty .hint, .artist-mode.is-empty #undo { display: none; }
+.artist-mode.is-empty .start {
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #1d1d22 0%, var(--floor) 70%);
+  backdrop-filter: none; overflow-y: auto; padding: 32px 16px;
+}
+.artist-mode.is-empty .start-hero { display: block; max-width: 520px; text-align: center; }
+.start-hero h2 { margin: 0; font: 700 clamp(34px, 6vw, 56px)/.95 var(--display); text-transform: uppercase; letter-spacing: -.005em; color: var(--ink); }
+.start-hero p { margin: 12px auto 0; max-width: 44ch; font-size: 15px; color: var(--ink-2); }
+.artist-mode.is-empty .start-card h2 { display: none; }
+.artist-mode.is-empty .start-card { width: min(420px, 100%); }
+.artist-mode.is-empty .start-picks { display: block; max-width: 560px; text-align: center; }
+.start-picks span { display: block; margin-bottom: 10px; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #85858c; }
+.start-picks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.start-picks button { height: 32px; padding: 0 13px; border: 1px solid #34343a; border-radius: 999px; background: transparent; color: #d6d6da; font-size: 13px; font-weight: 500; }
+.start-picks button:hover { background: var(--raise); border-color: #4a4a52; color: var(--ink); }
+
+@media (max-width: 720px) {
+  .artist-mode .side { box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+  .artist-mode.is-empty .start { align-content: start; padding-top: 28px; gap: 16px; }
+  .start-hero p { font-size: 14px; }
+  .artist-mode.is-empty .copy-link, .artist-mode.is-empty #copy-link { display: none; }
+}
+.artist-mode .start-search input { width: 100%; height: 44px; }
+.artist-mode.is-empty .controls .search { display: none; }
