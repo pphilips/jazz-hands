@@ -485,16 +485,9 @@ body:has(.artist-mode) { background: #15120f; }
 @media (hover: none) { .covers.crate .sp-mini { opacity: 1; width: 28px; height: 28px; } }
 .covers.crate.has-current .cover { opacity: 1; }
 
-/* The wall of sleeves behind the start screen. */
-.wall {
-  position: absolute; inset: -30% -20%; z-index: -1; display: none;
-  grid-template-columns: repeat(auto-fill, 132px); gap: 10px; align-content: start;
-  transform: rotate(-9deg); pointer-events: none;
-  animation: wall-drift 120s linear infinite alternate;
-}
-.wall img { width: 132px; height: 132px; object-fit: cover; border-radius: 3px; display: block; box-shadow: 0 6px 14px rgba(0,0,0,.6); }
-@keyframes wall-drift { from { translate: 0 0; } to { translate: -120px -80px; } }
-@media (prefers-reduced-motion: reduce) { .wall { animation: none; } }
+/* The wall of sleeves behind the start screen (sizes and drift in shell.css). */
+.wall { display: none; }
+
 .artist-mode.is-empty .start { isolation: isolate; overflow: hidden auto; background: var(--floor); }
 .artist-mode.is-empty .wall { display: grid; opacity: .5; }
 .artist-mode.is-empty .start::before {
@@ -505,8 +498,6 @@ body:has(.artist-mode) { background: #15120f; }
 .artist-mode.is-empty .start-picks span { color: #b3a894; }
 .artist-mode.is-empty .start-picks button { background: rgba(28,24,20,.85); border-color: #4a4036; backdrop-filter: blur(4px); color: #ece4d6; }
 @media (max-width: 720px) {
-  .wall { grid-template-columns: repeat(auto-fill, 96px); gap: 8px; }
-  .wall img { width: 96px; height: 96px; }
   .artist-mode.is-empty .start::before { background: radial-gradient(ellipse 80% 55% at 50% 45%, rgba(21,18,15,.94) 35%, rgba(21,18,15,.6) 75%, rgba(21,18,15,.3) 100%); }
   .artist-mode .covers.crate { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
   .covers.crate .divider { margin: 0 -12px; padding: 10px 14px 8px; }
