@@ -27,6 +27,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import newyorker  # noqa: E402
 from normalize import clean_display_name, instrument_family, is_playing_credit, looks_like_person, name_key, slug  # noqa: E402
+
+# Discogs release whose artwork stands for each New Yorker pick (rank -> release id).
+NY_COVER_RIDS = json.loads((Path(__file__).resolve().parent / "ny_cover_releases.json").read_text())
 from discogs import Discogs, DiscogsUnavailable, find_release  # noqa: E402
 from wikipedia import USER_AGENT, CacheMiss, Wiki, find_album_page, parse_personnel  # noqa: E402
 
@@ -205,7 +208,10 @@ def write_outputs(albums: list[dict], musicians: list[dict], failures: list[dict
             "year": a["year"],
             "year_to": a["year_to"],
             "status": a["status"],
-            "cover": (f"covers/{a['rank']:03d}.jpg" if (ROOT / "covers" / f"{a['rank']:03d}.jpg").exists() else None),
+            # Covers are not rehosted: the Pages build (resolve_covers.py) turns
+            # cover_rid into a Cover Art Archive link.
+            "cover": None,
+            "cover_rid": NY_COVER_RIDS.get(str(a["rank"])),
             "source": a.get("source"),
             "wikipedia": a["wikipedia"],
             "discogs": a.get("discogs"),

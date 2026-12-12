@@ -529,7 +529,7 @@
     const g = leaderGroup(a);
     const ph = `<span class="ph" style="--c:${g.color}"><span class="ph-t">${esc(a.title)}</span><span class="ph-a">${esc(a.artist)}</span></span>`;
     return a.cover
-      ? `<span class="art ${cls}">${ph}<img src="${esc(a.cover)}" alt="" loading="lazy" onerror="this.remove()"></span>`
+      ? `<span class="art ${cls}">${ph}<img src="${esc(a.cover)}" alt="" loading="lazy" data-err="rm"></span>`
       : `<span class="art ${cls}">${ph}</span>`;
   }
 

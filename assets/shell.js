@@ -1,15 +1,23 @@
 /* Shared bits for every Jazz Hands page: the drifting wall of record sleeves.
- * fillWall(el) fills el with the New Yorker covers and the seed lists' covers,
- * shuffled, so the wall is different on each visit. */
+ * fillWall(el) fills el with the seed lists' covers (Cover Art Archive links
+ * filled in by the Pages build), shuffled, so the wall is different on each
+ * visit. Also: images marked data-err="rm" or "hide" drop out when they fail to
+ * load (in place of inline onerror handlers, which the CSP blocks). */
 (function () {
   "use strict";
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const NY = Array.from({ length: 100 }, (_, i) => i + 1).filter((i) => i !== 51 && i !== 86).map((i) => `covers/${String(i).padStart(3, "0")}.jpg`);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  document.addEventListener("error", (e) => {
+    const im = e.target;
+    if (!(im instanceof HTMLImageElement)) return;
+    if (im.dataset.err === "rm") im.remove();
+    else if (im.dataset.err === "hide") im.style.visibility = "hidden";
+  }, true);
   async function seedCovers() {
     try {
       const ix = await fetch("data/seeds/index.json").then((r) => r.json());
-      const lists = await Promise.all(ix.filter((x) => x.id !== "newyorker").map((x) => fetch(`data/seeds/${x.id}.json`).then((r) => r.json()).catch(() => null)));
-      return lists.filter(Boolean).flatMap((l) => l.albums.map((a) => a[5]).filter(Boolean));
+      const lists = await Promise.all(ix.map((x) => fetch(`data/seeds/${x.id}.json`).then((r) => r.json()).catch(() => null)));
+      return lists.filter(Boolean).flatMap((l) => l.albums.map((a) => a[5]).filter((u) => /^https:\/\//.test(u || "")));
     } catch { return []; }
   }
   // Enough sleeves to cover the wall's box (bigger than the screen, and
@@ -27,10 +35,9 @@
     const draw = (urls) => {
       const n = needed(el), out = [];
       while (urls.length && out.length < n) out.push(...urls);
-      el.innerHTML = out.slice(0, n).map((u) => `<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`).join("");
+      el.innerHTML = out.slice(0, n).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" data-err="hide">`).join("");
     };
-    draw(shuffle(NY.slice()));
-    const more = await seedCovers();
-    if (more.length) draw(shuffle(NY.concat(more)));
+    const urls = [...new Set(await seedCovers())];
+    if (urls.length) draw(shuffle(urls));
   };
 })();

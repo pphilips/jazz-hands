@@ -186,7 +186,7 @@
 .covers .t { font-weight: 600; font-size: 13.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .covers .a { font-size: 12px; color: var(--shelf-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .covers .cover .meet { position: static; flex: none; box-shadow: none; }
-.covers .sp-mini:hover { background: #2a2a2e; }
+.covers .sp-mini:hover { background: #000; }
 .artist-mode .panel {
   position: absolute; inset: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; z-index: 2;
   top: 0; right: 0; bottom: 0; left: 0;
@@ -250,8 +250,7 @@
 .artist-mode .busy-bar { background: #2e2e33; }
 .artist-mode .busy-bar i { background: var(--shelf-ink); }
 .artist-mode .panel .spotify-btn { background: #1ed760; color: #0b0b0c; }
-.artist-mode .panel .spotify-btn .sp circle { fill: #0b0b0c; }
-.artist-mode .panel .spotify-btn .sp path { stroke: #1ed760; }
+.artist-mode .panel .spotify-btn .sp path { fill: #0b0b0c; } /* black icon on the green button, per Spotify's guidelines */
 .artist-mode .panel .lineup .who .swatch, .artist-mode .panel .chip .swatch { box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
 .artist-mode .panel button:focus-visible, .artist-mode .panel a:focus-visible { outline-color: var(--shelf-ink); }
 .artist-mode .panel .hero { margin: 0 0 14px; max-width: 220px; }
@@ -330,8 +329,6 @@ body:has(.artist-mode) { background: #111113; color-scheme: dark; }
 .artist-mode .about { background: rgba(0,0,0,.6); }
 .artist-mode .about-card { background: var(--card); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px #2e2e33; }
 .artist-mode .about-card .close { background: var(--raise); }
-.artist-mode .token-form input { background: var(--raise); color: var(--ink); border-color: transparent; }
-.artist-mode .token-form button { background: var(--ink); color: #17171a; border: 0; }
 
 /* Desktop masthead: one slim row (name, the players you follow, search), so
    the graph gets the height. The long explainer lives on the start screen
@@ -518,3 +515,6 @@ body:has(.artist-mode) { background: #15120f; }
 @media (max-width: 720px) {
   .artist-mode.is-empty .start::before { background: linear-gradient(rgba(21,18,15,.55), rgba(21,18,15,.92) 18%, rgba(21,18,15,.92) 78%, rgba(21,18,15,.6)); }
 }
+
+/* Spotify: the green icon sits only on black (Spotify design guidelines). */
+.artist-mode .sp-mini, .artist-mode .sp-mini:hover, .artist-mode .covers .sp-mini:hover, .artist-mode .panel .sp-mini:hover { background: #000; } /* green icon only on black */
