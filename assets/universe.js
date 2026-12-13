@@ -29,7 +29,7 @@ function placeCam(){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.
 const wrapPhi=p=>{p=(p+Math.PI)%(2*Math.PI);if(p<0)p+=2*Math.PI;return p-Math.PI};
 const _r=new THREE.Vector3(),_u=new THREE.Vector3();
 function pan(dx,dy){const k=orbit.dist*0.0011*(800/H);_r.setFromMatrixColumn(cam.matrixWorld,0);_u.setFromMatrixColumn(cam.matrixWorld,1);orbit.target.addScaledVector(_r,-dx*k).addScaledVector(_u,dy*k)}
-function flyTo(p,dist,dur=1400,hs){const s={x:orbit.target.x,y:orbit.target.y,z:orbit.target.z,d:orbit.dist,ph:orbit.phi,hs:HS};const e={x:p.x,y:p.y,z:p.z,d:dist,ph:0,hs:hs??HS};orbit.phi=wrapPhi(orbit.phi);s.ph=orbit.phi;e.ph=orbit.phi;
+function flyTo(p,dist,dur=1400,hs,th){const s={x:orbit.target.x,y:orbit.target.y,z:orbit.target.z,d:orbit.dist,ph:orbit.phi,hs:HS,th:orbit.theta};const e={x:p.x,y:p.y,z:p.z,d:dist,ph:0,hs:hs??HS,th:th??orbit.theta};orbit.phi=wrapPhi(orbit.phi);s.ph=orbit.phi;e.ph=orbit.phi;
  if(RM)dur=0;fly={s,e,t0:performance.now(),dur}}
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);
  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.18,'rgba(255,255,255,0.85)');gr.addColorStop(0.45,'rgba(255,255,255,0.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
@@ -99,14 +99,16 @@ let VTOP=0,VX=0,VY=0;
 // space the header and (on phones) the card take from the view; the scene centres in what is left
 function vis(){const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);const bot=W<=700&&!card.hidden?Math.max(0,H-card.getBoundingClientRect().top):0;return {top,bot}}
 // camera distance that fits these points in the part of the screen left free by the header and card, at the current angle
-function fitView(ctr,pts){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.sin(o.theta),ct=Math.cos(o.theta);
+function fitView(ctr,pts,th=orbit.theta){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.sin(th),ct=Math.cos(th);
  const back=new THREE.Vector3(sp*st,cp,sp*ct),up=new THREE.Vector3(-cp*st,sp,-cp*ct),right=new THREE.Vector3().crossVectors(up,back);
  const v=vis(),visW=W-(W>700&&!card.hidden?card.offsetWidth+16:0),visH=W<=700?H-v.top-Math.max(v.bot,100):H-v.top*0.9;
  const tv=Math.tan(cam.fov*Math.PI/360),ty=tv*Math.max(0.3,visH/H)*0.88,tx=tv*(W/H)*(visW/W)*0.88;let d=80;
  // recentre on the middle of what's on screen, then back off until it all fits
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){const q=p.clone().sub(ctr),x=q.dot(right),y=q.dot(up);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  const c=ctr.clone().addScaledVector(right,(x0+x1)/2).addScaledVector(up,(y0+y1)/2);
- for(const p of pts){const q=p.clone().sub(c),z=q.dot(back);d=Math.max(d,z+Math.abs(q.dot(right))/tx,z+Math.abs(q.dot(up))/ty)}return {c,d}}
+ for(const p of pts){const q=p.clone().sub(c),z=q.dot(back);d=Math.max(d,z+Math.abs(q.dot(right))/tx,z+Math.abs(q.dot(up))/ty)}return {c,d,th}}
+// turn the view (about the time axis) to whichever angle lets these points fill the screen best; small turns win ties
+function bestTurn(ctr,pts){let best=fitView(ctr,pts);const d0=best.d;for(let i=1;i<36;i++){const dt=(i<18?i:i-36)*Math.PI/18,f=fitView(ctr,pts,orbit.theta+dt);if(f.d*(1+Math.abs(dt)*0.03)<best.d*(1+Math.abs(best.th-orbit.theta)*0.03))best=f}return best.d<d0*0.93?best:fitView(ctr,pts)}
 const ringPts=(c,hs,k=1)=>{const p=cP(c,hs);return [...Array(12)].map((_,i)=>p.clone().add(new THREE.Vector3(c.r*k*Math.cos(i/12*6.283),0,c.r*k*Math.sin(i/12*6.283))))};
 function applyOffset(){cam.setViewOffset(W,H,VX,VY,W,H);cam.updateProjectionMatrix()}
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;VTOP=vis().top;VY=-VTOP*0.45;applyOffset();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
@@ -296,13 +298,13 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
   for(const c of cons){const cl=CL.get(c[0]);const p=cP(cl,hs);lo.min(p.clone().addScalar(-cl.r*0.6));hi.max(p.clone().addScalar(cl.r*0.6))}
   for(const p of pts){lo.min(p);hi.max(p)}const ctr=lo.clone().add(hi).multiplyScalar(0.5);FCTR=ctr;
   for(const c of cons){const cl=CL.get(c[0]),p=cP(cl,hs),e=cl.r*0.6;for(const [dx,dz] of [[e,0],[-e,0],[0,e],[0,-e]])pts.push(p.clone().add(new THREE.Vector3(dx,0,dz)))}
-  const f=fitView(ctr,pts);FCTR=f.c;flyTo(f.c,f.d)}
+  const f=bestTurn(ctr,pts);FCTR=f.c;flyTo(f.c,f.d,1400,undefined,f.th)}
  const min=card.classList.contains('min');render(cons);card.classList.toggle('min',min)}
 
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-last);last=now;
  if(fly){const e=Math.min(1,(now-fly.t0)/(fly.dur||1)),k=e<0.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;const s=fly.s,f=fly.e;
-  orbit.target.set(s.x+(f.x-s.x)*k,s.y+(f.y-s.y)*k,s.z+(f.z-s.z)*k);orbit.dist=Math.exp(Math.log(s.d)+(Math.log(f.d)-Math.log(s.d))*k);orbit.phi=s.ph+(f.ph-s.ph)*k;HS=s.hs+(f.hs-s.hs)*k;if(e>=1)fly=null}
+  orbit.target.set(s.x+(f.x-s.x)*k,s.y+(f.y-s.y)*k,s.z+(f.z-s.z)*k);orbit.dist=Math.exp(Math.log(s.d)+(Math.log(f.d)-Math.log(s.d))*k);orbit.phi=s.ph+(f.ph-s.ph)*k;HS=s.hs+(f.hs-s.hs)*k;orbit.theta=s.th+(f.th-s.th)*k;if(e>=1)fly=null}
  else if(!focus&&sel<0&&!RM)orbit.theta+=dt*0.00003;
  fadeStep();{const want=W>700&&!card.hidden?(card.offsetWidth+16)/2:0;const v=vis();VTOP=v.top;const wy=W<=700?(v.bot-v.top)/2:-v.top*0.45;let ch=false;if(Math.abs(want-VX)>0.5){VX+=(want-VX)*0.12;ch=true}if(Math.abs(wy-VY)>0.5){VY+=(wy-VY)*0.12;ch=true}if(ch)applyOffset()}G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
 function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='middle';oc.textAlign='center';
