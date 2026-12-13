@@ -13,12 +13,14 @@ const DATA='data/universe/';
 let GZ=null;
 const unpack=async r=>{const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return JSON.parse(new TextDecoder().decode(b));
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
-const getJSON=async url=>{if(GZ!==false){const r=await fetch(url+'.gz');if(r.ok){GZ=true;return unpack(r)}if(GZ===true||r.status!==404)throw new Error(`${url}.gz: ${r.status}`);GZ=false}
+// (a host without the .gz may redirect elsewhere or be blocked by the page's CSP: that counts as missing too)
+const tryGz=async url=>{try{const r=await fetch(url+'.gz');return r.ok?r:null}catch(e){return null}};
+const getJSON=async url=>{if(GZ!==false){const r=await tryGz(url);if(r){GZ=true;return unpack(r)}if(GZ===true)throw new Error(`${url}.gz missing`);GZ=false}
   const r=await fetch(url);if(!r.ok)throw new Error(`${url}: ${r.status}`);return r.json()};
 // Players outside the 25,000 come from the per-player files the Players page uses (data/dump, built by
 // the Pages Action). Branch previews on githack read the deployed copies. Same .gz-or-.json rule, tracked apart.
 const DUMP=/(^|\.)githack\.com$/.test(location.hostname)?'https://pphilips.github.io/jazz-hands/data/dump/':'data/dump/';let DGZ=null;
-const dumpJSON=async path=>{const url=DUMP+path;if(DGZ!==false){const r=await fetch(url+'.gz');if(r.ok){DGZ=true;return unpack(r)}if(DGZ===true||r.status!==404)throw new Error(`${url}.gz: ${r.status}`);DGZ=false}
+const dumpJSON=async path=>{const url=DUMP+path;if(DGZ!==false){const r=await tryGz(url);if(r){DGZ=true;return unpack(r)}if(DGZ===true)throw new Error(`${url}.gz missing`);DGZ=false}
   const r=await fetch(url);if(!r.ok)throw new Error(`${url}: ${r.status}`);return r.json()};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const $=id=>document.getElementById(id);
