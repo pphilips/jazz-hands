@@ -41,7 +41,11 @@ let geo,pts,lines,rings;
 fetch(DATA+'core.json').then(r=>r.json()).then(init);
 function init(d){
  D=d;N=D.nodes.length;$('load').remove();
- CL=new Map(D.clusters.map(c=>[c.k,c]));for(const c of D.clusters){const p=CL.get(parentKey(c.k));if(p&&p.n===c.n)c.n+=' (inner circle)'}CL.set('',{k:'',l:-1,n:'All jazz',size:N});
+ CL=new Map(D.clusters.map(c=>[c.k,c]));// Lower levels are named after their two best-connected players. When a group
+ // would share its parent's name, it takes the next two players its parent's
+ // name doesn't already use.
+ for(const c of D.clusters){const p=CL.get(parentKey(c.k));if(!p||p.n!==c.n||!c.top)continue;
+  const nm=c.top.map(i=>D.nodes[i][1]).filter(x=>!p.n.includes(x)).slice(0,2);if(nm.length)c.n=nm.join(' & ')}CL.set('',{k:'',l:-1,n:'All jazz',size:N});
  KIDS=new Map();for(const c of D.clusters){const p=parentKey(c.k);if(!KIDS.has(p))KIDS.set(p,[]);KIDS.get(p).push(c)}
  byPr=D.nodes.map((n,i)=>i).sort((a,b)=>D.nodes[b][3]-D.nodes[a][3]);
  const cnt={};D.nodes.forEach(n=>cnt[n[1]]=(cnt[n[1]]||0)+1);D.nodes.forEach(n=>{if(cnt[n[1]]>1)n[1]+=` (${D.worlds[+n[2].split('.')[0]].n.split(/[ ,&]/)[0]})`});
