@@ -1,6 +1,6 @@
 # Builds the site and deploys it to GitHub Pages.
-# The per-player data files (~600 MB, 8,192 files) are generated here from the
-# Discogs dump index in data-src/ rather than committed.
+# The per-player data files (8,192 files, ~600 MB raw, stored gzipped) are
+# generated here from the Discogs dump index in data-src/ rather than committed.
 name: Pages
 on:
   push:
@@ -42,6 +42,13 @@ jobs:
         with:
           path: .covers-cache
           key: covers-${{ github.run_id }}
+      - name: Compress player files
+        # Pages counts files as stored (1 GB cap), so store them gzipped
+        # (~590 MB -> ~100 MB); artist.js and album.js unpack them in the browser.
+        run: |
+          du -sh data/dump
+          find data/dump -name '*.json' -print0 | xargs -0 -n 500 -P 4 gzip -9n
+          du -sh data/dump
       - name: Assemble site
         run: |
           mkdir -p _site
