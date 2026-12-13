@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.deezer.com https://gc.zgo.at; connect-src 'self' https://musicbrainz.org https://pphilips.github.io https://jazzhands.goatcounter.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Jazz Hands: name that mentor</title>
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="description" content="Who begat whom in jazz: every player's mentor (the bandleader they apprenticed with) and the players they brought up, each with a record they made together.">
+<meta name="theme-color" content="#15120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://coverartarchive.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/shell.css?v=4">
+<link rel="stylesheet" href="assets/album.css?v=5">
+<link rel="stylesheet" href="assets/lineage-quiz.css?v=1">
+</head>
+<body class="album-page">
+<div class="album-mode lin-mode">
+  <header class="ab-top">
+    <a class="brand" href="index.html" title="Home"><h1>Jazz Hands</h1></a>
+    <nav class="modes" aria-label="Ways to browse">
+      <a href="index.html">Records</a>
+      <a href="artist.html?new">Players</a>
+      <a href="lineage-quiz.html" aria-current="page">Family</a>
+    </nav>
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <span class="sr-only">Find a player</span>
+      <input id="search" type="search" placeholder="Find a player" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <ul id="suggest" class="suggest" hidden></ul>
+    </label>
+  </header>
+
+  <main id="main" class="quizmain">
+    <section id="quiz" class="quiz" aria-live="polite"></section>
+  </main>
+</div>
+<script src="assets/shell.js?v=6"></script>
+<script src="assets/lineage-quiz.js?v=1"></script>
+</body>
+</html>

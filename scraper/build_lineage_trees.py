@@ -75,6 +75,9 @@ def main():
             m = v["m"][0] if p != root and v["m"] else None
             nodes.append([p, v["n"], v["d"], v["f"], par.get(p, 0) if p != root else 0] + (m[2:6] if m else []))
         (out / f"{root}.json").write_text(json.dumps({"root": root, "riders": riders[root], "nodes": nodes}, separators=(",", ":"), ensure_ascii=False))
+    # Quiz decoys: well-known bandleaders who brought several players up.
+    leaders = sorted(([p, v["n"], v["d"]] for p, v in P.items() if v["f"] >= 1200 and len(v["k"]) >= 4 and v["d"]), key=lambda x: x[2])
+    (lin / "leaders.json").write_text(json.dumps(leaders, separators=(",", ":"), ensure_ascii=False))
     (out / "index.json").write_text(json.dumps(sorted(([r, P[r]["n"], riders[r]] for r in roots), key=lambda x: -x[2]), ensure_ascii=False))
     print(f"{len(roots)} trees")
 
