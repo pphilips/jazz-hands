@@ -95,9 +95,17 @@ function fadeStep(){if(fadeN<=0)return;fadeN--;const k=fadeN?0.12:1,A=geo.getAtt
  geo.getAttribute('color').needsUpdate=true;geo.getAttribute('alpha').needsUpdate=true;
  for(const o of rings.children){const m=o.material;if(m.opacity<o.userData.op)m.opacity=Math.min(o.userData.op,m.opacity+o.userData.op/30)}}
 // Keep what's framed clear of the header, and on wide screens of the card on the right.
-let VTOP=0,VX=0;
-function applyOffset(){cam.setViewOffset(W,H,VX,-VTOP*0.45,W,H);cam.updateProjectionMatrix()}
-function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);VTOP=top;applyOffset();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
+let VTOP=0,VX=0,VY=0;
+// space the header and (on phones) the card take from the view; the scene centres in what is left
+function vis(){const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);const bot=W<=700&&!card.hidden?Math.max(0,H-card.getBoundingClientRect().top):0;return {top,bot}}
+// camera distance that fits these points in the part of the screen left free by the header and card, at the current angle
+function fitDist(ctr,pts){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.sin(o.theta),ct=Math.cos(o.theta);
+ const back=new THREE.Vector3(sp*st,cp,sp*ct),up=new THREE.Vector3(-cp*st,sp,-cp*ct),right=new THREE.Vector3().crossVectors(up,back);
+ const v=vis(),visW=W-(W>700&&!card.hidden?card.offsetWidth+16:0),visH=W<=700?H-v.top-Math.max(v.bot,100):H-v.top*0.9;
+ const tv=Math.tan(cam.fov*Math.PI/360),ty=tv*Math.max(0.3,visH/H)*0.88,tx=tv*(W/H)*(visW/W)*0.88;let d=80;
+ for(const p of pts){const q=p.clone().sub(ctr),z=q.dot(back);d=Math.max(d,z+Math.abs(q.dot(right))/tx,z+Math.abs(q.dot(up))/ty)}return d}
+function applyOffset(){cam.setViewOffset(W,H,VX,VY,W,H);cam.updateProjectionMatrix()}
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;VTOP=vis().top;VY=-VTOP*0.45;applyOffset();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
 // ---------- input ----------
 function bind(){
  const ptrs=new Map();let moved=0,pinch0=0,dist0=0,mid0=null,panBtn=false;
@@ -222,7 +230,7 @@ function goCluster(k,first){focus=k;recHL=null;recSel=-1;header();paint();buildR
  if(!k){const p=new THREE.Vector3(0,c.h*hs,0);if(first){HS=hs;orbit.target.copy(p);orbit.dist=W<700?3600:2300;orbit.phi=0.75}else flyTo(p,W<700?3600:2300,1400,hs);return}
  const d=Math.max(90,c.ext*(W<700?4.2:2.6));if(first){HS=hs;orbit.target.copy(cP(c,hs));orbit.dist=d;orbit.phi=0.75}else flyTo(cP(c,hs),d,1400,hs)}
 function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chain.unshift(k);k=parentKey(k)}
- crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';
+ crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';crumbs.scrollLeft=crumbs.scrollWidth;
  if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline;return}
  h1.textContent=c.n;const ks=KIDS.get(focus)||[];
  sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','systems','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
@@ -280,8 +288,9 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
  // (the outlines around them can run off screen: the constellation is what's framed)
  {const hs=fly?fly.e.hs:HS,pts=[wP(i,hs),...cons.map(c=>wP(c[2],hs))];const lo=pts[0].clone(),hi=pts[0].clone();
   for(const c of cons){const cl=CL.get(c[0]);const p=cP(cl,hs);lo.min(p.clone().addScalar(-cl.r*0.6));hi.max(p.clone().addScalar(cl.r*0.6))}
-  for(const p of pts){lo.min(p);hi.max(p)}const ctr=lo.clone().add(hi).multiplyScalar(0.5);
-  const r=Math.max(40,hi.clone().sub(lo).length()/2);FCTR=ctr;flyTo(ctr,r*(W<700?2.8:2.2))}
+  for(const p of pts){lo.min(p);hi.max(p)}const ctr=lo.clone().add(hi).multiplyScalar(0.5);FCTR=ctr;
+  for(const c of cons){const cl=CL.get(c[0]),p=cP(cl,hs),e=cl.r*0.6;for(const [dx,dz] of [[e,0],[-e,0],[0,e],[0,-e]])pts.push(p.clone().add(new THREE.Vector3(dx,0,dz)))}
+  flyTo(ctr,fitDist(ctr,pts))}
  const min=card.classList.contains('min');render(cons);card.classList.toggle('min',min)}
 
 let last=performance.now();
@@ -289,7 +298,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-last);la
  if(fly){const e=Math.min(1,(now-fly.t0)/(fly.dur||1)),k=e<0.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;const s=fly.s,f=fly.e;
   orbit.target.set(s.x+(f.x-s.x)*k,s.y+(f.y-s.y)*k,s.z+(f.z-s.z)*k);orbit.dist=Math.exp(Math.log(s.d)+(Math.log(f.d)-Math.log(s.d))*k);orbit.phi=s.ph+(f.ph-s.ph)*k;HS=s.hs+(f.hs-s.hs)*k;if(e>=1)fly=null}
  else if(!focus&&sel<0&&!RM)orbit.theta+=dt*0.00003;
- fadeStep();{const want=W>700&&!card.hidden?(card.offsetWidth+16)/2:0;if(Math.abs(want-VX)>0.5){VX+=(want-VX)*0.12;applyOffset()}}G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
+ fadeStep();{const want=W>700&&!card.hidden?(card.offsetWidth+16)/2:0;const v=vis();VTOP=v.top;const wy=W<=700?(v.bot-v.top)/2:-v.top*0.45;let ch=false;if(Math.abs(want-VX)>0.5){VX+=(want-VX)*0.12;ch=true}if(Math.abs(wy-VY)>0.5){VY+=(wy-VY)*0.12;ch=true}if(ch)applyOffset()}G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
 function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='middle';oc.textAlign='center';
  const put=(x,y,txt,font,fill,k,al)=>{oc.font=font;const w=oc.measureText(txt).width,h=parseInt(font.match(/(\d+)px/)[1]);x=Math.max(w/2+4,Math.min(W-w/2-4,x));const b=[x-w/2-4,y-h/2-3,x+w/2+4,y+h/2+3];
   if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;if(boxes.some(o=>o[0]<b[2]&&b[0]<o[2]&&o[1]<b[3]&&b[1]<o[3]))return;boxes.push(b);if(k!==undefined)LBOX.push([b,k]);
