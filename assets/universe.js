@@ -123,7 +123,7 @@ function bind(){
 }
 const v=new THREE.Vector3();
 const proj=(x,y,z)=>{v.set(x,y,z).project(cam);return v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null};
-let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map(),CTX=[];let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
+let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map(),CTX=[],FCTR=null;let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
 const conOf=i=>(CON[i%128]||(CON[i%128]=fetch(`${DATA}con/${i%128}.json`).then(r=>r.json()))).then(d=>d[i]||{});let CR=null,recHL=null,recSel=-1;
 const loadCrates=()=>CR||(CR=fetch(DATA+'crates.json').then(r=>r.json()));
 async function showCrate(k,keepMin){recSel=-1;recHL=null;if(sel<0)paint();
@@ -277,8 +277,11 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
   for(const c of CTX)rings.add(circ(c.x,c.h,c.y,c.r*(c.l?1:1.02),c.l?0xcbbfae:new THREE.Color(D.worlds[+c.k].c).getHex(),c.l?0.3:0.35))}
  paint();
  // frame the player and the linked clusters, keeping the current angle
- {const hs=fly?fly.e.hs:HS,pts=[wP(i,hs),...cons.map(c=>cP(CL.get(c[0]),hs))];const ctr=new THREE.Vector3();pts.forEach(p=>ctr.add(p));ctr.multiplyScalar(1/pts.length);
-  const r=Math.max(40,...pts.map(p=>p.distanceTo(ctr)),...cons.map(c=>cP(CL.get(c[0]),hs).distanceTo(ctr)+CL.get(c[0]).r));flyTo(ctr,r*(W<700?3.0:2.1))}
+ // (the outlines around them can run off screen: the constellation is what's framed)
+ {const hs=fly?fly.e.hs:HS,pts=[wP(i,hs),...cons.map(c=>wP(c[2],hs))];const lo=pts[0].clone(),hi=pts[0].clone();
+  for(const c of cons){const cl=CL.get(c[0]);const p=cP(cl,hs);lo.min(p.clone().addScalar(-cl.r*0.6));hi.max(p.clone().addScalar(cl.r*0.6))}
+  for(const p of pts){lo.min(p);hi.max(p)}const ctr=lo.clone().add(hi).multiplyScalar(0.5);
+  const r=Math.max(40,hi.clone().sub(lo).length()/2);FCTR=ctr;flyTo(ctr,r*(W<700?2.8:2.2))}
  const min=card.classList.contains('min');render(cons);card.classList.toggle('min',min)}
 
 let last=performance.now();
@@ -288,16 +291,16 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-last);la
  else if(!focus&&sel<0&&!RM)orbit.theta+=dt*0.00003;
  fadeStep();{const want=W>700&&!card.hidden?(card.offsetWidth+16)/2:0;if(Math.abs(want-VX)>0.5){VX+=(want-VX)*0.12;applyOffset()}}G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
 function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='middle';oc.textAlign='center';
- const put=(x,y,txt,font,fill,k)=>{oc.font=font;const w=oc.measureText(txt).width,h=parseInt(font.match(/(\d+)px/)[1]);x=Math.max(w/2+4,Math.min(W-w/2-4,x));const b=[x-w/2-4,y-h/2-3,x+w/2+4,y+h/2+3];
+ const put=(x,y,txt,font,fill,k,al)=>{oc.font=font;const w=oc.measureText(txt).width,h=parseInt(font.match(/(\d+)px/)[1]);x=Math.max(w/2+4,Math.min(W-w/2-4,x));const b=[x-w/2-4,y-h/2-3,x+w/2+4,y+h/2+3];
   if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;if(boxes.some(o=>o[0]<b[2]&&b[0]<o[2]&&o[1]<b[3]&&b[1]<o[3]))return;boxes.push(b);if(k!==undefined)LBOX.push([b,k]);
-  oc.lineWidth=4;oc.strokeStyle='rgba(7,6,10,0.85)';oc.strokeText(txt,x,y);oc.fillStyle=fill;oc.fillText(txt,x,y)};
- const putAny=(x,ys,txt,font,fill,k)=>{for(const y of ys){const n=boxes.length;put(x,y,txt,font,fill,k);if(boxes.length>n)return}};
+  oc.globalAlpha=al||1;oc.lineWidth=4;oc.strokeStyle='rgba(7,6,10,0.85)';oc.strokeText(txt,x,y);oc.fillStyle=fill;oc.fillText(txt,x,y);oc.globalAlpha=1};
+ const putAny=(x,ys,txt,font,fill,k,al)=>{for(const y of ys){const n=boxes.length;put(x,y,txt,font,fill,k,al);if(boxes.length>n)return}};
  const camd=cam.position.distanceTo(orbit.target);
  // selected player and partners first
- if(sel>=0){const s=pP(sel);if(s)put(s[0],s[1]-14,D.nodes[sel][1],'700 16px Inter,sans-serif','#fff')}
+ if(sel>=0){const s=pP(sel);if(s)put(s[0],s[1]-16,D.nodes[sel][1],'800 19px Inter,sans-serif','#fff')}
  if(sel<0&&recHL){for(const i of [...recHL].sort((a,b)=>D.nodes[b][3]-D.nodes[a][3])){const s=pP(i);if(s)put(s[0],s[1]-12,D.nodes[i][1],'600 13px Inter,sans-serif','#fff')}}
- if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 15px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}
-  for(const c of CTX){const p=cP(c),t=proj(p.x,p.y,p.z-c.r*(c.l?1:1.02));if(t)putAny(t[0],[t[1]-8,t[1]+12,t[1]-26],c.n,c.l?'600 13px Inter,sans-serif':'700 17px "Archivo Narrow",Inter,sans-serif',c.l?'#cbbfae':D.worlds[+c.k].c,c.k)}}
+ if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 14px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}
+  for(const c of CTX){const p=cP(c),f=FCTR||orbit.target,dx=f.x-p.x,dz=f.z-p.z,dl=Math.hypot(dx,dz)||1,rr=c.r*(c.l?1:1.02),t=proj(p.x+dx/dl*rr,p.y,p.z+dz/dl*rr);if(t)putAny(t[0],[t[1]-8,t[1]+12,t[1]-26],c.n,'500 11px Inter,sans-serif',c.l?'#cbbfae':D.worlds[+c.k].c,c.k,0.6)}}
  // decade ring labels
  {const f=CL.get(focus);const ang=orbit.theta+Math.PI/2;for(const [y,h] of DEC){if(!focus&&y%20)continue;const s=proj(f.x+f.r*1.06*Math.sin(ang),h*HS,f.y+f.r*1.06*Math.cos(ang));if(s)put(s[0],s[1],y+'s','600 11px Inter,sans-serif','rgba(168,159,146,0.75)')}}
  // cluster names: the level that fits the view
