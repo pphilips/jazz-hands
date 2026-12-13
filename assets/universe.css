@@ -99,3 +99,8 @@ svg.sp{width:21px;height:21px;display:block}svg.sp,svg.sp path{stroke:none}
  #h1,.sub{grid-column:1/-1}
  #h1{margin-top:6px}
 }
+/* group cards: tappable records inside sections */
+.recs li.row{flex-wrap:wrap}
+.recs .rb{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.recs .rb:hover i{text-decoration:underline}.recs .sel .rb i{color:var(--hot)}
+.recs .lu{flex-basis:100%;padding:2px 0 6px 54px}
