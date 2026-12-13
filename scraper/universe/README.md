@@ -25,7 +25,10 @@ and `data-src/band-folds-20261201.json`. Run from this folder:
    scored by group members on the record × √(their share of the lineup) ×
    log(2 + reissues); big lineups, compilation-like titles and records from
    long after the group's years are skipped.
-8. `python con.py` → `data/universe/con/<index % 128>.json`: for each player and
+8. `CORE=../../data/universe/core.json python depth.py`: adds to each player how
+   far from home their bandmates (2+ shared records) are: same inner system,
+   outer system, cluster, galaxy, elsewhere (+ the top other galaxies).
+9. `python con.py` → `data/universe/con/<index % 128>.json`: for each player and
    each scene they're tied to, up to 10 records with them and players from that
    scene, sorted by reissues (the page's Deep cuts ↔ Ken Burns slider picks 3).
 

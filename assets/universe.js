@@ -232,6 +232,17 @@ function search(){const vv=norm(q.value.trim());if(vv.length<2){hits.innerHTML='
  const m=[];for(const i of byPr){const s=norm(D.nodes[i][1]);if(s.startsWith(vv)||s.split(/\s+/).some(w=>w.startsWith(vv))){m.push(i);if(m.length>=8)break}}
  hits.innerHTML=m.length?m.map(i=>{const n=D.nodes[i];return `<li><button data-i="${i}">${esc(n[1])}<small>${esc(CL.get(n[2].split('.').slice(0,2).join('.'))?.n||'')}</small></button></li>`}).join(''):'<li style="padding:10px 12px;color:var(--ink2)">Not among the 25,000 most connected</li>'}
 const sceneCol=k=>D.worlds[+k.split('.')[0]].c;
+// How close to home a player's bandmates are: their own inner system, the rest
+// of their outer system, cluster and galaxy, then other galaxies (n[12], n[13]).
+function homeBar(n,part){const lv=n[12];if(!lv)return part==='list'?'':bar(n);const tot=lv.reduce((a,b)=>a+b,0);if(!tot)return '';
+ const ks=n[2].split('.'),keys=[ks.slice(0,4),ks.slice(0,3),ks.slice(0,2),ks.slice(0,1)].map(a=>a.join('.'));
+ const base=sceneCol(n[2]),shade=[1,0.68,0.42,0.22,0];
+ const nm=j=>{if(j===4)return 'Other galaxies';const k=keys[j];if(j===0&&ks.length<4)return null;const c=CL.get(k);return c?(j?'Rest of ':'')+c.n:null};
+ const rows=lv.map((v,j)=>({v,j,lab:nm(j)})).filter(r=>r.lab&&r.v);
+ const col=j=>j===4?'#6b5f50':`color-mix(in srgb, ${base} ${Math.round(shade[j]*100)}%, #2a241e)`;
+ const others=(n[13]||[]).map(([g,c])=>D.worlds[g].n).slice(0,3).join(', ');
+ const b=`<div class="bar home">${rows.map(r=>`<i style="width:${100*r.v/tot}%;background:${col(r.j)}"></i>`).join('')}</div>`;
+ if(part==='bar')return b;const l=`<ul class="homes">${rows.map(r=>`<li><i style="background:${col(r.j)}"></i>${esc(r.lab)}${r.j===4&&others?` <small>(${esc(others)})</small>`:''}<b>${Math.round(100*r.v/tot)}%</b></li>`).join('')}</ul>`;return part==='list'?l:b+l}
 function bar(n){return `<div class="bar">${n[8].map(m=>`<i style="width:${100*m[1]/n[7]}%;background:${sceneCol(m[0])}"></i>`).join('')}</div>`}
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s*\(.*\)$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function pickFew(rows){if(!rows||!rows.length)return [];const n=rows.length,c=Math.round(KB*(n-1));let a=Math.max(0,Math.min(n-3,c-1));return rows.slice(a,a+3).reverse()}
@@ -246,8 +257,8 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
  const render=cons=>{
   const rows=cons?cons.map(([ck,nr,pi,rr])=>{const c=CL.get(ck);return `<li class="cs" style="--c:${CCOL.get(ck)||sceneCol(ck)}"><div><span class="sc"><button class="go" data-k="${ck}">${esc(c?c.n:ck)}</button></span> <span class="pc">${nr} record${nr>1?'s':''}</span>
    <span class="on">mostly with <button class="go" data-go="${pi}">${esc(D.nodes[pi][1])}</button></span></div><ol class="recs">${pickFew(rr).map(recLi).join('')}</ol></li>`}).join('')||'<li><small class="meta">No linked clusters in this pass</small></li>':'<li>Loading…</li>';
-  card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p>${bar(n)}</div>
-  <div class="more"><p class="meta">${esc(meta)}</p><h3>Constellation</h3><p class="meta" style="margin-top:0">The clusters ${esc(nm)} reaches beyond their own, with records they made there.</p>
+  card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p>${homeBar(n,'bar')}</div>
+  <div class="more"><p class="meta">${esc(meta)}</p><h3>Where their bandmates are</h3>${homeBar(n,'list')}<h3>Constellation</h3><p class="meta" style="margin-top:0">The clusters ${esc(nm)} reaches beyond their own, with records they made there.</p>
   <label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
   <ol class="mix con">${rows}</ol>
   <a class="follow" href="artist.html?p=${slug(n[1])}.${n[0]}">Follow ${esc(nm)}’s bandmates →</a></div>`;

@@ -81,3 +81,6 @@ svg.sp{width:21px;height:21px;display:block}svg.sp,svg.sp path{stroke:none}
 #card a.follow{display:inline-block;margin-top:12px}
 .lu{padding:0 0 10px 54px}
 @media(max-width:420px){.brandrow{gap:10px}.brandrow .home{font-size:18px}}
+.homes{list-style:none;margin:0 0 4px;padding:0;font-size:13.5px}
+.homes li{display:flex;align-items:center;gap:8px;padding:2px 0}.homes li>i{width:10px;height:10px;border-radius:2px;flex:none}
+.homes b{margin-left:auto;font-weight:600;color:var(--ink)}.homes small{color:var(--ink2)}
