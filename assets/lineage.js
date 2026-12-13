@@ -166,8 +166,9 @@
   const eraOf = (y) => { let e = ERAS[0][1]; for (const [s, n] of ERAS) if (y >= s) e = n; return e; };
   const cleanLead = (n) => n.replace(/\s*(&|and)\s+(his|her)\s+.*$/i, "").replace(/\s+(Orchestra|Quintet|Quartet|Trio|Sextet|Septet|Big Band|All Stars)$/i, "");
   const phone = () => innerWidth <= 720;
-  const PX = () => (phone() ? 74 : 66);   // pixels per year
+  const PX = () => (phone() ? 56 : 56);   // pixels per year
   let landmarks = null, ride = null, token = 0;
+  const ordinal = (n) => ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"][n] || `${n}th`;
   const who = (pid, name) => `<button type="button" class="who-link" data-go="${pid}">${esc(name)}</button>`;
 
   async function show(pid, push) {
@@ -185,8 +186,13 @@
     document.title = `Ride ${me.n}'s line · Jazz Hands`;
     try { push ? history.pushState({ p: me.id }, "", `?p=${me.id}`) : history.replaceState({ p: me.id }, "", `?p=${me.id}`); } catch { /* file:// */ }
     ride = line;
+    ready = false;
     draw();
-    requestAnimationFrame(() => { const st = document.querySelector(".street"); window.scrollTo({ top: st ? st.getBoundingClientRect().top + scrollY - innerHeight * 0.62 : document.documentElement.scrollHeight }); });
+    requestAnimationFrame(() => {
+      const st = document.querySelector(".street");
+      window.scrollTo({ top: st ? st.getBoundingClientRect().top + scrollY - innerHeight * 0.62 : document.documentElement.scrollHeight });
+      setTimeout(() => { ready = true; }, 300);
+    });
   }
 
   function draw() {
@@ -198,46 +204,47 @@
     const Y = (y) => (y - top) * px;
     const H = Y(ground);
     const items = [];
-    // Stops on the cable, pushed apart where years crowd.
+    // Stops on the cable. Every mentor starts as a mystery; the record that
+    // linked them is on the card below, with "???" for the name, and the
+    // others they brought up float on the left as clues. Reaching the stop
+    // reveals who it was.
+    const nSibs = phone() ? 4 : 6;
+    const sibsOf = (i) => (i > 0 ? line[i].k.filter((k) => k[0] !== line[i - 1].id).slice(0, nSibs).sort((a, b) => b[2] - a[2]) : []);
     const stops = line.map((p, i) => ({ p, i, y: Y(debut(p)) })).reverse();   // oldest first
     for (const s of stops) {
-      const p = s.p, m = p.m[0];
+      const p = s.p, m = p.m[0], i = s.i;
       const r = m ? record(m.slice(2), m[1]) : null;
-      const isMe = s.i === 0;
-      items.push(`<div class="stop${isMe ? " me" : ""}${r ? "" : " summit"}" style="top:${s.y}px">
+      const isMe = i === 0, hasUp = i + 1 < line.length;
+      items.push(`<div class="stop${isMe ? " me" : " veil"}${r ? "" : " summit"}" style="top:${s.y}px" data-yr="${debut(p)}" data-i="${i}" data-n="${sibsOf(i).length}">
         <span class="dot"></span>
         <div class="stop-card">
-          <span class="stop-yr">${p.d || ""}</span>
-          <button type="button" class="stop-name" data-go="${p.id}" ${isMe ? "disabled" : ""}>${esc(p.n)}</button>
-          ${r ? `<a class="stop-rec" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="stop-sl">${sleeve(r)}</span><span><i>${esc(r.title)}</i>${r.year ? ` (${r.year})` : ""}<br><small>with ${esc(m[1])} ↑</small></span></a>`
-               : `<p class="stop-sum">Top of the line. ${esc(p.n)} led from the start, or came up before the records do.</p>`}
+          <span class="stop-yr">${isMe ? "You start here" : `${ordinal(i)} stop`}</span>
+          <button type="button" class="stop-name" data-go="${p.id}" ${isMe ? "disabled" : ""}><span class="nm-q">Who?</span><span class="nm-real">${esc(p.n)}</span></button>
+          <span class="stop-from">${p.d ? `recording from ${p.d}` : ""}</span>
+          ${r ? `<a class="stop-rec" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="stop-sl">${sleeve(r)}</span><span><small>Big break</small><i>${esc(r.title)}</i>${r.year ? ` (${r.year})` : ""}<br><small>with <span class="up-name" data-up="${i + 1}">${hasUp ? "???" : esc(m[1])}</span> ↑</small></span></a>`
+               : `<p class="stop-sum">Top of the line. ${esc(p.n)} led bands from the start, or came up before the records do.</p>`}
         </div></div>`);
     }
-    // Passing on the left: the others each mentor brought up.
-    const stopY = new Map(stops.map((s) => [s.p.id, s.y]));
     for (let i = 1; i < line.length; i++) {
-      const mentor = line[i], child = line[i - 1];
-      const sibs = mentor.k.filter((k) => k[0] !== child.id).slice(0, phone() ? 4 : 6);
-      for (const k of sibs) {
-        const y = Math.max(stopY.get(mentor.id) + 40, Y(k[2] || debut(mentor) + 5));
-        const yy = y;
-        items.push(`<button type="button" class="drift L" style="top:${yy}px" data-go="${k[0]}"><b>${esc(k[1])}</b><small>${k[2] || ""} · also ${esc(mentor.n.split(" ").slice(-1)[0])}'s${k[3] ? ` · ${k[3]}↓` : ""}</small></button>`);
-      }
+      const child = line[i - 1];
+      items.push(`<p class="clue-h" data-seg="${i}"><span class="q">Who gave <b>${esc(child.n)}</b> their break? Keep going up.${sibsOf(i).length ? " Clue: they also gave a break to… ↑" : ""}</span><span class="a"><b>${esc(line[i].n)}</b> also gave a break to… ↑</span></p>`);
+      for (const k of sibsOf(i))
+        items.push(`<button type="button" class="drift L sib" data-seg="${i}" data-go="${k[0]}"><b>${esc(k[1])}</b><small>from ${k[2] || "?"}</small></button>`);
     }
     // Landmark records of the day on the right.
     for (const [rid, title, year, master, lead] of landmarks || []) {
       if (year < top + 1 || year > ground - 1) continue;
       const r = record([rid, title, year, master], cleanLead(lead));
       const yy = Y(year + 0.5);
-      items.push(`<a class="drift R lm" style="top:${yy}px" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${rid}" data-sp-m="${master || ""}"><span class="lm-sl">${sleeve(r)}</span><span><b>${esc(title.replace(/\s*\/.*$/, ""))}</b><small>${esc(r.artist)} · ${year}</small></span></a>`);
+      items.push(`<a class="drift R lm" style="top:${yy}px" data-yr="${year + 0.5}" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${rid}" data-sp-m="${master || ""}"><span class="lm-sl">${sleeve(r)}</span><span><b>${esc(title.replace(/\s*\/.*$/, ""))}</b><small>${esc(r.artist)} · ${year}</small></span></a>`);
     }
     // Era layers, like the bands of the sky.
     const layers = ERAS.filter(([s]) => s < ground).map(([s, n], i) => {
       const a = Math.max(top, s), b = Math.min(ground, (ERAS[i + 1] || [2100])[0]);
-      return b > a ? `<div class="era" style="top:${Y(a)}px;height:${Y(b) - Y(a)}px"><span>${esc(n)}<small>${s}${i < ERAS.length - 1 ? `–${ERAS[i + 1][0]}` : "–"}</small></span></div>` : "";
+      return b > a ? `<div class="era" data-a="${a}" data-b="${b}"><span>${esc(n)}<small>${s}${i < ERAS.length - 1 ? `–${ERAS[i + 1][0]}` : "–"}</small></span></div>` : "";
     }).join("");
     const ticks = [];
-    for (let y = Math.ceil(top / 5) * 5; y < ground; y += 5) ticks.push(`<span class="tick${y % 10 ? "" : " ten"}" style="top:${Y(y)}px"></span>`);
+    for (let y = Math.ceil(top / 5) * 5; y < ground; y += 5) ticks.push(`<span class="tick${y % 10 ? "" : " ten"}" data-yr="${y}"></span>`);
     const bottom = Math.max(H, stops[stops.length - 1].y + 230);
     $("shaft").innerHTML = `
       <div class="sky" style="height:${bottom}px">
@@ -248,57 +255,87 @@
       </div>
       <section class="street">
         <p class="now-kicker">Street level</p>
-        <h2>Riding ${esc(me.n)}'s line</h2>
-        <p>Scroll up. Every stop is the bandleader who gave the one below them their break, with the record that did it. ${line.length - 1} stop${line.length === 2 ? "" : "s"}, back to ${esc(root.n)}${root.d ? ` in ${root.d}` : ""}.</p>
+        <h2>Who gave ${esc(me.n)} their break?</h2>
+        <p>Scroll up to find out. Then who gave <i>them</i> theirs, ${line.length - 1} stop${line.length === 2 ? "" : "s"} back to ${root.d || "the start"}. The higher you go, the further back in time.</p>
         <div class="street-actions"><button type="button" id="surprise" class="pill">Another ride</button>
           <a class="pill ghost" href="artist.html?p=${slug(me.n)}.${me.id}">${esc(me.n)}'s bandmates</a></div>
         ${me.k.length ? `<p class="street-kids">Got their break with ${esc(me.n)}: ${me.k.slice(0, 8).map((k) => who(k[0], k[1])).join(", ")}${me.k.length > 8 ? ` and ${me.k.length - 8} more` : ""}.</p>` : ""}
         <p class="start-foot">A mentor is the bandleader a player recorded with most in their first ten years, weighted toward records that keep being reissued. Credits from the <a href="https://data.discogs.com/">Discogs data dump</a> (CC0). Not affiliated with Discogs.</p>
       </section>`;
     $("surprise").onclick = () => surprise();
-    const unshift = relayout(px);
-    meterGeo = { top, px, unshift, sky: $("shaft").querySelector(".sky") };
+    const toYear = relayout(px, top, ground);
+    meterGeo = { top, px, toYear, sky: $("shaft").querySelector(".sky") };
     meter();
   }
 
   // Push crowded things apart once their real heights are known: stops down
   // the cable, and each side lane. A floater pushed far from its year is dropped.
-  function relayout(px) {
+  function relayout(px, top, ground) {
     const sky = $("shaft").querySelector(".sky");
-    // Stops first; remember how far each moved so everything else between it
-    // and the next stop moves with it (and the floor indicator still reads true).
-    const moves = [];   // [original y, shift]
+    const ph = phone();
+    const SIB_H = ph ? 46 : 40, HEAD_H = ph ? 92 : 70;
+    // Stops first, leaving room below each mentor for its clues.
+    const stopEls = [...sky.querySelectorAll(".stop")];
+    const box = new Map();   // i -> [top, card bottom]
+    const anchors = [[top, 0]];   // [year, y]: time runs evenly between stops
     let prev = -Infinity, last = 0;
-    for (const el of sky.querySelectorAll(".stop")) {
-      const card = el.querySelector(".stop-card");
-      const want = parseFloat(el.style.top), t = Math.max(want, prev);
-      moves.push([want, t - want]);
+    for (const el of stopEls) {
+      const h = el.querySelector(".stop-card").offsetHeight;
+      const n = +el.dataset.n;
+      const t = Math.max(parseFloat(el.style.top), prev);
       el.style.top = `${t}px`;
-      prev = t + card.offsetHeight + 46;
-      last = t + card.offsetHeight + 30;
+      box.set(+el.dataset.i, [t, t + h + 14]);
+      const yr = +el.dataset.yr;
+      if (yr > anchors[anchors.length - 1][0]) anchors.push([yr, t]);
+      prev = t + h + 60 + (el.classList.contains("me") ? 0 : HEAD_H + n * SIB_H + 40);
+      last = t + h + 30;
     }
-    const shift = (y) => { let d = 0; for (const [a, m] of moves) if (y >= a) d = m; return y + d; };
-    for (const el of sky.querySelectorAll(".drift, .tick")) el.style.top = `${shift(parseFloat(el.style.top))}px`;
+    if (ground > anchors[anchors.length - 1][0]) anchors.push([ground, Math.max(last, anchors[anchors.length - 1][1] + 1)]);
+    const lerp = (x, A, B) => { for (let k = 1; k < A.length; k++) if (x <= A[k][0] || k === A.length - 1) { const [x0, y0] = A[k - 1], [x1, y1] = A[k]; return y0 + (y1 - y0) * Math.min(1.5, (x - x0) / (x1 - x0 || 1)); } return 0; };
+    const yAt = (yr) => lerp(yr, anchors);
+    const flip = anchors.map(([a, b]) => [b, a]);
+    const toYear = (y) => lerp(y, flip);
+    for (const el of sky.querySelectorAll(".drift.R, .tick")) el.style.top = `${yAt(+el.dataset.yr)}px`;
     for (const el of sky.querySelectorAll(".era")) {
-      const a = parseFloat(el.style.top), b = a + parseFloat(el.style.height);
-      el.style.top = `${shift(a)}px`; el.style.height = `${shift(b) - shift(a)}px`;
+      const a = yAt(+el.dataset.a), b = yAt(+el.dataset.b);
+      el.style.top = `${a}px`; el.style.height = `${b - a}px`;
     }
-    for (const lane of ["L", "R"]) {
-      const els = [...sky.querySelectorAll(`.drift.${lane}`)].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
-      let bottom = -Infinity;
-      for (const el of els) {
-        const want = parseFloat(el.style.top), t = Math.max(want, bottom + 12);
-        if (t - want > px * 2.5 || t + el.offsetHeight > last) { el.remove(); continue; }
-        el.style.top = `${t}px`;
-        bottom = t + el.offsetHeight;
-      }
+    // Clues sit between a mentor (above) and the player they brought up
+    // (below): the question just above the lower card, players spread above it.
+    for (const head of sky.querySelectorAll(".clue-h")) {
+      const i = +head.dataset.seg, [, upBottom] = box.get(i), [lowTop] = box.get(i - 1);
+      const hy = lowTop - 34 - head.offsetHeight;
+      head.style.top = `${hy}px`;
+      const sibs = [...sky.querySelectorAll(`.sib[data-seg="${i}"]`)];
+      const room = hy - 20 - upBottom, step = sibs.length ? Math.min(SIB_H * 3, Math.max(SIB_H, room / sibs.length)) : 0;
+      sibs.forEach((el, j) => { el.style.top = `${hy - 20 - SIB_H - j * step}px`; });
+    }
+    const els = [...sky.querySelectorAll(".drift.R")].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    let bottom = -Infinity;
+    for (const el of els) {
+      const want = parseFloat(el.style.top), t = Math.max(want, bottom + 12);
+      if (t - want > 160 || t + el.offsetHeight > last) { el.remove(); continue; }
+      el.style.top = `${t}px`;
+      bottom = t + el.offsetHeight;
     }
     sky.style.height = `${last + 40}px`;
     const cable = sky.querySelector(".cable");
     cable.style.height = `${last + 40 - parseFloat(cable.style.top)}px`;
-    // Page position -> year, undoing the shifts.
-    const unshift = (y) => { let d = 0; for (const [a, m] of moves) if (y >= a + m) d = m; return y - d; };
-    return unshift;
+    return toYear;
+  }
+
+  // A mystery stop is revealed once it comes down to eye level.
+  let ready = false;
+  function reveal() {
+    for (const el of document.querySelectorAll(".stop.veil")) {
+      const r = el.getBoundingClientRect();
+      if (!ready || r.top < innerHeight * 0.22 || r.top > innerHeight * 0.95) continue;   // only once it's at eye level
+      el.classList.remove("veil");
+      el.classList.add("shown");
+      const i = el.dataset.i, name = el.querySelector(".nm-real").textContent;
+      document.querySelectorAll(`.up-name[data-up="${i}"]`).forEach((x) => { x.textContent = name; x.classList.add("lit"); });
+      document.querySelectorAll(`.clue-h[data-seg="${i}"], .sib[data-seg="${i}"]`).forEach((x) => x.classList.add("solved"));
+    }
   }
 
   // The floor indicator: which year (and era) is at eye level.
@@ -306,10 +343,11 @@
   function meter() {
     if (!meterGeo) return;
     const r = meterGeo.sky.getBoundingClientRect();
-    const y = Math.round(meterGeo.top + meterGeo.unshift(innerHeight * 0.5 - r.top) / meterGeo.px);
+    const y = Math.round(meterGeo.toYear(innerHeight * 0.5 - r.top));
     const yy = Math.min(2026, Math.max(meterGeo.top, y));
     $("m-year").textContent = yy;
     $("m-era").textContent = eraOf(yy);
+    reveal();
   }
   addEventListener("scroll", meter, { passive: true });
   let rT = 0, lastW = innerWidth;
@@ -355,6 +393,8 @@
     if (pid) show(pid, false); else surprise(false);
   }
 
+  const setHdr = () => document.documentElement.style.setProperty("--hdr", `${document.querySelector(".ab-top").offsetHeight}px`);
+  setHdr(); addEventListener("resize", setHdr);
   (async function init() {
     [meta, landmarks] = await Promise.all([getJSON("meta.json"), getJSON("landmarks.json").catch(() => [])]);
     wireSearch($("search"), $("suggest"));

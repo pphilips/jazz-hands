@@ -12,8 +12,8 @@ body.album-page:has(.lift) { background: #05060c; }
     linear-gradient(#05060c 0%, #0b1024 14%, #1b1f3a 30%, #3a2d48 48%, #6b3f3c 64%, #a8623a 80%, #d9944a 93%, #e8b469 100%);
 }
 .era { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,.18); pointer-events: none; }
-.era span { position: sticky; top: 64px; display: block; padding: 6px 12px; font: 700 12px/1.2 var(--display); text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.55); }
-.era small { display: block; font: 500 10.5px/1.3 var(--text); letter-spacing: .02em; text-transform: none; color: rgba(255,255,255,.4); }
+.era span { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; display: block; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.28); font: 700 12px/1.2 var(--display); text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.55); }
+.era small { display: inline; margin-left: 6px; font: 500 10.5px/1.3 var(--text); letter-spacing: .02em; text-transform: none; color: rgba(255,255,255,.4); }
 .tick { position: absolute; right: 0; width: 10px; border-top: 1px solid rgba(255,255,255,.25); font: 600 10px/1 var(--text); color: rgba(255,255,255,.5); }
 .tick.ten { width: 18px; }
 
@@ -90,6 +90,36 @@ body.album-page:has(.lift) { background: #05060c; }
   .drift.R b { font-size: 10.5px; }
   .drift small { font-size: 9.5px !important; }
   .lm-sl { width: 40px; }
-  .era span { font-size: 10.5px; padding: 4px 8px; }
+  .era span { font-size: 10px; padding: 3px 8px; }
   .street { padding: 22px 14px calc(100px + env(safe-area-inset-bottom)); }
 }
+
+/* Legend under the header */
+.legend { position: sticky; top: var(--hdr, 57px); z-index: 4; display: flex; justify-content: space-between; padding: 6px 14px; background: rgba(5,6,12,.72); backdrop-filter: blur(6px); font: 700 10.5px/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.7); border-bottom: 1px solid rgba(255,255,255,.08); }
+.lift .sky { margin-top: -23px; }
+
+/* Mystery stops */
+.stop-name .nm-q { display: none; }
+.stop.veil .stop-name .nm-q { display: inline; color: var(--sticker); letter-spacing: .08em; }
+.stop.veil .stop-name .nm-real { display: none; }
+.stop.veil .stop-from, .stop.veil .stop-rec { filter: blur(5px); opacity: .55; pointer-events: none; }
+.stop.veil .dot { background: #6d6458; box-shadow: 0 0 0 4px #6d645844; }
+.stop.shown .stop-card { animation: pop .7s cubic-bezier(.2,1.6,.4,1); }
+.stop.shown .dot { animation: flash 1.2s ease-out; }
+@keyframes pop { 0% { transform: translateX(-50%) scale(.9); } 100% { transform: translateX(-50%) scale(1); } }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 #f2a600, 0 0 60px #f2a600; } 100% { box-shadow: 0 0 0 4px #f2a60044, 0 0 18px #f2a600; } }
+.stop-from { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-2); }
+.stop-rec small:first-child { display: block; font: 700 10px/1.2 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.up-name { font-weight: 700; color: var(--sticker); }
+.up-name.lit { color: var(--ink); }
+
+/* Clues */
+.clue-h { position: absolute; left: 50%; transform: translateX(-50%); width: min(300px, 62vw); margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(242,166,0,.16); border: 1px dashed rgba(242,166,0,.6); font-size: 12.5px; line-height: 1.3; text-align: center; color: #fff; }
+.clue-h .a { display: none; }
+.clue-h.solved .q { display: none; }
+.clue-h.solved .a { display: inline; }
+.clue-h.solved { background: rgba(0,0,0,.25); border-style: solid; border-color: rgba(255,255,255,.15); }
+.sib { transition: opacity .3s; }
+.sib::before { background: var(--sticker) !important; }
+.sib.solved::before { background: rgba(255,255,255,.7) !important; }
+@media (max-width: 720px) { .clue-h { width: 52vw; font-size: 11.5px; } .legend { font-size: 9.5px; padding: 5px 8px; } }
