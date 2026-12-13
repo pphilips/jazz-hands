@@ -1,7 +1,7 @@
 /* Jazz Hands, record to record: pull one record, see who played on it, and
  * hop to the records that share the most players with it.
  *
- * Same data as the player graph (artist.html): the Discogs dump split into
+ * Same data as the Universe's visiting stars: the Discogs dump split into
  * per-player files, so a record's neighbours are a handful of static fetches
  * (one per player on it). Covers come from MusicBrainz/Cover Art Archive and
  * Deezer, cached in this browser alongside the graph's.
@@ -427,7 +427,7 @@
     $("sheet-sub").textContent = sheetList.length < countOf(pid)
       ? `${countOf(pid)} records in the index. Here are ${sheetList.length}: the ones they led first, then the best known.`
       : `${countOf(pid)} records in the index.`;
-    $("sheet-graph").href = `artist.html?p=${slug(nameOf(pid))}.${pid}`;
+    $("sheet-graph").href = `universe.html?p=${slug(nameOf(pid))}.${pid}`;
     const bin = (lbl, list) => list.length ? `<div class="divider"><span>${lbl}</span><i>${list.length}</i></div><div class="bin">${list.map((r) => `<div class="tile"><button type="button" class="cover" data-i="${sheetList.indexOf(r)}">
         <span class="tileart">${sleeve(r)}</span><span class="t">${esc(r.title)}</span>
         <span class="a">${isLed(r) ? "" : `${esc(artistOf(r))} · `}${r.year || ""}</span></button></div>`).join("")}</div>` : "";
