@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="assets/style.css?v=2">
 <link rel="stylesheet" href="assets/shell.css?v=4">
 <link rel="stylesheet" href="assets/album.css?v=5">
-<link rel="stylesheet" href="assets/lineage-tree.css?v=2">
+<link rel="stylesheet" href="assets/lineage-tree.css?v=3">
 </head>
 <body class="album-page">
 <div class="album-mode lin-mode tree-mode">
@@ -38,11 +38,12 @@
 
   <main id="main" class="treemain">
     <div id="stage" class="stage"><svg id="tree-svg" class="tree-svg" aria-label="Family tree"></svg></div>
+    <label class="depth tdepth"><span>Deep cuts</span><input id="depth" type="range" min="0" max="100" step="1" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
     <section id="card" class="tcard" aria-live="polite"></section>
   </main>
 </div>
 <script src="assets/shell.js?v=6"></script>
 <script src="assets/vendor/d3.v7.min.js"></script>
-<script src="assets/lineage-tree.js?v=3"></script>
+<script src="assets/lineage-tree.js?v=5"></script>
 </body>
 </html>

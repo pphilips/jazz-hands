@@ -47,6 +47,7 @@
     if (url) document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach((el) => {
       if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" data-err="rm">`);
     });
+    if (url) document.querySelectorAll(`image[data-rid="${rid}"]`).forEach((el) => el.setAttribute("href", url));
   }
   const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
   function sameTitle(a, b) {
@@ -197,55 +198,110 @@
       else nodes.get(p.id).parent = line[i + 1].id;
     }
     for (const nd of nodes.values()) if (nd.parent && nodes.has(nd.parent)) nodes.get(nd.parent).kids.push(nd);
+    if (!nodes.get(root.id).rec && root.r && root.r[0]) nodes.get(root.id).own = root.r[0];
     T = { nodes, root: nodes.get(root.id), line, step: 0, revealed: new Set([line[0].id]), data };
     try { push ? history.pushState({ p: pid }, "", `?p=${pid}`) : history.replaceState({ p: pid }, "", `?p=${pid}`); } catch { /* file:// */ }
     document.title = `${line[0].n}'s branch · Jazz Hands`;
+    prune();
     layout();
     draw();
     stepTo(0, false);
   }
 
-  // Tidy tree for x, the year for y (older lower). Thickness grows with what the branch carries.
+  // A crown: the trunk's player at the base, each generation further out on a
+  // fan that opens upward. Distance from the trunk mixes generation and the
+  // year a player started, so eras ring the crown without being strict.
+  // Deep cuts ↔ Ken Burns: how far down the fame list the tree reaches. Ken
+  // Burns keeps the ~25 best-known players (and whoever links them); deep cuts
+  // shows the whole pruned tree. The walked branch always stays.
+  const store2 = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } } };
+  let depthV = store2.get("jh:depth"); if (typeof depthV !== "number") depthV = 0.5;
+  function prune() {
+    const all = [...T.nodes.values()];
+    const fs = all.map((n) => n.f).sort((a, b) => b - a);
+    const n = Math.round(Math.exp(Math.log(25) + (1 - depthV) * (Math.log(Math.max(26, all.length)) - Math.log(25))));
+    const bar = fs[Math.min(fs.length, n) - 1];
+    const vis = new Set([T.root.id]);
+    const add = (nd) => { while (nd && !vis.has(nd.id)) { vis.add(nd.id); nd = T.nodes.get(nd.parent); } };
+    for (const nd of all) if (nd.f >= bar) add(nd);
+    for (const p of T.line) add(T.nodes.get(p.id));
+    T.vis = vis;
+  }
+  function onDepth() {
+    depthV = $("depth").value / 100; store2.set("jh:depth", depthV);
+    if (!T) return;
+    prune(); layout(); draw();
+    if (T.step < T.line.length) focus(T.nodes.get(T.line[T.step].id), T.step === 0 ? 1.25 : 1.0, 0); else fitAll(400);
+  }
   function layout() {
-    const h = d3.hierarchy(T.root, (d) => d.kids.slice().sort((a, b) => a.d - b.d));
+    const h = d3.hierarchy(T.root, (d) => d.kids.filter((c) => T.vis.has(c.id)).sort((a, b) => a.d - b.d));
     h.sum(() => 1);
-    d3.tree().nodeSize([20, 1]).separation((a, b) => (a.parent === b.parent ? 1 : 1.4))(h);
-    const years = h.descendants().map((d) => d.data.d || T.root.d);
-    const y0 = Math.min(...years), PX = 34;
-    h.each((d) => { d.data.x = d.x; d.data.y = -((d.data.d || y0) - y0) * PX; d.data.w = d.value; d.data.depth = d.depth; });
-    T.h = h; T.y0 = y0; T.PX = PX;
+    const leaves = h.leaves().length, depth = h.height || 1;
+    const SPAN = Math.PI * 0.86;   // how wide the crown opens
+    const R = Math.max(520, (leaves * 34) / SPAN);   // outer radius: room for each leaf
+    d3.cluster().size([SPAN, 1]).separation((a, b) => (a.parent === b.parent ? 1 : 1.5))(h);
+    const y0 = T.root.d || 1920, y1 = Math.max(...h.descendants().map((d) => d.data.d || y0)), ys = Math.max(1, y1 - y0);
+    h.each((d) => {
+      const nd = d.data;
+      const t = d.depth === 0 ? 0 : 0.55 * (d.depth / depth) + 0.45 * (((nd.d || y0) - y0) / ys);
+      const r = d.depth === 0 ? 0 : 150 + t * (R - 150);
+      const a = d.x - SPAN / 2;
+      nd.x = r * Math.sin(a); nd.y = -r * Math.cos(a) - 40; nd.a = a; nd.r = r; nd.depth = d.depth;
+    });
+    T.h = h; T.R = R;
   }
 
+  let fameSorted = null;
   const onPath = (id) => T.line.some((p) => p.id === id);
+  // A branch leaves its fork heading outward along the parent's direction, then bends to the child.
   function branchPath(a, b) {
-    const my = (a.y + b.y) / 2;
-    return `M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}`;
+    const k = 0.45, ax = a.x + Math.sin(b.a) * (b.r - a.r) * k * (a.depth ? 1 : 0.2), ay = a.y - Math.cos(b.a) * (b.r - a.r) * k * (a.depth ? 1 : 0.6);
+    return `M${a.x},${a.y} Q${ax},${ay} ${b.x},${b.y}`;
   }
   function draw() {
+    fameSorted = null;
     const links = T.h.links();
     const pathIds = new Set(T.line.map((p) => p.id));
-    // Trunk and roots below the oldest player.
     const r = T.root;
     gBranches.selectAll("*").remove();
+    // Ground, then a trunk that flares into roots and narrows up to the first fork.
+    gBranches.append("ellipse").attr("class", "ground").attr("cx", r.x).attr("cy", r.y + 330).attr("rx", T.R * 1.1).attr("ry", 70);
+    const tw = Math.min(90, 18 + Math.sqrt(T.h.value) * 3.2);
     gBranches.append("path").attr("class", "trunk")
-      .attr("d", `M${r.x - 26},${r.y + 260} C${r.x - 16},${r.y + 120} ${r.x - 10},${r.y + 40} ${r.x - 3},${r.y} L${r.x + 3},${r.y} C${r.x + 10},${r.y + 40} ${r.x + 16},${r.y + 120} ${r.x + 26},${r.y + 260} Z`);
-    gBranches.append("ellipse").attr("class", "ground").attr("cx", r.x).attr("cy", r.y + 262).attr("rx", 900).attr("ry", 40);
+      .attr("d", `M${r.x - tw * 1.6},${r.y + 330} C${r.x - tw * 0.6},${r.y + 290} ${r.x - tw * 0.55},${r.y + 160} ${r.x - tw * 0.4},${r.y}
+                  L${r.x + tw * 0.4},${r.y} C${r.x + tw * 0.55},${r.y + 160} ${r.x + tw * 0.6},${r.y + 290} ${r.x + tw * 1.6},${r.y + 330} Z`);
     gBranches.selectAll("path.br").data(links).join("path")
       .attr("class", (l) => "br" + (pathIds.has(l.target.data.id) && pathIds.has(l.source.data.id) ? " lit" : ""))
       .attr("d", (l) => branchPath(l.source.data, l.target.data))
-      .attr("stroke-width", (l) => Math.max(1.2, Math.sqrt(l.target.value) * 1.3));
-    const ns = T.h.descendants();
+      .attr("stroke-width", (l) => Math.max(2.5, Math.sqrt(l.target.value) * 3.4));
+    // Leaves: each player's record with their mentor (the trunk shows its own).
+    const ns = T.h.descendants().sort((a, b) => a.depth - b.depth);
+    const S = 30;
     gNodes.selectAll("g.nd").data(ns, (d) => d.data.id).join((en) => {
       const g = en.append("g").attr("class", "nd").on("click", (e, d) => tapNode(d.data));
-      g.append("circle").attr("class", "disc").attr("r", (d) => 4 + Math.min(9, Math.sqrt(d.data.f) / 10));
-      g.append("circle").attr("class", "lbl").attr("r", (d) => 1.6 + Math.min(3.5, Math.sqrt(d.data.f) / 26));
+      g.each(function (d) {
+        const nd = d.data, rec = nd.rec || nd.own, el = d3.select(this);
+        const rot = ((nd.id % 17) - 8) * 1.6;
+        const leaf = el.append("g").attr("class", "leaf").attr("transform", `rotate(${rot})`);
+        const hueL = 70 + (nd.id % 60);
+        leaf.append("rect").attr("class", "sleeve").attr("x", -S / 2).attr("y", -S / 2).attr("width", S).attr("height", S).attr("rx", 2)
+          .attr("fill", `hsl(${hueL} 32% ${34 + (nd.id % 14)}%)`);
+        if (rec) {
+          const par = T.nodes.get(nd.parent);
+          const rr = record(rec, par ? par.n : nd.n);
+          const url = covers.get(rr.id);
+          if (url === undefined) wantCover(rr.id);
+          leaf.append("image").attr("data-rid", rr.id).attr("x", -S / 2).attr("y", -S / 2).attr("width", S).attr("height", S)
+            .attr("preserveAspectRatio", "xMidYMid slice").attr("href", url || null);
+        }
+      });
       return g;
     }).attr("transform", (d) => `translate(${d.data.x},${d.data.y})`)
-      .classed("path", (d) => pathIds.has(d.data.id))
-      .classed("leaf", (d) => !d.children);
+      .classed("path", (d) => pathIds.has(d.data.id));
     gLabels.selectAll("text").data(ns, (d) => d.data.id).join("text")
-      .attr("x", (d) => d.data.x + 7 + Math.min(9, Math.sqrt(d.data.f) / 10))
-      .attr("y", (d) => d.data.y + 4)
+      .attr("x", (d) => d.data.x)
+      .attr("y", (d) => d.data.y + S / 2 + 4)
+      .attr("text-anchor", "middle")
       .classed("path", (d) => pathIds.has(d.data.id));
     relabel();
   }
@@ -254,14 +310,13 @@
     gLabels.selectAll("text").text((d) => (onPath(d.data.id) && !T.revealed.has(d.data.id) ? "?" : d.data.n));
     labels(d3.zoomTransform(svg.node()).k);
   }
-  let fameSorted = null;
   function labels(k) {
     if (!T) return;
     if (!fameSorted || fameSorted.t !== T) fameSorted = { t: T, f: T.h.descendants().map((d) => d.data.f).sort((a, b) => b - a) };
-    const n = Math.round(Math.min(fameSorted.f.length, 8 + 18 * k * k));
+    const n = Math.round(Math.min(fameSorted.f.length, 10 + 40 * k * k));
     const bar = fameSorted.f[Math.max(0, n - 1)];
     gLabels.selectAll("text")
-      .style("font-size", `${13 / k}px`).style("stroke-width", `${3 / k}px`)
+      .style("font-size", `${12 / Math.max(k, 0.25)}px`).style("stroke-width", `${3 / Math.max(k, 0.25)}px`).attr("dy", `${11 / Math.max(k, 0.25)}px`)
       .attr("display", (d) => (onPath(d.data.id) || d.data.f >= bar ? null : "none"));
   }
 
@@ -272,8 +327,8 @@
   }
   function fitAll(ms = 1600) {
     const ns = T.h.descendants().map((d) => d.data);
-    const x0 = Math.min(...ns.map((d) => d.x)) - 60, x1 = Math.max(...ns.map((d) => d.x)) + 140;
-    const y0 = Math.min(...ns.map((d) => d.y)) - 40, y1 = T.root.y + 120;
+    const x0 = Math.min(...ns.map((d) => d.x)) - 40, x1 = Math.max(...ns.map((d) => d.x)) + 40;
+    const y0 = Math.min(...ns.map((d) => d.y)) - 40, y1 = T.root.y + 400;
     const k = Math.min(W() / (x1 - x0), (H() - 120 - 260) / (y1 - y0));
     const t = d3.zoomIdentity.translate(W() / 2 - ((x0 + x1) / 2) * k, 120 - y0 * k).scale(k);
     svg.transition().duration(ms).ease(d3.easeCubicInOut).call(zoom.transform, t);
@@ -293,7 +348,7 @@
       if (i > 0) T.revealed.add(p.id);
       relabel();
       gNodes.selectAll("g.nd").classed("here", (d) => d.data.id === p.id);
-      focus(nd, i === 0 ? 2.2 : 1.6, animate ? 1300 : 0);
+      focus(nd, i === 0 ? 1.25 : 1.0, animate ? 1300 : 0);
       const below = L[i - 1], next = L[i + 1];
       const others = nd.kids.filter((c) => !below || c.id !== below.id).sort((a, b) => b.f - a.f);
       let html;
@@ -320,7 +375,7 @@
       const count = T.h.descendants().length;
       $("card").innerHTML = `<p class="tc-k">The whole tree</p>
         <h2>The ${esc(T.root.n)} tree</h2>
-        <p>${T.data.riders ? `${T.data.riders.toLocaleString()} players' lines end at ${esc(T.root.n)}. ` : ""}Here are the ${count} best known, from the trunk up. ${esc(L[0].n)}'s branch is lit. Pinch to zoom, tap anyone.</p>
+        <p>${T.data.riders ? `${T.data.riders.toLocaleString()} players' lines end at ${esc(T.root.n)}. ` : ""}Showing ${count} of them. Slide toward Deep cuts for more, Ken Burns for fewer. Each leaf is a record: pinch in and tap one.</p>
         <div class="tc-act"><button type="button" class="pill ghost small" id="back">↑ Back</button><button type="button" class="pill" id="again">Another tree</button></div>`;
       $("back").onclick = () => stepTo(L.length - 1);
       $("again").onclick = () => surprise();
@@ -375,9 +430,13 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".search")) list.hidden = true; });
   }
 
+  const setHdr = () => document.documentElement.style.setProperty("--hdr", `${document.querySelector(".ab-top").offsetHeight}px`);
+  setHdr(); addEventListener("resize", setHdr);
   (async function init() {
     meta = await getJSON("meta.json");
     wireSearch($("search"), $("suggest"));
+    $("depth").value = Math.round(depthV * 100);
+    $("depth").addEventListener("change", onDepth);
     route();
   })();
 })();

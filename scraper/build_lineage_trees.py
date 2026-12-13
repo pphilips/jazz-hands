@@ -10,7 +10,7 @@ Usage: python build_lineage_trees.py LIN_DIR   (writes LIN_DIR/tree/<pid>.json)
 import collections, json, sys
 from pathlib import Path
 
-TARGET, MAX_KIDS, MIN_RIDERS = 220, 9, 15
+TARGET, MAX_KIDS, MIN_RIDERS = 420, 14, 15
 
 
 def main():

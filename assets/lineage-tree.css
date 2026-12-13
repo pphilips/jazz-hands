@@ -1,28 +1,30 @@
-/* The family tree (lineage-tree.html). */
-body.album-page:has(.treemain) { overflow: hidden; }
+/* The family tree (lineage-tree.html): daylight, a real trunk, records as leaves. */
+body.album-page:has(.treemain) { overflow: hidden; background: #efe4cf; }
 .treemain { position: fixed; inset: 0; z-index: 1; }
 .tree-mode .ab-top { z-index: 6; }
-.tree-mode #stage { position: absolute; inset: 0; background: radial-gradient(ellipse 120% 80% at 50% 100%, #2a2018 0%, #15120f 55%, #0c0b0a 100%); }
+.tree-mode #stage { position: absolute; inset: 0; background: linear-gradient(#cfe0e4 0%, #e9e3d2 45%, #efe4cf 70%, #e3d3b4 100%); }
 .tree-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-.trunk { fill: #5a3d24; }
-.ground { fill: #241c14; }
-.br { fill: none; stroke: #6b4a2b; stroke-linecap: round; opacity: .9; }
-.br.lit { stroke: #f2a600; opacity: 1; }
+.trunk { fill: #6a4a2e; }
+.ground { fill: #b9a27a; opacity: .55; }
+.br { fill: none; stroke: #7a5634; stroke-linecap: round; }
+.br.lit { stroke: #d98a00; }
 .nd { cursor: pointer; }
-.nd .disc { fill: #0d0c0b; stroke: #3a3129; stroke-width: 1; }
-.nd .lbl { fill: #b98a4b; }
-.nd.leaf .lbl { fill: #6f9a4e; }
-.nd.path .disc { stroke: #f2a600; stroke-width: 1.6; }
-.nd.path .lbl { fill: #f2a600; }
-.nd.here .disc { stroke: #fff; stroke-width: 2.5; }
-text { fill: #d9cdb6; font: 600 12px var(--text); paint-order: stroke; stroke: #15120f; stroke-width: 3px; pointer-events: none; }
-text.path { fill: #ffd98a; font-weight: 700; }
+.nd .sleeve { stroke: rgba(0,0,0,.15); stroke-width: .5; }
+.nd .leaf { filter: drop-shadow(0 1.5px 1.5px rgba(40,30,10,.35)); }
+.nd.path .sleeve { stroke: #d98a00; stroke-width: 3; }
+.nd.here .sleeve { stroke: #1c1814; stroke-width: 4; }
+text { fill: #2a2118; font: 700 12px var(--display); text-transform: uppercase; letter-spacing: .02em; paint-order: stroke; stroke: #efe4cf; stroke-width: 3px; pointer-events: none; }
+text.path { fill: #8a4f00; }
+
+/* Deep cuts ↔ Ken Burns */
+.tdepth { position: absolute; top: calc(var(--hdr, 100px) + 8px); left: 50%; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(28,24,20,.86); color: #d9cdb6; font: 700 10.5px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+.tdepth input { width: 130px; accent-color: #f2a600; }
 
 /* The card at the bottom */
 .tcard {
   position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
   width: min(440px, calc(100% - 20px)); max-height: 46dvh; overflow: auto; padding: 14px 16px 14px; border-radius: 16px;
-  background: rgba(28,24,20,.94); backdrop-filter: blur(8px); box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 1px #3d352c;
+  background: rgba(28,24,20,.95); backdrop-filter: blur(8px); box-shadow: 0 14px 40px rgba(40,30,10,.45), 0 0 0 1px #3d352c;
 }
 .tcard h2 { margin: 2px 0 6px; font: 700 26px/1.02 var(--display); text-transform: uppercase; }
 .tcard p { margin: 6px 0 0; font-size: 14px; color: #cfc5b5; }
@@ -43,4 +45,5 @@ text.path { fill: #ffd98a; font-weight: 700; }
 @media (max-width: 720px) {
   .lin-mode .modes a { padding: 6px 7px; font-size: 10.5px; }
   .tcard h2 { font-size: 22px; }
+  .tdepth input { width: 110px; }
 }
