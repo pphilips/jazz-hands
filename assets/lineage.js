@@ -183,6 +183,12 @@
       if (!up || seen.has(up.id)) break;
       seen.add(up.id); line.push(up);
     }
+    // End the ride at the last name people know: the line goes back through
+    // 1920s dance bandleaders nobody has heard of, so stop before an obscure
+    // pre-1940 leader, then drop obscure names left at the top.
+    const cut = line.findIndex((p, i) => i > 0 && (p.f || 0) < 600 && (p.d || 9999) < 1940);
+    if (cut > 0) line.length = cut;
+    while (line.length > 2 && (line[line.length - 1].f || 0) < 700) line.pop();
     document.title = `Ride ${me.n}'s line · Jazz Hands`;
     try { push ? history.pushState({ p: me.id }, "", `?p=${me.id}`) : history.replaceState({ p: me.id }, "", `?p=${me.id}`); } catch { /* file:// */ }
     ride = line;
@@ -218,7 +224,7 @@
       items.push(`<div class="stop${isMe ? " me" : " veil"}${r ? "" : " summit"}" style="top:${s.y}px" data-yr="${debut(p)}" data-i="${i}" data-n="${sibsOf(i).length}">
         <span class="dot"></span>
         <div class="stop-card">
-          <span class="stop-yr">${isMe ? "You start here" : `${ordinal(i)} stop`}</span>
+          <span class="stop-yr">${isMe ? "You start here" : `${ordinal(i)} stop${hasUp ? "" : " · last stop"}`}</span>
           <button type="button" class="stop-name" data-go="${p.id}" ${isMe ? "disabled" : ""}><span class="nm-q">Who?</span><span class="nm-real">${esc(p.n)}</span></button>
           <span class="stop-from">${p.d ? `recording from ${p.d}` : ""}</span>
           ${r ? `<a class="stop-rec" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="stop-sl">${sleeve(r)}</span><span><small>Big break</small><i>${esc(r.title)}</i>${r.year ? ` (${r.year})` : ""}<br><small>with <span class="up-name" data-up="${i + 1}">${hasUp ? "???" : esc(m[1])}</span> ↑</small></span></a>`
@@ -251,7 +257,7 @@
         ${layers}${ticks.join("")}
         <div class="cable" style="top:${stops[0].y}px;height:${bottom - stops[0].y}px"></div>
         ${items.join("")}
-        <p class="sky-top" style="top:${Math.max(4, stops[0].y - 110)}px">↑ Before ${root.d || top + 4}, the records run thin.</p>
+        <p class="sky-top" style="top:${Math.max(4, stops[0].y - 110)}px">${root.m.length ? `End of the ride. The line goes on, ${root.d ? `before ${root.d}, ` : ""}into names few people know.` : `↑ Before ${root.d || top + 4}, the records run thin.`}</p>
       </div>
       <section class="street">
         <p class="now-kicker">Street level</p>

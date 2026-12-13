@@ -142,7 +142,7 @@ def main():
         m = mentors.get(p, [])
         ks = sorted(kids.get(p, []), key=lambda c: -fame[c])
         shards[p % SHARDS]["players"][p] = {
-            "n": nm(p), "d": deb.get(p) or 0,
+            "n": nm(p), "d": deb.get(p) or 0, "f": round(fame[p]),
             "m": [[q, nm(q)] + rec(r) for q, _, r in m],
             "k": [[c, nm(c), deb[c] or 0, len(kids.get(c, ()))] + rec(mentors[c][0][2]) for c in ks],
         }
