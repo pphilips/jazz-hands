@@ -1,0 +1,46 @@
+/* The family tree (lineage-tree.html). */
+body.album-page:has(.treemain) { overflow: hidden; }
+.treemain { position: fixed; inset: 0; z-index: 1; }
+.tree-mode .ab-top { z-index: 6; }
+.tree-mode #stage { position: absolute; inset: 0; background: radial-gradient(ellipse 120% 80% at 50% 100%, #2a2018 0%, #15120f 55%, #0c0b0a 100%); }
+.tree-svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.trunk { fill: #5a3d24; }
+.ground { fill: #241c14; }
+.br { fill: none; stroke: #6b4a2b; stroke-linecap: round; opacity: .9; }
+.br.lit { stroke: #f2a600; opacity: 1; }
+.nd { cursor: pointer; }
+.nd .disc { fill: #0d0c0b; stroke: #3a3129; stroke-width: 1; }
+.nd .lbl { fill: #b98a4b; }
+.nd.leaf .lbl { fill: #6f9a4e; }
+.nd.path .disc { stroke: #f2a600; stroke-width: 1.6; }
+.nd.path .lbl { fill: #f2a600; }
+.nd.here .disc { stroke: #fff; stroke-width: 2.5; }
+text { fill: #d9cdb6; font: 600 12px var(--text); paint-order: stroke; stroke: #15120f; stroke-width: 3px; pointer-events: none; }
+text.path { fill: #ffd98a; font-weight: 700; }
+
+/* The card at the bottom */
+.tcard {
+  position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
+  width: min(440px, calc(100% - 20px)); max-height: 46dvh; overflow: auto; padding: 14px 16px 14px; border-radius: 16px;
+  background: rgba(28,24,20,.94); backdrop-filter: blur(8px); box-shadow: 0 14px 40px rgba(0,0,0,.6), 0 0 0 1px #3d352c;
+}
+.tcard h2 { margin: 2px 0 6px; font: 700 26px/1.02 var(--display); text-transform: uppercase; }
+.tcard p { margin: 6px 0 0; font-size: 14px; color: #cfc5b5; }
+.tc-k { margin: 0 !important; font: 700 11px/1 var(--display) !important; text-transform: uppercase; letter-spacing: .1em; color: var(--sticker) !important; }
+.tc-rec { display: flex; align-items: center; gap: 12px; margin-top: 8px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.tc-rec i { font-style: normal; font-weight: 700; }
+.tc-rec small { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.tc-rec .sp { width: 18px; height: 18px; }
+.tc-sl { flex: none; width: 64px; }
+.tc-sl .art { border-radius: 3px; box-shadow: 0 6px 14px rgba(0,0,0,.55); }
+.tc-sl .ph-t { font-size: 7px; } .tc-sl .ph-a { display: none; }
+.tc-o { font-size: 13px !important; }
+.tc-o button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: #6d6458; text-underline-offset: 3px; }
+.tc-act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.tc-act .pill { height: 40px; font-size: 14px; }
+.tc-act .pill.small { margin: 0; height: 40px; }
+.lin-mode .modes a { padding-left: 10px; padding-right: 10px; }
+@media (max-width: 720px) {
+  .lin-mode .modes a { padding: 6px 7px; font-size: 10.5px; }
+  .tcard h2 { font-size: 22px; }
+}
