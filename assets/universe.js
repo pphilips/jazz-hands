@@ -123,7 +123,7 @@ function bind(){
 }
 const v=new THREE.Vector3();
 const proj=(x,y,z)=>{v.set(x,y,z).project(cam);return v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null};
-let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map();let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
+let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map(),CTX=[];let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
 const conOf=i=>(CON[i%128]||(CON[i%128]=fetch(`${DATA}con/${i%128}.json`).then(r=>r.json()))).then(d=>d[i]||{});let CR=null,recHL=null,recSel=-1;
 const loadCrates=()=>CR||(CR=fetch(DATA+'crates.json').then(r=>r.json()));
 async function showCrate(k,keepMin){recSel=-1;recHL=null;if(sel<0)paint();
@@ -247,7 +247,7 @@ function bar(n){return `<div class="bar">${n[8].map(m=>`<i style="width:${100*m[
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s*\(.*\)$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function pickFew(rows){if(!rows||!rows.length)return [];const n=rows.length,c=Math.round(KB*(n-1));let a=Math.max(0,Math.min(n-3,c-1));return rows.slice(a,a+3).reverse()}
 const recLi=r=>{const x=asRec(r[0],r[1],r[2],r[5],r[6]);return `<li class="row">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''}${r[4]?` · ${r[4]} from here`:''}</small></span>${spBtn(x)}</li>`};
-async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS=[];CCOL=new Map();
+async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS=[];CCOL=new Map();CTX=[];
  if(i<0){lines.geometry.setFromPoints([]);if(was>=0){buildRings()}if(was>=0&&!noUrl)writeURL(false);if(card.dataset.mode!=='crate'){card.hidden=true;document.body.classList.remove('open')}paint();if(focus&&card.dataset.mode!=='crate')showCrate(focus);return}
  if(!noUrl)writeURL(true);
  const n=D.nodes[i];hl.add(i);lines.geometry.setFromPoints([]);paint();
@@ -271,6 +271,10 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
  lines.geometry.dispose();lines.geometry=new THREE.BufferGeometry().setFromPoints(seg);
  for(const o of [...rings.children]){o.geometry.dispose();rings.remove(o)}DEC=[];
  for(const c of cons){const cl=CL.get(c[0]);rings.add(circ(cl.x,cl.h,cl.y,cl.r,new THREE.Color(CCOL.get(c[0])).getHex(),0.55))}
+ // context: the clusters and galaxies those systems (and the player) sit in
+ {const ks=new Set();for(const k of [n[2],...cons.map(c=>c[0])]){const p=k.split('.');ks.add(p[0]);if(p.length>1)ks.add(p.slice(0,2).join('.'))}
+  CTX=[...ks].map(k=>CL.get(k)).filter(Boolean);
+  for(const c of CTX)rings.add(circ(c.x,c.h,c.y,c.r*(c.l?1:1.02),c.l?0xcbbfae:new THREE.Color(D.worlds[+c.k].c).getHex(),c.l?0.3:0.35))}
  paint();
  // frame the player and the linked clusters, keeping the current angle
  {const hs=fly?fly.e.hs:HS,pts=[wP(i,hs),...cons.map(c=>cP(CL.get(c[0]),hs))];const ctr=new THREE.Vector3();pts.forEach(p=>ctr.add(p));ctr.multiplyScalar(1/pts.length);
@@ -292,7 +296,8 @@ function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='
  // selected player and partners first
  if(sel>=0){const s=pP(sel);if(s)put(s[0],s[1]-14,D.nodes[sel][1],'700 16px Inter,sans-serif','#fff')}
  if(sel<0&&recHL){for(const i of [...recHL].sort((a,b)=>D.nodes[b][3]-D.nodes[a][3])){const s=pP(i);if(s)put(s[0],s[1]-12,D.nodes[i][1],'600 13px Inter,sans-serif','#fff')}}
- if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 15px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}}
+ if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 15px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}
+  for(const c of CTX){const p=cP(c),t=proj(p.x,p.y,p.z-c.r*(c.l?1:1.02));if(t)putAny(t[0],[t[1]-8,t[1]+12,t[1]-26],c.n,c.l?'600 13px Inter,sans-serif':'700 17px "Archivo Narrow",Inter,sans-serif',c.l?'#cbbfae':D.worlds[+c.k].c,c.k)}}
  // decade ring labels
  {const f=CL.get(focus);const ang=orbit.theta+Math.PI/2;for(const [y,h] of DEC){if(!focus&&y%20)continue;const s=proj(f.x+f.r*1.06*Math.sin(ang),h*HS,f.y+f.r*1.06*Math.cos(ang));if(s)put(s[0],s[1],y+'s','600 11px Inter,sans-serif','rgba(168,159,146,0.75)')}}
  // cluster names: the level that fits the view
