@@ -162,7 +162,7 @@
   const RIDERS = [253392, 3865, 55729, 44565, 20185, 414901, 95092, 10616, 27803, 10620, 340568, 785722, 325243, 96435, 252331, 223099];
   const svg = d3.select("#tree-svg"), gWorld = svg.append("g");
   const gBranches = gWorld.append("g"), gNodes = gWorld.append("g"), gLabels = gWorld.append("g");
-  const zoom = d3.zoom().scaleExtent([0.05, 6]).on("zoom", (e) => { gWorld.attr("transform", e.transform); labels(e.transform.k); });
+  const zoom = d3.zoom().scaleExtent([0.05, 6]).on("zoom", (e) => { gWorld.attr("transform", e.transform); labels(e.transform.k); }).on("end", () => visibleCovers());
   svg.call(zoom).on("dblclick.zoom", null);
   let T = null;   // { nodes: Map id -> node, root, line, step, revealed:Set }
 
@@ -289,8 +289,7 @@
         if (rec) {
           const par = T.nodes.get(nd.parent);
           const rr = record(rec, par ? par.n : nd.n);
-          const url = covers.get(rr.id);
-          if (url === undefined) wantCover(rr.id);
+          const url = covers.get(rr.id);   // looked up later, only once the leaf is on screen and big enough to see
           leaf.append("image").attr("data-rid", rr.id).attr("x", -S / 2).attr("y", -S / 2).attr("width", S).attr("height", S)
             .attr("preserveAspectRatio", "xMidYMid slice").attr("href", url || null);
         }
@@ -320,6 +319,25 @@
       .attr("display", (d) => (onPath(d.data.id) || d.data.f >= bar ? null : "none"));
   }
 
+  // Covers only for leaves on screen and at least ~14px across: a zoomed-out
+  // tree stays green until you pinch in, so a big tree costs no lookups.
+  let covT = 0;
+  function visibleCovers() {
+    clearTimeout(covT);
+    covT = setTimeout(() => {
+      if (!T || !T.h) return;
+      const t = d3.zoomTransform(svg.node());
+      if (t.k * 30 < 14) return;
+      const w = W(), h = H();
+      for (const d of T.h.descendants()) {
+        const rec = d.data.rec || d.data.own;
+        if (!rec) continue;
+        const x = t.applyX(d.data.x), y = t.applyY(d.data.y);
+        if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue;
+        if (covers.get(rec[0]) === undefined) wantCover(rec[0]);
+      }
+    }, 250);
+  }
   const W = () => $("stage").clientWidth, H = () => $("stage").clientHeight;
   function focus(nd, k, ms = 1100) {
     const t = d3.zoomIdentity.translate(W() / 2 - nd.x * k, H() * 0.32 - nd.y * k).scale(k);
