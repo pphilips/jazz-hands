@@ -42,13 +42,14 @@ jobs:
         with:
           path: .covers-cache
           key: covers-${{ github.run_id }}
-      - name: Compress player files
+      - name: Compress player and universe files
         # Pages counts files as stored (1 GB cap), so store them gzipped
-        # (~590 MB -> ~100 MB); artist.js and album.js unpack them in the browser.
+        # (player files ~710 MB -> ~295 MB, universe 46 -> 15 MB);
+        # artist.js, album.js and universe.js unpack them in the browser.
         run: |
-          du -sh data/dump
-          find data/dump -name '*.json' -print0 | xargs -0 -n 500 -P 4 gzip -9n
-          du -sh data/dump
+          du -sh data/dump data/universe
+          find data/dump data/universe -name '*.json' -print0 | xargs -0 -n 500 -P 4 gzip -9n
+          du -sh data/dump data/universe
       - name: Assemble site
         run: |
           mkdir -p _site
