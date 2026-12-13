@@ -62,7 +62,26 @@
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   };
-  const getJSON = (path) => fetch(DATA + path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); });
+  // The deploy stores these files gzipped (path + ".gz") to stay under the
+  // Pages size cap; unpack them here. Falls back to plain .json (local builds,
+  // or a deployed site from before the switch) and remembers which one worked.
+  let gz = null;
+  const unpack = async (r) => {
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf)); // already unpacked in transit
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  };
+  const getJSON = async (path) => {
+    if (gz !== false) {
+      const r = await fetch(DATA + path + ".gz");
+      if (r.ok) { gz = true; return unpack(r); }
+      if (gz === true || r.status !== 404) throw new Error(`${path}.gz: ${r.status}`);
+      gz = false;
+    }
+    const r = await fetch(DATA + path);
+    if (!r.ok) throw new Error(`${path}: ${r.status}`);
+    return r.json();
+  };
   let meta, ROLES;
   try { [meta, ROLES] = await Promise.all([getJSON("meta.json"), getJSON("roles.json")]); }
   catch (e) { document.getElementById("caption").textContent = "Couldn’t load the record index."; return; }

@@ -8,6 +8,13 @@
 (function () {
 "use strict";
 const DATA='data/universe/';
+// The deploy stores these files gzipped (path + ".gz") to stay under the Pages
+// size cap; unpack them here. Falls back to plain .json (local copies).
+let GZ=null;
+const unpack=async r=>{const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0x1f||b[1]!==0x8b)return JSON.parse(new TextDecoder().decode(b));
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
+const getJSON=async url=>{if(GZ!==false){const r=await fetch(url+'.gz');if(r.ok){GZ=true;return unpack(r)}if(GZ===true||r.status!==404)throw new Error(`${url}.gz: ${r.status}`);GZ=false}
+  const r=await fetch(url);if(!r.ok)throw new Error(`${url}: ${r.status}`);return r.json()};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const $=id=>document.getElementById(id);
 const cv=$('c'),ov=$('ov'),oc=ov.getContext('2d'),card=$('card'),q=$('q'),hits=$('hits'),h1=$('h1'),sub=$('sub'),crumbs=$('crumbs');
@@ -38,7 +45,7 @@ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:T
   void main(){vC=color;vec4 wp=modelMatrix*vec4(position,1.0);vA=alpha>1.5?1.0:alpha*clamp(1.35-distance(wp.xz,uC.xz)/uR,0.07,1.0);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(size*scale*900.0/-mv.z,2.2,72.0);gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform sampler2D tex;varying vec3 vC;varying float vA;void main(){vec4 t=texture2D(tex,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);}`});
 let geo,pts,lines,rings;
-fetch(DATA+'core.json').then(r=>r.json()).then(init);
+getJSON(DATA+'core.json').then(init);
 function init(d){
  D=d;N=D.nodes.length;$('load').remove();
  CL=new Map(D.clusters.map(c=>[c.k,c]));// Galaxies and clusters have hand-written names; the two system levels below
@@ -138,8 +145,8 @@ function bind(){
 const v=new THREE.Vector3();
 const proj=(x,y,z)=>{v.set(x,y,z).project(cam);return v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null};
 let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map(),CTX=[],FCTR=null;let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
-const conOf=i=>(CON[i%128]||(CON[i%128]=fetch(`${DATA}con/${i%128}.json`).then(r=>r.json()))).then(d=>d[i]||{});let CR=null,recHL=null,recSel=-1;
-const loadCrates=()=>CR||(CR=fetch(DATA+'crates.json').then(r=>r.json()));
+const conOf=i=>(CON[i%128]||(CON[i%128]=getJSON(`${DATA}con/${i%128}.json`))).then(d=>d[i]||{});let CR=null,recHL=null,recSel=-1;
+const loadCrates=()=>CR||(CR=getJSON(DATA+'crates.json'));
 async function showCrate(k,keepMin){recSel=-1;recHL=null;if(sel<0)paint();
  if(!k){if(sel<0&&card.dataset.mode==='crate'){card.hidden=true}return}
  const all=await loadCrates();if(focus!==k||sel>=0)return;const rows=all[k]||[];
