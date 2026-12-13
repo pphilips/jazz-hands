@@ -18,7 +18,7 @@ and `data-src/band-folds-20261201.json`. Run from this folder:
    worlds ("galaxies", resolution 0.3), then clusters, sub-clusters and
    systems inside each (resolution 1.0); small groups folded into neighbours.
 5. `python build_deep.py` → `deep/raw.json` (names from `names25.py`; levels
-   below scenes are named after their two best-known players).
+   below clusters are named on the page after their most connected player, "Outer X" and "Inner X").
 6. `node layout_deep.js` → `deep/core.json`: nested force-packed circles;
    copy it to `data/universe/core.json`.
 7. `python crates.py` → `data/universe/crates.json`: up to 12 records per group,

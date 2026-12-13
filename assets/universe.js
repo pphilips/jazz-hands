@@ -41,11 +41,9 @@ let geo,pts,lines,rings;
 fetch(DATA+'core.json').then(r=>r.json()).then(init);
 function init(d){
  D=d;N=D.nodes.length;$('load').remove();
- CL=new Map(D.clusters.map(c=>[c.k,c]));// Lower levels are named after their two best-connected players. When a group
- // would share its parent's name, it keeps its brightest player and swaps the
- // second for the next one its parent's name doesn't use.
- for(const c of D.clusters){const p=CL.get(parentKey(c.k));if(!p||p.n!==c.n||!c.top)continue;
-  const t=c.top.map(i=>D.nodes[i][1]),nx=t.slice(1).find(x=>!p.n.includes(x));if(nx)c.n=`${t[0]} & ${nx}`}CL.set('',{k:'',l:-1,n:'All jazz',size:N});
+ CL=new Map(D.clusters.map(c=>[c.k,c]));// Galaxies and clusters have hand-written names; the two system levels below
+ // are named after their single most connected player: outer, then inner.
+ for(const c of D.clusters)if(c.l>=2&&c.top&&c.top.length)c.n=`${c.l===2?'Outer':'Inner'} ${D.nodes[c.top[0]][1]}`;CL.set('',{k:'',l:-1,n:'All jazz',size:N});
  KIDS=new Map();for(const c of D.clusters){const p=parentKey(c.k);if(!KIDS.has(p))KIDS.set(p,[]);KIDS.get(p).push(c)}
  byPr=D.nodes.map((n,i)=>i).sort((a,b)=>D.nodes[b][3]-D.nodes[a][3]);
  const cnt={};D.nodes.forEach(n=>cnt[n[1]]=(cnt[n[1]]||0)+1);D.nodes.forEach(n=>{if(cnt[n[1]]>1)n[1]+=` (${D.worlds[+n[2].split('.')[0]].n.split(/[ ,&]/)[0]})`});
@@ -227,7 +225,7 @@ function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chai
  crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';
  if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline;return}
  h1.textContent=c.n;const ks=KIDS.get(focus)||[];
- sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','clusters','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
+ sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','systems','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
 function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}
 function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 function search(){const vv=norm(q.value.trim());if(vv.length<2){hits.innerHTML='';return}
