@@ -99,11 +99,15 @@ let VTOP=0,VX=0,VY=0;
 // space the header and (on phones) the card take from the view; the scene centres in what is left
 function vis(){const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);const bot=W<=700&&!card.hidden?Math.max(0,H-card.getBoundingClientRect().top):0;return {top,bot}}
 // camera distance that fits these points in the part of the screen left free by the header and card, at the current angle
-function fitDist(ctr,pts){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.sin(o.theta),ct=Math.cos(o.theta);
+function fitView(ctr,pts){const o=orbit,sp=Math.sin(o.phi),cp=Math.cos(o.phi),st=Math.sin(o.theta),ct=Math.cos(o.theta);
  const back=new THREE.Vector3(sp*st,cp,sp*ct),up=new THREE.Vector3(-cp*st,sp,-cp*ct),right=new THREE.Vector3().crossVectors(up,back);
  const v=vis(),visW=W-(W>700&&!card.hidden?card.offsetWidth+16:0),visH=W<=700?H-v.top-Math.max(v.bot,100):H-v.top*0.9;
  const tv=Math.tan(cam.fov*Math.PI/360),ty=tv*Math.max(0.3,visH/H)*0.88,tx=tv*(W/H)*(visW/W)*0.88;let d=80;
- for(const p of pts){const q=p.clone().sub(ctr),z=q.dot(back);d=Math.max(d,z+Math.abs(q.dot(right))/tx,z+Math.abs(q.dot(up))/ty)}return d}
+ // recentre on the middle of what's on screen, then back off until it all fits
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){const q=p.clone().sub(ctr),x=q.dot(right),y=q.dot(up);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const c=ctr.clone().addScaledVector(right,(x0+x1)/2).addScaledVector(up,(y0+y1)/2);
+ for(const p of pts){const q=p.clone().sub(c),z=q.dot(back);d=Math.max(d,z+Math.abs(q.dot(right))/tx,z+Math.abs(q.dot(up))/ty)}return {c,d}}
+const ringPts=(c,hs,k=1)=>{const p=cP(c,hs);return [...Array(12)].map((_,i)=>p.clone().add(new THREE.Vector3(c.r*k*Math.cos(i/12*6.283),0,c.r*k*Math.sin(i/12*6.283))))};
 function applyOffset(){cam.setViewOffset(W,H,VX,VY,W,H);cam.updateProjectionMatrix()}
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;VTOP=vis().top;VY=-VTOP*0.45;applyOffset();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
 // ---------- input ----------
@@ -227,8 +231,10 @@ function buildRings(){for(const o of [...rings.children]){o.geometry.dispose();r
  DEC=[];const lo=Math.floor((focus?f.h0:YH(1920))/65)*65;
  for(let y=1920;y<=2020;y+=10){const h=YH(y);if(h<f.h0-6||h>f.h1+6)continue;rings.add(circ(f.x,h,f.y,f.r*1.04,0x6b5f50,0.16));DEC.push([y,h])}}
 function goCluster(k,first){focus=k;recHL=null;recSel=-1;header();paint();buildRings();if(sel<0)showCrate(k);const c=CL.get(k),hs=hsFor(k);
- if(!k){const p=new THREE.Vector3(0,c.h*hs,0);if(first){HS=hs;orbit.target.copy(p);orbit.dist=W<700?3600:2300;orbit.phi=0.75}else flyTo(p,W<700?3600:2300,1400,hs);return}
- const d=Math.max(90,c.ext*(W<700?4.2:2.6));if(first){HS=hs;orbit.target.copy(cP(c,hs));orbit.dist=d;orbit.phi=0.75}else flyTo(cP(c,hs),d,1400,hs)}
+ if(first)orbit.phi=0.75;
+ // fit the group's outline into the screen space the header and card leave free
+ const p0=k?cP(c,hs):new THREE.Vector3(0,c.h*hs,0),f=fitView(p0,ringPts(k?c:{...c,x:0,y:0},hs,k?1:0.95));const d=Math.max(90,f.d);
+ if(first){HS=hs;orbit.target.copy(f.c);orbit.dist=d}else flyTo(f.c,d,1400,hs)}
 function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chain.unshift(k);k=parentKey(k)}
  crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';crumbs.scrollLeft=crumbs.scrollWidth;
  if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline;return}
@@ -290,7 +296,7 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
   for(const c of cons){const cl=CL.get(c[0]);const p=cP(cl,hs);lo.min(p.clone().addScalar(-cl.r*0.6));hi.max(p.clone().addScalar(cl.r*0.6))}
   for(const p of pts){lo.min(p);hi.max(p)}const ctr=lo.clone().add(hi).multiplyScalar(0.5);FCTR=ctr;
   for(const c of cons){const cl=CL.get(c[0]),p=cP(cl,hs),e=cl.r*0.6;for(const [dx,dz] of [[e,0],[-e,0],[0,e],[0,-e]])pts.push(p.clone().add(new THREE.Vector3(dx,0,dz)))}
-  flyTo(ctr,fitDist(ctr,pts))}
+  const f=fitView(ctr,pts);FCTR=f.c;flyTo(f.c,f.d)}
  const min=card.classList.contains('min');render(cons);card.classList.toggle('min',min)}
 
 let last=performance.now();
