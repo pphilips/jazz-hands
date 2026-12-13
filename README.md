@@ -31,10 +31,15 @@ The start screen offers shuffled crates to dig from:
 - Jazz Critics Poll (NPR)
 - KMHD Portland, WWOZ New Orleans, KCCK Iowa, JAZZ.FM91 Toronto, KUVO Denver
 
-**Players** (`artist.html`). A bandmate graph that starts from any musician.
-Players are linked when they share a record; tap a bandmate to pull in their
-records, and a list beside the graph ranks the records where the players
-you've explored meet.
+**Universe** (`universe.html`). About 25,000 of the most connected players as a
+3D map, grouped by who records with whom: galaxies, clusters and systems, down
+to individual stars (height = when they started). Each group's card shows the
+records that define the groups inside it; tap a player for their
+constellation, the clusters they reach and the records they made there. Search
+finds anyone on record: players outside the 25,000 open as visiting stars
+beside their bandmates. Data in `data/universe/`, built offline
+(`scraper/universe/README.md`). `artist.html`, the old bandmate graph, now
+forwards to a player's constellation.
 
 **The original graph** (`newyorker.html`). Who played with whom on the New
 Yorker 100, as a force-directed timeline. This is where the project started.
@@ -75,7 +80,7 @@ python3 -m http.server
 # open http://localhost:8000
 ```
 
-The Records and Players modes need the per-player files. Build them once
+Records and the Universe's visiting stars need the per-player files. Build them once
 from the committed index:
 
 ```sh
@@ -116,7 +121,8 @@ player files and covers and deploys to GitHub Pages (source: GitHub Actions).
 
 ```
 index.html        Records mode (home)
-artist.html       Players mode (bandmate graph)
+universe.html     Universe mode (3D map of players)
+artist.html       Forwards old Players links to the Universe
 newyorker.html    The original New Yorker 100 graph
 assets/           JS, CSS, icons, vendored D3 v7
 data/             New Yorker 100 data, seed crates (data/dump/ is built, not committed)

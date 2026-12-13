@@ -17,7 +17,7 @@ const unpack=async r=>{const b=new Uint8Array(await r.arrayBuffer());if(b[0]!==0
 const tryGz=async url=>{try{const r=await fetch(url+'.gz');return r.ok?r:null}catch(e){return null}};
 const getJSON=async url=>{if(GZ!==false){const r=await tryGz(url);if(r){GZ=true;return unpack(r)}if(GZ===true)throw new Error(`${url}.gz missing`);GZ=false}
   const r=await fetch(url);if(!r.ok)throw new Error(`${url}: ${r.status}`);return r.json()};
-// Players outside the 25,000 come from the per-player files the Players page uses (data/dump, built by
+// Players outside the 25,000 come from the per-player files the Records page uses (data/dump, built by
 // the Pages Action). Branch previews on githack read the deployed copies. Same .gz-or-.json rule, tracked apart.
 const DUMP=/(^|\.)githack\.com$/.test(location.hostname)?'https://pphilips.github.io/jazz-hands/data/dump/':'data/dump/';let DGZ=null;
 const dumpJSON=async path=>{const url=DUMP+path;if(DGZ!==false){const r=await tryGz(url);if(r){DGZ=true;return unpack(r)}if(DGZ===true)throw new Error(`${url}.gz missing`);DGZ=false}
@@ -274,7 +274,7 @@ function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chai
  sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','systems','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
 function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}
 function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
-// Search: the 25,000 on the map first, then anyone else on record (from the Players page's name index),
+// Search: the 25,000 on the map first, then anyone else on record (from the per-player name index),
 // who open as visiting stars.
 let SQ=0;const BK=new Map();const nw=s=>norm(s).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 async function search(){const vv=norm(q.value.trim()),my=++SQ;if(vv.length<2){hits.innerHTML='';return}
@@ -287,7 +287,7 @@ async function search(){const vv=norm(q.value.trim()),my=++SQ;if(vv.length<2){hi
  if(!IDX)IDX=new Map(D.nodes.map((n,i)=>[n[0],i]));
  const more=b.filter(([pid,nm])=>!IDX.has(pid)&&hit(nm)).slice(0,8-m.length).map(([pid,nm,c])=>`<li><button data-v="${pid}" data-n="${esc(nm)}">${esc(nm.replace(/\s*\(\d+\)$/,''))}<small>visiting · ${c} records</small></button></li>`);
  hits.innerHTML=li.concat(more).join('')||'<li style="padding:10px 12px;color:var(--ink2)">No one by that name on record</li>'}
-// A player from outside the 25,000: read their records from the Players page's files, place them
+// A player from outside the 25,000: read their records from the per-player files, place them
 // beside the bandmates they share most records with, and build their constellation the same way
 // con.py does for everyone on the map.
 async function loadVisitor(pid){let sh;try{sh=await dumpJSON(`p/${pid%8192}.json`)}catch(e){return null}const rids=sh.players[pid];if(!rids)return null;
@@ -307,7 +307,7 @@ async function loadVisitor(pid){let sh;try{sh=await dumpJSON(`p/${pid%8192}.json
  const leaf=[...lw].sort((a,b)=>b[1]-a[1])[0][0],lc=CL.get(leaf),a=(pid%360)*Math.PI/180,off=(lc?lc.r:20)*0.35;
  years.sort((a,b)=>a-b);Object.assign(v,{leaf,x:x/w+off*Math.cos(a),z:z/w+off*Math.sin(a),yr:years.length?years[Math.floor(years.length*0.1)]:0});return v}
 async function goVisitor(pid,noUrl){const v=await loadVisitor(pid);
- if(!v||!v.cons){card.dataset.mode='note';card.innerHTML=`${ctl}<h2>${esc(v?v.name:'Not found')}</h2><div class="more"><p class="meta">${v?`${esc(v.name)} has no records with anyone among the 25,000 on this map, so there's nowhere to place them.`:'No one on record with that id.'}</p>${v?`<a class="follow" href="artist.html?p=${slug(v.name)}.${pid}">Follow ${esc(v.name)}’s bandmates →</a>`:''}</div>`;card.classList.remove('min');card.hidden=false;return}
+ if(!v||!v.cons){card.dataset.mode='note';card.innerHTML=`${ctl}<h2>${esc(v?v.name:'Not found')}</h2><div class="more"><p class="meta">${v?`${esc(v.name)} has no records with anyone among the 25,000 on this map, so there's nowhere to place them.`:'No one on record with that id.'}</p></div>`;card.classList.remove('min');card.hidden=false;return}
  VIS=v;D.nodes[VN]=[pid,v.name,v.leaf,1,v.yr,v.deg,0,0,[],v.x,v.z,0,[],[]];
  const lm=CL.get(v.leaf);P[VN*3]=v.x;P[VN*3+1]=v.yr?YH(v.yr):lm.h;P[VN*3+2]=v.z;geo.getAttribute('position').needsUpdate=true;
  geo.getAttribute('size').array[VN]=5;geo.getAttribute('size').needsUpdate=true;
@@ -341,8 +341,7 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
   card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${vis?'Visiting · ':''}${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p></div>
   <div class="more"><p class="meta">${esc(meta)}</p>${vis?`<p class="meta">A visiting star: not among the 25,000 most connected players, so placed beside their bandmates in ${esc(CL.get(n[2].split('.').slice(0,3).join('.')).n)}.</p>`:''}<h3>Constellation</h3><p class="meta" style="margin-top:0">${vis?`The clusters ${esc(nm)} records with, and records they made there.`:`The clusters ${esc(nm)} reaches beyond their own, with records they made there.`}</p>
   <label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
-  <ol class="mix con">${rows}</ol>
-  <a class="follow" href="artist.html?p=${slug(n[1])}.${n[0]}">Follow ${esc(nm)}’s bandmates →</a></div>`;
+  <ol class="mix con">${rows}</ol></div>`;
   const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');render(cons);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})};
  card.dataset.mode='player';render(null);card.classList.toggle('min',W<700);card.hidden=false;document.body.classList.add('open');card.scrollTop=0;
  const cons=(i===VN?VIS.cons:await conOf(i)).filter(c=>CL.has(c[0]));if(sel!==i)return;
