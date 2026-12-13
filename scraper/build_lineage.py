@@ -137,14 +137,29 @@ def main():
     def rec(r):
         t = recs[str(r)]
         return [r, t[0][:90], year(r) or 0, t[2] or 0]
+    # Each well-known player's own best-known records as leader (one per album),
+    # shown on the lift as clues to who the mystery mentor is.
+    def led(p, n):
+        seen, out = set(), []
+        for y, r, lead in sorted(cred.get(p, ()), key=lambda x: -pop(x[1])):
+            if not lead:
+                continue
+            m = recs[str(r)][2] or ("t", (recs[str(r)][0] or "").lower())
+            if m in seen:
+                continue
+            seen.add(m)
+            out.append(rec(r))
+            if len(out) == n:
+                break
+        return out
     shards = [dict(players={}, alias={}) for _ in range(SHARDS)]
     for p in nodes:
         m = mentors.get(p, [])
         ks = sorted(kids.get(p, []), key=lambda c: -fame[c])
         shards[p % SHARDS]["players"][p] = {
-            "n": nm(p), "d": deb.get(p) or 0, "f": round(fame[p]),
+            "n": nm(p), "d": deb.get(p) or 0, "f": round(fame[p]), "r": led(p, 5) if kids.get(p) and fame[p] >= 500 else [],
             "m": [[q, nm(q)] + rec(r) for q, _, r in m],
-            "k": [[c, nm(c), deb[c] or 0, len(kids.get(c, ()))] + rec(mentors[c][0][2]) for c in ks],
+            "k": [[c, nm(c), deb[c] or 0, len(kids.get(c, ()))] + rec(mentors[c][0][2]) + (led(c, 1)[:1] if j < 8 else []) for j, c in enumerate(ks)],
         }
     for a, p in folds.items():
         if p in nodes:

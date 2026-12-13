@@ -140,10 +140,10 @@
     if (!recs.has(id)) recs.set(id, { id, title, year, master, artist });
     return recs.get(id);
   }
-  function sleeve(r) {
+  function sleeve(r, title = r.title, artist = r.artist) {
     const url = covers.get(r.id);
     if (url === undefined) wantCover(r.id);
-    return `<span class="art" data-rid="${r.id}"><span class="ph" style="--c:hsl(${hue(r.title)} 38% 42%)"><span class="ph-t">${esc(r.title)}</span><span class="ph-a">${esc(r.artist)}</span></span>${url ? `<img src="${esc(url)}" alt="" loading="lazy" data-err="rm">` : ""}</span>`;
+    return `<span class="art" data-rid="${r.id}"><span class="ph" style="--c:hsl(${hue(r.title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${url ? `<img src="${esc(url)}" alt="" loading="lazy" data-err="rm">` : ""}</span>`;
   }
 
   // --- Listening -----------------------------------------------------------------
@@ -237,12 +237,23 @@
       for (const k of sibsOf(i))
         items.push(`<button type="button" class="drift L sib" data-seg="${i}" data-go="${k[0]}"><b>${esc(k[1])}</b><small>from ${k[2] || "?"}</small></button>`);
     }
-    // Landmark records of the day on the right.
-    for (const [rid, title, year, master, lead] of landmarks || []) {
-      if (year < top + 1 || year > ground - 1) continue;
-      const r = record([rid, title, year, master], cleanLead(lead));
-      const yy = Y(year + 0.5);
-      items.push(`<a class="drift R lm" style="top:${yy}px" data-yr="${year + 0.5}" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${rid}" data-sp-m="${master || ""}"><span class="lm-sl">${sleeve(r)}</span><span><b>${esc(title.replace(/\s*\/.*$/, ""))}</b><small>${esc(r.artist)} · ${year}</small></span></a>`);
+    // On the right: the mystery mentor's own best-known records, with their
+    // name blanked out of the title, mixed with records led by the others
+    // they brought up. Revealed along with the stop.
+    const shortT = (t) => t.replace(/\s*\/.*$/, "");
+    for (let i = 1; i < line.length; i++) {
+      const mentor = line[i];
+      const words = mentor.n.split(/[\s.,]+/).filter((w) => w.length > 2 && !/^(the|and|jr|sr)$/i.test(w));
+      const hide = (t) => words.reduce((x, w) => x.replace(new RegExp(`\\b${w.replace(/[^A-Za-z0-9]/g, ".")}\\b`, "gi"), "???"), t);
+      for (const rr of (mentor.r || []).slice(0, phone() ? 3 : 4)) {
+        const r = record(rr, mentor.n);
+        items.push(`<a class="drift R rec mys" data-seg="${i}" data-yr="${r.year}" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="lm-sl">${sleeve(r, hide(r.title), "???")}</span><span><b><span class="q">${esc(hide(shortT(r.title)))}</span><span class="a">${esc(shortT(r.title))}</span></b><small><span class="q">by ???</span><span class="a">by ${esc(mentor.n)}</span> · ${r.year || ""}</small></span></a>`);
+      }
+      for (const k of sibsOf(i).slice(0, phone() ? 3 : 4)) {
+        if (!k[8]) continue;
+        const r = record(k[8], k[1]);
+        items.push(`<a class="drift R rec" data-seg="${i}" data-yr="${r.year}" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="lm-sl">${sleeve(r)}</span><span><b>${esc(shortT(r.title))}</b><small>by ${esc(k[1])} · ${r.year || ""}</small></span></a>`);
+      }
     }
     // Era layers, like the bands of the sky.
     const layers = ERAS.filter(([s]) => s < ground).map(([s, n], i) => {
@@ -293,7 +304,8 @@
       box.set(+el.dataset.i, [t, t + h + 14]);
       const yr = +el.dataset.yr;
       if (yr > anchors[anchors.length - 1][0]) anchors.push([yr, t]);
-      prev = t + h + 60 + (el.classList.contains("me") ? 0 : HEAD_H + n * SIB_H + 40);
+      const nr = sky.querySelectorAll(`.rec[data-seg="${el.dataset.i}"]`).length;
+      prev = t + h + 60 + (el.classList.contains("me") ? 0 : Math.max(HEAD_H + n * SIB_H + 40, nr * (ph ? 118 : 70)));
       last = t + h + 30;
     }
     if (ground > anchors[anchors.length - 1][0]) anchors.push([ground, Math.max(last, anchors[anchors.length - 1][1] + 1)]);
@@ -301,7 +313,7 @@
     const yAt = (yr) => lerp(yr, anchors);
     const flip = anchors.map(([a, b]) => [b, a]);
     const toYear = (y) => lerp(y, flip);
-    for (const el of sky.querySelectorAll(".drift.R, .tick")) el.style.top = `${yAt(+el.dataset.yr)}px`;
+    for (const el of sky.querySelectorAll(".tick")) el.style.top = `${yAt(+el.dataset.yr)}px`;
     for (const el of sky.querySelectorAll(".era")) {
       const a = yAt(+el.dataset.a), b = yAt(+el.dataset.b);
       el.style.top = `${a}px`; el.style.height = `${b - a}px`;
@@ -316,13 +328,14 @@
       const room = hy - 20 - upBottom, step = sibs.length ? Math.min(SIB_H * 3, Math.max(SIB_H, room / sibs.length)) : 0;
       sibs.forEach((el, j) => { el.style.top = `${hy - 20 - SIB_H - j * step}px`; });
     }
-    const els = [...sky.querySelectorAll(".drift.R")].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
-    let bottom = -Infinity;
-    for (const el of els) {
-      const want = parseFloat(el.style.top), t = Math.max(want, bottom + 12);
-      if (t - want > 160 || t + el.offsetHeight > last) { el.remove(); continue; }
-      el.style.top = `${t}px`;
-      bottom = t + el.offsetHeight;
+    for (const head of sky.querySelectorAll(".clue-h")) {
+      const i = +head.dataset.seg, [, upBottom] = box.get(i), [lowTop] = box.get(i - 1);
+      const recsEls = [...sky.querySelectorAll(`.rec[data-seg="${i}"]`)].sort((a, b) => (+a.dataset.yr || 0) - (+b.dataset.yr || 0));
+      const lo = upBottom + 10, hi = lowTop - 20;
+      const hs = recsEls.map((el) => el.offsetHeight), need = hs.reduce((a, b) => a + b + 14, 0);
+      const gap = recsEls.length ? Math.max(14, Math.min(220, (hi - lo - need) / recsEls.length + 14)) : 0;
+      let y = lo + Math.max(0, (hi - lo - need - gap * (recsEls.length - 1) + 14 * (recsEls.length - 1)) / 2);
+      recsEls.forEach((el, j) => { el.style.top = `${y}px`; y += hs[j] + gap; });
     }
     sky.style.height = `${last + 40}px`;
     const cable = sky.querySelector(".cable");
@@ -340,7 +353,7 @@
       el.classList.add("shown");
       const i = el.dataset.i, name = el.querySelector(".nm-real").textContent;
       document.querySelectorAll(`.up-name[data-up="${i}"]`).forEach((x) => { x.textContent = name; x.classList.add("lit"); });
-      document.querySelectorAll(`.clue-h[data-seg="${i}"], .sib[data-seg="${i}"]`).forEach((x) => x.classList.add("solved"));
+      document.querySelectorAll(`.clue-h[data-seg="${i}"], .sib[data-seg="${i}"], .rec[data-seg="${i}"]`).forEach((x) => x.classList.add("solved"));
     }
   }
 
@@ -402,7 +415,7 @@
   const setHdr = () => document.documentElement.style.setProperty("--hdr", `${document.querySelector(".ab-top").offsetHeight}px`);
   setHdr(); addEventListener("resize", setHdr);
   (async function init() {
-    [meta, landmarks] = await Promise.all([getJSON("meta.json"), getJSON("landmarks.json").catch(() => [])]);
+    meta = await getJSON("meta.json");
     wireSearch($("search"), $("suggest"));
     route();
   })();
