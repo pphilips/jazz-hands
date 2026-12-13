@@ -133,3 +133,5 @@ body.album-page:has(.lift) { background: #05060c; }
 .drift.R { opacity: 1; }
 .lm-sl { width: 52px; }
 @media (max-width: 720px) { .lm-sl { width: 48px; } }
+.stop-rec .up-name { font-size: 14px; }
+.stop-rec small.on { display: inline; font: inherit; text-transform: none; letter-spacing: 0; color: var(--ink-2); }

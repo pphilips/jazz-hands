@@ -210,7 +210,7 @@
     const Y = (y) => (y - top) * px;
     const H = Y(ground);
     const items = [];
-    // Stops on the cable. Every mentor starts as a mystery; the record that
+    // Stops on the cable. Every mentor (who the player apprenticed with) starts as a mystery; the record that
     // linked them is on the card below, with "???" for the name, and the
     // others they brought up float on the left as clues. Reaching the stop
     // reveals who it was.
@@ -227,13 +227,13 @@
           <span class="stop-yr">${isMe ? "You start here" : `${ordinal(i)} stop${hasUp ? "" : " · last stop"}`}</span>
           <button type="button" class="stop-name" data-go="${p.id}" ${isMe ? "disabled" : ""}><span class="nm-q">Who?</span><span class="nm-real">${esc(p.n)}</span></button>
           <span class="stop-from">${p.d ? `recording from ${p.d}` : ""}</span>
-          ${r ? `<a class="stop-rec" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="stop-sl">${sleeve(r)}</span><span><small>Big break</small><i>${esc(r.title)}</i>${r.year ? ` (${r.year})` : ""}<br><small>with <span class="up-name" data-up="${i + 1}">${hasUp ? "???" : esc(m[1])}</span> ↑</small></span></a>`
+          ${r ? `<a class="stop-rec" href="${esc(spotifyUrl(r))}" ${spTarget} data-sp="${r.id}" data-sp-m="${r.master || ""}"><span class="stop-sl">${sleeve(r)}</span><span><small>Apprenticed with</small><b class="up-name" data-up="${i + 1}">${hasUp ? "???" : esc(m[1])}</b> ↑<br><small class="on">on</small> <i>${esc(r.title)}</i>${r.year ? ` (${r.year})` : ""}</span></a>`
                : `<p class="stop-sum">Top of the line. ${esc(p.n)} led bands from the start, or came up before the records do.</p>`}
         </div></div>`);
     }
     for (let i = 1; i < line.length; i++) {
       const child = line[i - 1];
-      items.push(`<p class="clue-h" data-seg="${i}"><span class="q">Who gave <b>${esc(child.n)}</b> their break? Keep going up.${sibsOf(i).length ? " Clue: they also gave a break to… ↑" : ""}</span><span class="a"><b>${esc(line[i].n)}</b> also gave a break to… ↑</span></p>`);
+      items.push(`<p class="clue-h" data-seg="${i}"><span class="q">Who did <b>${esc(child.n)}</b> apprentice with? Keep going up.${sibsOf(i).length ? " Clue: these players came up in the same band… ↑" : ""}</span><span class="a"><b>${esc(line[i].n)}</b> also brought up… ↑</span></p>`);
       for (const k of sibsOf(i))
         items.push(`<button type="button" class="drift L sib" data-seg="${i}" data-go="${k[0]}"><b>${esc(k[1])}</b><small>from ${k[2] || "?"}</small></button>`);
     }
@@ -272,11 +272,11 @@
       </div>
       <section class="street">
         <p class="now-kicker">Street level</p>
-        <h2>Who gave ${esc(me.n)} their break?</h2>
-        <p>Scroll up to find out. Then who gave <i>them</i> theirs, ${line.length - 1} stop${line.length === 2 ? "" : "s"} back to ${root.d || "the start"}. The higher you go, the further back in time.</p>
+        <h2>Who did ${esc(me.n)} apprentice with?</h2>
+        <p>Scroll up to find out. Then who <i>they</i> apprenticed with, ${line.length - 1} stop${line.length === 2 ? "" : "s"} back to ${root.d || "the start"}. The higher you go, the further back in time.</p>
         <div class="street-actions"><button type="button" id="surprise" class="pill">Another ride</button>
           <a class="pill ghost" href="artist.html?p=${slug(me.n)}.${me.id}">${esc(me.n)}'s bandmates</a></div>
-        ${me.k.length ? `<p class="street-kids">Got their break with ${esc(me.n)}: ${me.k.slice(0, 8).map((k) => who(k[0], k[1])).join(", ")}${me.k.length > 8 ? ` and ${me.k.length - 8} more` : ""}.</p>` : ""}
+        ${me.k.length ? `<p class="street-kids">Came up in ${esc(me.n)}'s band: ${me.k.slice(0, 8).map((k) => who(k[0], k[1])).join(", ")}${me.k.length > 8 ? ` and ${me.k.length - 8} more` : ""}.</p>` : ""}
         <p class="start-foot">A mentor is the bandleader a player recorded with most in their first ten years, weighted toward records that keep being reissued. Credits from the <a href="https://data.discogs.com/">Discogs data dump</a> (CC0). Not affiliated with Discogs.</p>
       </section>`;
     $("surprise").onclick = () => surprise();
