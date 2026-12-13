@@ -35,7 +35,7 @@ function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;
  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.18,'rgba(255,255,255,0.85)');gr.addColorStop(0.45,'rgba(255,255,255,0.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{tex:{value:glowTex()},scale:{value:1},uC:{value:new THREE.Vector3()},uR:{value:1000}},
  vertexShader:`attribute float size;attribute vec3 color;attribute float alpha;varying vec3 vC;varying float vA;uniform float scale;uniform vec3 uC;uniform float uR;
-  void main(){vC=color;vec4 wp=modelMatrix*vec4(position,1.0);vA=alpha*clamp(1.35-distance(wp.xz,uC.xz)/uR,0.07,1.0);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(size*scale*900.0/-mv.z,2.2,72.0);gl_Position=projectionMatrix*mv;}`,
+  void main(){vC=color;vec4 wp=modelMatrix*vec4(position,1.0);vA=alpha>1.5?1.0:alpha*clamp(1.35-distance(wp.xz,uC.xz)/uR,0.07,1.0);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=clamp(size*scale*900.0/-mv.z,2.2,72.0);gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform sampler2D tex;varying vec3 vC;varying float vA;void main(){vec4 t=texture2D(tex,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb,t.a*vA);}`});
 let geo,pts,lines,rings;
 fetch(DATA+'core.json').then(r=>r.json()).then(init);
@@ -84,7 +84,7 @@ function paint(){const c=new THREE.Color(),L=focus?focus.split('.').length:0;con
  if(!TC){TC=new Float32Array(N*3);TA=new Float32Array(N)}const a=TA;
  D.nodes.forEach((n,i)=>{const w=+n[2].split('.')[0];let col=D.worlds[w].c,al=1;
   if(focus){if(!under(n[2],focus)){al=0.5}else{const ck=n[2].split('.').slice(0,L+1).join('.');if(idx.has(ck))col=PAL[idx.get(ck)%PAL.length]}}
-  if(sel>=0&&!hl.has(i))al*=SCN.has(n[2].split('.').slice(0,2).join('.'))?0.6:0.12;else if(sel<0&&recHL)al=recHL.has(i)?1:al*0.16;c.set(col);TC[i*3]=c.r;TC[i*3+1]=c.g;TC[i*3+2]=c.b;a[i]=al});
+  if(sel>=0){const k3=n[2].split('.').slice(0,3).join('.');if(CCOL.has(k3))col=CCOL.get(k3);al=hl.has(i)||SCN.has(k3)?2:al*0.12}else if(sel<0&&recHL)al=recHL.has(i)?1:al*0.16;c.set(col);TC[i*3]=c.r;TC[i*3+1]=c.g;TC[i*3+2]=c.b;a[i]=al});
  if(!painted){COLS.set(TC);geo.getAttribute('alpha').array.set(TA);painted=true}fadeN=45}
 let TC=null,TA=null,painted=false,fadeN=0;
 // ease colours and brightness toward their targets over ~0.7 s instead of switching at once
@@ -92,7 +92,10 @@ function fadeStep(){if(fadeN<=0)return;fadeN--;const k=fadeN?0.12:1,A=geo.getAtt
  for(let i=0;i<N*3;i++)COLS[i]+=(TC[i]-COLS[i])*k;for(let i=0;i<N;i++)A[i]+=(TA[i]-A[i])*k;
  geo.getAttribute('color').needsUpdate=true;geo.getAttribute('alpha').needsUpdate=true;
  for(const o of rings.children){const m=o.material;if(m.opacity<o.userData.op)m.opacity=Math.min(o.userData.op,m.opacity+o.userData.op/30)}}
-function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);cam.setViewOffset(W,H,0,-top*0.45,W,H);cam.updateProjectionMatrix();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
+// Keep what's framed clear of the header, and on wide screens of the card on the right.
+let VTOP=0,VX=0;
+function applyOffset(){cam.setViewOffset(W,H,VX,-VTOP*0.45,W,H);cam.updateProjectionMatrix()}
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;const top=Math.min(H*0.4,document.querySelector('header').getBoundingClientRect().bottom);VTOP=top;applyOffset();const d=devicePixelRatio||1;ov.width=W*d;ov.height=H*d;oc.setTransform(d,0,0,d,0,0);mat.uniforms.scale.value=Math.min(1.4,H/800)}
 // ---------- input ----------
 function bind(){
  const ptrs=new Map();let moved=0,pinch0=0,dist0=0,mid0=null,panBtn=false;
@@ -118,7 +121,7 @@ function bind(){
 }
 const v=new THREE.Vector3();
 const proj=(x,y,z)=>{v.set(x,y,z).project(cam);return v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null};
-let LBOX=[];let SCN=new Set();let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
+let LBOX=[];let SCN=new Set(),CONS=[],CCOL=new Map();let KB=store.get('jh:depth');if(typeof KB!=='number')KB=0.5;const CON={};
 const conOf=i=>(CON[i%128]||(CON[i%128]=fetch(`${DATA}con/${i%128}.json`).then(r=>r.json()))).then(d=>d[i]||{});let CR=null,recHL=null,recSel=-1;
 const loadCrates=()=>CR||(CR=fetch(DATA+'crates.json').then(r=>r.json()));
 async function showCrate(k,keepMin){recSel=-1;recHL=null;if(sel<0)paint();
@@ -231,44 +234,52 @@ function bar(n){return `<div class="bar">${n[8].map(m=>`<i style="width:${100*m[
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s*\(.*\)$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function pickFew(rows){if(!rows||!rows.length)return [];const n=rows.length,c=Math.round(KB*(n-1));let a=Math.max(0,Math.min(n-3,c-1));return rows.slice(a,a+3).reverse()}
 const recLi=r=>{const x=asRec(r[0],r[1],r[2],r[5],r[6]);return `<li class="row">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''}${r[4]?` · ${r[4]} from here`:''}</small></span>${spBtn(x)}</li>`};
-async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();
- if(i<0){lines.geometry.setFromPoints([]);if(was>=0&&!noUrl)writeURL(false);if(card.dataset.mode!=='crate'){card.hidden=true;document.body.classList.remove('open')}paint();if(focus&&card.dataset.mode!=='crate')showCrate(focus);return}
+async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS=[];CCOL=new Map();
+ if(i<0){lines.geometry.setFromPoints([]);if(was>=0){buildRings()}if(was>=0&&!noUrl)writeURL(false);if(card.dataset.mode!=='crate'){card.hidden=true;document.body.classList.remove('open')}paint();if(focus&&card.dataset.mode!=='crate')showCrate(focus);return}
  if(!noUrl)writeURL(true);
- const n=D.nodes[i];hl.add(i);n[8].forEach(m=>{hl.add(m[2]);SCN.add(m[0])});
- const seg=[];n[8].forEach(m=>{seg.push(new THREE.Vector3(P[i*3],P[i*3+1],P[i*3+2]),new THREE.Vector3(P[m[2]*3],P[m[2]*3+1],P[m[2]*3+2]))});lines.geometry.dispose();lines.geometry=new THREE.BufferGeometry().setFromPoints(seg);
- paint();
- // frame the constellation: the player and their partner in each scene, keeping the current angle
- {const hs=fly?fly.e.hs:HS,pts=[i,...n[8].map(m=>m[2])].map(j=>wP(j,hs));const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.multiplyScalar(1/pts.length);
-  const r=Math.max(40,...pts.map(p=>p.distanceTo(c)));flyTo(c,r*(W<700?3.4:2.4))}
+ const n=D.nodes[i];hl.add(i);lines.geometry.setFromPoints([]);paint();
  const chain=[];let k=n[2];while(k){chain.unshift(k);k=parentKey(k)}
  const meta=[n[4]?`on record since the ${Math.floor(n[4]/10)*10}s`:'',`${n[5].toLocaleString()} bandmates`].filter(Boolean).join(' · ');
- const render=con=>{
-  const rows=n[8].map(m=>{const p=D.nodes[m[2]],rr=con?pickFew(con[m[0]]):null;return `<li class="cs" style="--c:${sceneCol(m[0])}"><div><span class="sc"><button class="go" data-k="${m[0]}">${esc(CL.get(m[0]).n)}</button></span> <span class="pc">${Math.round(100*m[1]/n[7])}% of ties</span>
-   <span class="on">mostly with <button class="go" data-go="${m[2]}">${esc(p[1])}</button></span></div><ol class="recs">${rr?rr.map(recLi).join('')||'<li><span class="t"><small>No shared records in this pass</small></span></li>':'<li>Loading…</li>'}</ol></li>`}).join('');
+ const nm=n[1].replace(/ \(.*\)$/,'');
+ const render=cons=>{
+  const rows=cons?cons.map(([ck,nr,pi,rr])=>{const c=CL.get(ck);return `<li class="cs" style="--c:${CCOL.get(ck)||sceneCol(ck)}"><div><span class="sc"><button class="go" data-k="${ck}">${esc(c?c.n:ck)}</button></span> <span class="pc">${nr} record${nr>1?'s':''}</span>
+   <span class="on">mostly with <button class="go" data-go="${pi}">${esc(D.nodes[pi][1])}</button></span></div><ol class="recs">${pickFew(rr).map(recLi).join('')}</ol></li>`}).join('')||'<li><small class="meta">No linked clusters in this pass</small></li>':'<li>Loading…</li>';
   card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p>${bar(n)}</div>
-  <div class="more"><p class="meta">${esc(meta)}</p><h3>Constellation</h3><p class="meta" style="margin-top:0">The scenes ${esc(n[1].replace(/ \(.*\)$/,''))} connects to, with records they made there.</p>
+  <div class="more"><p class="meta">${esc(meta)}</p><h3>Constellation</h3><p class="meta" style="margin-top:0">The clusters ${esc(nm)} reaches beyond their own, with records they made there.</p>
   <label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
   <ol class="mix con">${rows}</ol>
-  <a class="follow" href="artist.html?p=${slug(n[1])}.${n[0]}">Follow ${esc(n[1].replace(/ \(.*\)$/,''))}’s bandmates →</a></div>`;
-  const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');render(con);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})};
+  <a class="follow" href="artist.html?p=${slug(n[1])}.${n[0]}">Follow ${esc(nm)}’s bandmates →</a></div>`;
+  const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');render(cons);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})};
  card.dataset.mode='player';render(null);card.classList.toggle('min',W<700);card.hidden=false;document.body.classList.add('open');card.scrollTop=0;
- const con=await conOf(i);if(sel===i){const min=card.classList.contains('min');render(con);card.classList.toggle('min',min)}}
-// ---------- frame ----------
+ const cons=(await conOf(i)).filter(c=>CL.has(c[0]));if(sel!==i)return;
+ CONS=cons;cons.forEach((c,j)=>{SCN.add(c[0]);hl.add(c[2]);CCOL.set(c[0],PAL[j%PAL.length])});SCN.add(n[2].split('.').slice(0,3).join('.'));
+ // lines from the player to their main bandmate in each linked cluster, and a ring round each cluster
+ const seg=[];for(const c of cons)seg.push(new THREE.Vector3(P[i*3],P[i*3+1],P[i*3+2]),new THREE.Vector3(P[c[2]*3],P[c[2]*3+1],P[c[2]*3+2]));
+ lines.geometry.dispose();lines.geometry=new THREE.BufferGeometry().setFromPoints(seg);
+ for(const o of [...rings.children]){o.geometry.dispose();rings.remove(o)}DEC=[];
+ for(const c of cons){const cl=CL.get(c[0]);rings.add(circ(cl.x,cl.h,cl.y,cl.r,new THREE.Color(CCOL.get(c[0])).getHex(),0.55))}
+ paint();
+ // frame the player and the linked clusters, keeping the current angle
+ {const hs=fly?fly.e.hs:HS,pts=[wP(i,hs),...cons.map(c=>cP(CL.get(c[0]),hs))];const ctr=new THREE.Vector3();pts.forEach(p=>ctr.add(p));ctr.multiplyScalar(1/pts.length);
+  const r=Math.max(40,...pts.map(p=>p.distanceTo(ctr)),...cons.map(c=>cP(CL.get(c[0]),hs).distanceTo(ctr)+CL.get(c[0]).r));flyTo(ctr,r*(W<700?3.0:2.1))}
+ const min=card.classList.contains('min');render(cons);card.classList.toggle('min',min)}
+
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-last);last=now;
  if(fly){const e=Math.min(1,(now-fly.t0)/(fly.dur||1)),k=e<0.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;const s=fly.s,f=fly.e;
   orbit.target.set(s.x+(f.x-s.x)*k,s.y+(f.y-s.y)*k,s.z+(f.z-s.z)*k);orbit.dist=Math.exp(Math.log(s.d)+(Math.log(f.d)-Math.log(s.d))*k);orbit.phi=s.ph+(f.ph-s.ph)*k;HS=s.hs+(f.hs-s.hs)*k;if(e>=1)fly=null}
  else if(!focus&&sel<0&&!RM)orbit.theta+=dt*0.00003;
- fadeStep();G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
+ fadeStep();{const want=W>700&&!card.hidden?(card.offsetWidth+16)/2:0;if(Math.abs(want-VX)>0.5){VX+=(want-VX)*0.12;applyOffset()}}G.scale.y=HS;mat.uniforms.uC.value.copy(orbit.target);mat.uniforms.uR.value=Math.max(60,orbit.dist*0.62);placeCam();renderer.render(scene,cam);labels()}
 function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='middle';oc.textAlign='center';
  const put=(x,y,txt,font,fill,k)=>{oc.font=font;const w=oc.measureText(txt).width,h=parseInt(font.match(/(\d+)px/)[1]);x=Math.max(w/2+4,Math.min(W-w/2-4,x));const b=[x-w/2-4,y-h/2-3,x+w/2+4,y+h/2+3];
   if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;if(boxes.some(o=>o[0]<b[2]&&b[0]<o[2]&&o[1]<b[3]&&b[1]<o[3]))return;boxes.push(b);if(k!==undefined)LBOX.push([b,k]);
   oc.lineWidth=4;oc.strokeStyle='rgba(7,6,10,0.85)';oc.strokeText(txt,x,y);oc.fillStyle=fill;oc.fillText(txt,x,y)};
+ const putAny=(x,ys,txt,font,fill,k)=>{for(const y of ys){const n=boxes.length;put(x,y,txt,font,fill,k);if(boxes.length>n)return}};
  const camd=cam.position.distanceTo(orbit.target);
  // selected player and partners first
- if(sel>=0){for(const i of [sel,...[...hl].filter(j=>j!==sel)]){const s=pP(i);if(s)put(s[0],s[1]-14,D.nodes[i][1],i===sel?'700 16px Inter,sans-serif':'600 13px Inter,sans-serif','#fff')}}
+ if(sel>=0){const s=pP(sel);if(s)put(s[0],s[1]-14,D.nodes[sel][1],'700 16px Inter,sans-serif','#fff')}
  if(sel<0&&recHL){for(const i of [...recHL].sort((a,b)=>D.nodes[b][3]-D.nodes[a][3])){const s=pP(i);if(s)put(s[0],s[1]-12,D.nodes[i][1],'600 13px Inter,sans-serif','#fff')}}
- if(sel>=0){const own=D.nodes[sel][2].split('.').slice(0,2).join('.');for(const m of D.nodes[sel][8]){if(m[0]===own)continue;const s=pP(m[2]);if(s)put(s[0],s[1]+12,CL.get(m[0]).n,'700 14px "Archivo Narrow",Inter,sans-serif',sceneCol(m[0]),m[0])}}
+ if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 15px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}}
  // decade ring labels
  {const f=CL.get(focus);const ang=orbit.theta+Math.PI/2;for(const [y,h] of DEC){if(!focus&&y%20)continue;const s=proj(f.x+f.r*1.06*Math.sin(ang),h*HS,f.y+f.r*1.06*Math.cos(ang));if(s)put(s[0],s[1],y+'s','600 11px Inter,sans-serif','rgba(168,159,146,0.75)')}}
  // cluster names: the level that fits the view
@@ -276,7 +287,7 @@ function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='
  const cands=sel>=0?[]:D.clusters.filter(c=>c.l>=L&&c.l<=L+1&&under(c.k,focus)&&c.k!==focus).map(c=>{const p=cP(c);const s=proj(p.x,p.y,p.z);if(!s)return null;const dd=cam.position.distanceTo(p);return {c,s,px:c.ext*H/dd}}).filter(o=>o&&o.px>(o.c.l===L?16:(L===0?1e9:110))).sort((a,b)=>b.c.size-a.c.size);
  for(const {c,s,px} of cands){const fs=Math.round(Math.max(11,Math.min(W<700?16:22,px/6)));const col=c.l===0?D.worlds[c.k|0].c:'#f3ecdf';put(s[0],s[1],c.n,`700 ${fs}px "Archivo Narrow",Inter,sans-serif`,col,c.k)}
  // player names once close enough
- if(!(sel>=0&&W<700)&&!recHL&&camd<900){let shown=0;oc.textAlign='left';for(const i of byPr){if(shown>=40)break;if(focus&&!under(D.nodes[i][2],focus))continue;const d=cam.position.distanceToSquared(v.set(P[i*3],P[i*3+1]*HS,P[i*3+2]));if(d>(camd*1.2)**2)continue;
+ if(sel<0&&!recHL&&camd<900){let shown=0;oc.textAlign='left';for(const i of byPr){if(shown>=40)break;if(focus&&!under(D.nodes[i][2],focus))continue;const d=cam.position.distanceToSquared(v.set(P[i*3],P[i*3+1]*HS,P[i*3+2]));if(d>(camd*1.2)**2)continue;
   const s=pP(i);if(!s)continue;shown++;oc.textAlign='left';const x=s[0]+6;oc.font='12px Inter,sans-serif';const w=oc.measureText(D.nodes[i][1]).width;const b=[x-2,s[1]-8,x+w+2,s[1]+8];
   if(b[2]<0||b[0]>W||b[3]<0||b[1]>H||boxes.some(o=>o[0]<b[2]&&b[0]<o[2]&&o[1]<b[3]&&b[1]<o[3]))continue;boxes.push(b);oc.lineWidth=3;oc.strokeStyle='rgba(7,6,10,0.85)';oc.strokeText(D.nodes[i][1],x,s[1]);oc.fillStyle=sel>=0?'#a89f92':'#e9e0d0';oc.fillText(D.nodes[i][1],x,s[1])}}
 }
