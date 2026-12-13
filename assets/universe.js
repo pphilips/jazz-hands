@@ -256,9 +256,9 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
  const nm=n[1].replace(/ \(.*\)$/,'');
  const render=cons=>{
   const rows=cons?cons.map(([ck,nr,pi,rr])=>{const c=CL.get(ck);return `<li class="cs" style="--c:${CCOL.get(ck)||sceneCol(ck)}"><div><span class="sc"><button class="go" data-k="${ck}">${esc(c?c.n:ck)}</button></span> <span class="pc">${nr} record${nr>1?'s':''}</span>
-   <span class="on">mostly with <button class="go" data-go="${pi}">${esc(D.nodes[pi][1])}</button></span></div><ol class="recs">${pickFew(rr).map(recLi).join('')}</ol></li>`}).join('')||'<li><small class="meta">No linked clusters in this pass</small></li>':'<li>Loading…</li>';
-  card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p>${homeBar(n,'bar')}</div>
-  <div class="more"><p class="meta">${esc(meta)}</p><h3>Where their bandmates are</h3>${homeBar(n,'list')}<h3>Constellation</h3><p class="meta" style="margin-top:0">The clusters ${esc(nm)} reaches beyond their own, with records they made there.</p>
+   <span class="on">${[ck.split('.').slice(0,1),ck.split('.').slice(0,2)].map(a=>a.join('.')).map(k=>`<button class="go" data-k="${k}">${esc(CL.get(k).n)}</button>`).join(' › ')}</span></div><ol class="recs">${pickFew(rr).map(recLi).join('')}</ol></li>`}).join('')||'<li><small class="meta">No linked clusters in this pass</small></li>':'<li>Loading…</li>';
+  card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p></div>
+  <div class="more"><p class="meta">${esc(meta)}</p><h3>Constellation</h3><p class="meta" style="margin-top:0">The clusters ${esc(nm)} reaches beyond their own, with records they made there.</p>
   <label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
   <ol class="mix con">${rows}</ol>
   <a class="follow" href="artist.html?p=${slug(n[1])}.${n[0]}">Follow ${esc(nm)}’s bandmates →</a></div>`;
