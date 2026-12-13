@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.deezer.com https://gc.zgo.at; connect-src 'self' https://musicbrainz.org https://jazzhands.goatcounter.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Jazz Hands: the galaxy</title>
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="description" content="Album discovery without the bullshit. About 25,000 jazz players as a 3D star map: galaxies, clusters and systems, down to individual stars. Open a group for its records, or a player for their constellation.">
+<meta name="claude:search" content="A 3D star map of about 25,000 jazz musicians from Discogs, grouped by who records with whom: galaxies, clusters and systems, down to individual stars. Height shows when each player started. Open a group for a crate of the records that define it; tap a player for their constellation, the scenes they reach and records they made there, with covers and Spotify links and a Deep cuts to Ken Burns slider.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://coverartarchive.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/shell.css?v=4">
+<link rel="stylesheet" href="assets/galaxy.css?v=1">
+</head>
+<body>
+<div id="app">
+<canvas id="c" aria-label="3D galaxy of jazz musicians"></canvas><canvas id="ov"></canvas>
+<p id="load">Loading 25,000 musicians…</p>
+<header>
+ <div><div class="brandrow"><a class="home" href="index.html" title="Home">Jazz Hands</a><nav class="modes" aria-label="Ways to browse"><a href="index.html">Records</a><a href="artist.html?new">Players</a><a href="galaxy.html" aria-current="page">Galaxy</a></nav></div><ul class="crumbs" id="crumbs"></ul><h1 id="h1">The galaxy</h1><p class="sub" id="sub"></p></div>
+ <div class="tools"><div class="find"><input id="q" type="search" placeholder="Find a musician" autocomplete="off" aria-label="Find a musician"><ul class="hits" id="hits"></ul></div></div>
+</header>
+<p class="hint" id="hint">Drag to turn and tilt · two fingers or right-drag to move · pinch or scroll to zoom</p>
+<section id="card" hidden aria-live="polite"></section>
+</div>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/shell.js?v=6"></script>
+<script src="assets/galaxy.js?v=1"></script>
+<script data-goatcounter="https://jazzhands.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

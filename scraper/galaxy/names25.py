@@ -1,0 +1,22 @@
+WORLDS={0:('Modern America','#f78fb3'),1:('Central Europe','#7aa2f7'),2:('Classic America','#f2a600'),3:('Los Angeles studios','#b088f9'),
+4:('Britain','#4fb3d9'),5:('France & Belgium','#4fd1b0'),6:('Scandinavia','#8fd3ff'),7:('Japan','#9ccc65'),8:('Italy','#ff8c42'),
+9:('Finland, Russia & the Baltics','#a5b4fc'),10:('Brazil & the River Plate','#43c06b'),11:('Canada','#e85d4a'),12:('Iberia & Cuba','#ffcf5c'),
+13:('Australia & Asia-Pacific','#d4a373'),14:('Croatia & Slovenia','#80cbc4'),15:('Hungary','#c7a17a')}
+SCENES={
+0:{0:'New York mainstream',1:'Downtown & avant-garde',2:'New York studio & jazz-funk',3:'Miles alumni & electric post-bop',4:'Chicago creative scene',5:'Latin jazz',6:'Bay Area',7:'New York horn sections',8:'Trad & swing revival',9:'College & military big bands',10:'Nashville & jam fusion'},
+1:{0:'German free jazz',1:'German modern mainstream',2:"Pan-European bop, '60s–'70s",3:'Polish jazz',4:'Swiss jazz',5:'Czechoslovak big bands',6:'Dutch modern jazz',7:'Vienna',8:'Amsterdam free jazz',9:'WDR Big Band',10:'Metropole Orchestra',11:'NDR Bigband',12:'German radio big bands',13:'German nu-jazz'},
+2:{0:'Bebop & hard bop',1:'Swing big bands & Dixieland',2:'Ellington, Armstrong & Hawkins',3:'West Coast cool',4:'Harry James band',5:'New Orleans revival',6:"'40s big bands",7:'Lionel Hampton & Nat King Cole'},
+3:{0:'LA session fusion',1:"'70s LA studio jazz",2:'LA big bands',3:'Film & TV scoring',4:'Nashville studio',5:'Pop & rock sessions',6:'West Coast Get Down',7:'LA vocal sessions'},
+4:{0:"British modern jazz, '70s",1:'UK big bands today',2:"Ronnie Scott's era",3:"London sessions, '90s",4:'British free improvisation',5:'London jazz-funk & pop',6:'New London jazz',7:'British trad',8:'South African jazz',9:'Jazz Warriors'},
+5:{0:'French modern jazz',1:"Paris bop, '50s–'60s",2:'Brussels jazz',3:'Django & the Hot Club',4:'French fusion & Magma',5:'Paris free & avant',6:'Flemish jazz',7:'French improv, 2000s',8:'Paris new wave'},
+6:{0:'Norwegian jazz',1:'Danish jazz',2:'Swedish modern jazz',3:"Swedish jazz, '70s",4:"Swedish bop, '50s",5:'Norwegian free jazz',7:'Danish big bands',8:'Danish trad'},
+7:{0:'Tokyo avant-pop',1:"Japan session players, '70s",2:'Japan studio players',3:"Japanese jazz, '70s",4:'Japan big band brass',5:'Japanese free jazz',6:'Casiopea & fusion',7:'Tokyo new jazz'},
+8:{0:'Italian mainstream',1:'Italian new wave',2:'Rome film & studio',3:'Italian modern jazz',4:"Italian pop sessions, '70s",8:'Naples',9:'Sicily'},
+9:{0:"Finnish jazz, '70s",1:'Helsinki, 2000s',2:'Russian & Baltic avant-garde',3:'Soviet & Russian big bands',4:'UMO Jazz Orchestra',5:'Greek jazz',6:'Estonian radio',7:'Latvian jazz'},
+10:{0:'Rio session players',1:'Hermeto Pascoal & São Paulo',2:"MPB, '70s",3:'Argentina & Uruguay',4:'Southern Brazil'},
+11:{0:'Montreal jazz',1:'Toronto jazz',2:'Vancouver',3:'Montreal musique actuelle',4:'Romanian jazz',5:'Boss Brass & Toronto',7:'Toronto new scene',8:'Eastern European radio orchestras'},
+12:{0:'Spanish jazz',1:'Lisbon free improv',2:'Cuban jazz',3:'Portuguese jazz',4:'Flamenco jazz',5:'Venezuelan jazz',8:"Spanish jazz, '70s"},
+13:{0:'Sydney jazz',1:'Melbourne jazz',2:"Australian jazz, '70s",4:'Indonesian jazz',5:'Australian trad',6:'Hong Kong'},
+14:{0:'Croatian jazz',1:'RTV Slovenija Big Band',2:'Slovenian modern jazz'},
+15:{0:'Hungarian jazz'},
+}
