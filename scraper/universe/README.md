@@ -1,6 +1,6 @@
-# Galaxy data (galaxy.html)
+# Universe data (universe.html)
 
-`data/galaxy/` is built offline and committed: the clustering needs networkit,
+`data/universe/` is built offline and committed: the clustering needs networkit,
 igraph/leidenalg and a few minutes of PageRank, and the hand-written names in
 `names25.py` are tied to one run's cluster numbering, so it isn't rebuilt by
 the Pages Action.
@@ -20,12 +20,12 @@ and `data-src/band-folds-20261201.json`. Run from this folder:
 5. `python build_deep.py` → `deep/raw.json` (names from `names25.py`; levels
    below scenes are named after their two best-known players).
 6. `node layout_deep.js` → `deep/core.json`: nested force-packed circles;
-   copy it to `data/galaxy/core.json`.
-7. `python crates.py` → `data/galaxy/crates.json`: up to 12 records per group,
+   copy it to `data/universe/core.json`.
+7. `python crates.py` → `data/universe/crates.json`: up to 12 records per group,
    scored by group members on the record × √(their share of the lineup) ×
    log(2 + reissues); big lineups, compilation-like titles and records from
    long after the group's years are skipped.
-8. `python con.py` → `data/galaxy/con/<index % 128>.json`: for each player and
+8. `python con.py` → `data/universe/con/<index % 128>.json`: for each player and
    each scene they're tied to, up to 10 records with them and players from that
    scene, sorted by reissues (the page's Deep cuts ↔ Ken Burns slider picks 3).
 

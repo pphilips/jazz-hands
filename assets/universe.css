@@ -66,7 +66,7 @@ h1,.sub{transition:opacity .25s}.zoomed .sub{opacity:0}
 
 /* brand + Records | Players | Galaxy switch */
 .brandrow{display:flex;align-items:center;gap:14px;margin:0 0 8px;pointer-events:auto}
-.brandrow .home{font:700 20px/1 var(--display);color:var(--ink);text-decoration:none;letter-spacing:.01em}
+.brandrow .home{white-space:nowrap;font:700 20px/1 var(--display);color:var(--ink);text-decoration:none;letter-spacing:.01em}
 /* record rows: sleeve, title, Spotify */
 .row{display:flex;align-items:center;gap:10px}
 .crate .row .rb{flex:1;align-items:center}
@@ -80,3 +80,4 @@ svg.sp{width:21px;height:21px;display:block}svg.sp,svg.sp path{stroke:none}
 .con .recs .t,.crate .t{flex:1}
 #card a.follow{display:inline-block;margin-top:12px}
 .lu{padding:0 0 10px 54px}
+@media(max-width:420px){.brandrow{gap:10px}.brandrow .home{font-size:18px}}

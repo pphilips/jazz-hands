@@ -1,13 +1,13 @@
-/* Jazz Hands: the galaxy. About 25,000 of the most connected players from the
+/* Jazz Hands: the jazz universe. About 25,000 of the most connected players from the
  * Discogs dump, grouped by who records with whom: galaxies, clusters and
  * systems, down to individual stars. Height is time (earlier players lower).
  * Open a group for its crate of defining records; tap a player for their
  * constellation: the scenes they reach and records they made there.
- * Data: data/galaxy/ (built offline by scraper/galaxy/, see its README).
+ * Data: data/universe/ (built offline by scraper/universe/, see its README).
  * URL state: ?c=<group key> or ?p=<Name-Slug>.<discogs id>. */
 (function () {
 "use strict";
-const DATA='data/galaxy/';
+const DATA='data/universe/';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const $=id=>document.getElementById(id);
 const cv=$('c'),ov=$('ov'),oc=ov.getContext('2d'),card=$('card'),q=$('q'),hits=$('hits'),h1=$('h1'),sub=$('sub'),crumbs=$('crumbs');
@@ -218,7 +218,7 @@ function goCluster(k,first){focus=k;recHL=null;recSel=-1;header();paint();buildR
  const d=Math.max(90,c.ext*(W<700?4.2:2.6));if(first){HS=hs;orbit.target.copy(cP(c,hs));orbit.dist=d;orbit.phi=0.75}else flyTo(cP(c,hs),d,1400,hs)}
 function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chain.unshift(k);k=parentKey(k)}
  crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';
- if(!focus){h1.textContent='The galaxy';sub.textContent=D.headline;return}
+ if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline;return}
  h1.textContent=c.n;const ks=KIDS.get(focus)||[];
  sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','clusters','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
 function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}

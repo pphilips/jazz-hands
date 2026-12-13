@@ -1,5 +1,5 @@
 import os
-OUT=os.environ.get('OUT','../../data/galaxy')
+OUT=os.environ.get('OUT','../../data/universe')
 import json,pickle,collections,math,re
 core=json.load(open(os.environ.get('CORE','deep/core.json')))
 names=json.load(open('/tmp/jx/players.json'));recs=json.load(open('/tmp/jx/records.json'));ver=json.load(open('/tmp/jx/versions.json'))
