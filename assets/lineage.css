@@ -1,61 +1,95 @@
-/* Who begat whom (lineage.html). Builds on album.css's record-shop pieces. */
-.lin { max-width: 1180px; margin: 0 auto; }
-.lin[hidden] { display: none; }
-
-/* The line of mentors: a ladder of small sleeves joined by a rail. */
-.lin-anc { padding: 18px 18px 0; }
-.lin-h { margin: 0 0 8px; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
-.lin-more { display: block; margin: 0 0 6px 0; padding: 6px 10px; border: 0; border-radius: 8px; background: var(--raise); color: var(--ink-2); font-size: 12.5px; }
-.lin-ladder { list-style: none; margin: 0; padding: 0; position: relative; }
-.lin-ladder::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: -14px; width: 2px; background: repeating-linear-gradient(#5a4e40 0 6px, transparent 6px 10px); }
-.lin-ladder li { position: relative; }
-.lin-step { display: flex; align-items: center; gap: 12px; width: 100%; padding: 5px 0; border: 0; background: none; text-align: left; }
-.lin-sl { flex: none; width: 44px; position: relative; z-index: 1; }
-.lin-sl .art { border-radius: 2px; box-shadow: 0 3px 8px rgba(0,0,0,.6); }
-.lin-sl .ph-t { font-size: 6px; }
-.lin-sl .ph-a { display: none; }
-.lin-top { display: grid !important; place-items: center; background: #2a241e !important; color: var(--sticker); font-size: 18px; }
-.lin-txt { min-width: 0; display: flex; flex-direction: column; }
-.lin-txt b { font: 700 16px/1.1 var(--display); text-transform: uppercase; letter-spacing: .01em; }
-.lin-txt small { margin-top: 2px; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lin-step:hover b { text-decoration: underline; text-decoration-color: #6d6458; }
-
-/* The player you're holding */
-.lin-focus.now { padding-top: 14px; }
-.lin-focus .now-art { position: relative; }
-.lin-focus.root { grid-template-columns: 1fr; }
-.lin-also { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
-.lin-also .who-link { color: var(--ink); }
-.lin-stats { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
-.lin-stats a { color: var(--ink-2); }
-
-.lin-kids, .lin-sibs { padding: 0 18px 24px; }
-.lin-kids[hidden], .lin-sibs[hidden] { display: none; }
-.lin-mode .divider span { white-space: nowrap; flex: none; }
-.lin-kids .divider i, .lin-sibs .divider i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.lin-sibs .tile .t { font-size: 12px; }
-.lin-mode .tile .t { font: 700 14px/1.1 var(--display); text-transform: uppercase; }
-.lin-mode .tile .a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* Start */
-.lin-starts { margin: 22px auto 0; max-width: 640px; }
-.lin-starts span { display: block; margin-bottom: 8px; font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); text-shadow: 0 1px 8px #000; }
-.lin-starts div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.lin-starts .pill.small { margin: 0; height: 32px; font-size: 13px; }
-
-/* Three modes in the switch */
-.lin-mode .modes a { padding-left: 10px; padding-right: 10px; }
-
-@media (max-width: 720px) {
-  .lin-anc { padding: 12px 12px 0; }
-  .lin-kids, .lin-sibs { padding: 0 12px 20px; }
-  .lin-focus .now-art { width: min(64vw, 300px); }
-  .lin-mode .modes a { padding: 6px 7px; font-size: 10.5px; }
-  .lin-mode .tile .t { font-size: 13px; }
+/* Who begat whom (lineage.html): the lift. Height is time; the sky darkens
+   toward the 1920s the way the atmosphere thins toward space. */
+body.album-page:has(.lift) { background: #05060c; }
+.lift { position: relative; }
+.shaft { position: relative; }
+.sky {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(1px 1px at 12% 3%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 78% 6%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 9%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 63% 2%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 12%, #fff5 50%, transparent 51%), radial-gradient(1px 1px at 25% 15%, #fff4 50%, transparent 51%),
+    linear-gradient(#05060c 0%, #0b1024 14%, #1b1f3a 30%, #3a2d48 48%, #6b3f3c 64%, #a8623a 80%, #d9944a 93%, #e8b469 100%);
 }
-/* Sibling strip scrolls sideways on phones so the page stays short. */
+.era { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,.18); pointer-events: none; }
+.era span { position: sticky; top: 64px; display: block; padding: 6px 12px; font: 700 12px/1.2 var(--display); text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.55); }
+.era small { display: block; font: 500 10.5px/1.3 var(--text); letter-spacing: .02em; text-transform: none; color: rgba(255,255,255,.4); }
+.tick { position: absolute; right: 0; width: 10px; border-top: 1px solid rgba(255,255,255,.25); font: 600 10px/1 var(--text); color: rgba(255,255,255,.5); }
+.tick.ten { width: 18px; }
+
+.tick { text-indent: -34px; padding-top: 2px; }
+
+/* The cable and its stops */
+.cable { position: absolute; left: 50%; width: 3px; margin-left: -1.5px; background: linear-gradient(#f2a60033, #f2a600cc 30%, #f2a600); box-shadow: 0 0 12px #f2a60066; }
+.stop { position: absolute; left: 50%; width: 0; }
+.stop .dot { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #f2a600; box-shadow: 0 0 0 4px #f2a60044, 0 0 18px #f2a600; }
+.stop.summit .dot { background: #fff; box-shadow: 0 0 0 4px #ffffff33, 0 0 22px #fff; }
+.stop-card {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(300px, 62vw);
+  padding: 10px 12px 12px; border-radius: 12px; background: rgba(21,18,15,.88); backdrop-filter: blur(6px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.07); text-align: center;
+}
+.stop-yr { display: block; font: 700 11px/1 var(--display); letter-spacing: .1em; color: var(--sticker); }
+.stop-name { display: block; width: 100%; margin: 4px 0 0; padding: 0; border: 0; background: none; font: 700 21px/1.05 var(--display); text-transform: uppercase; color: var(--ink); }
+.stop-name:not(:disabled):hover { text-decoration: underline; text-decoration-color: #6d6458; }
+.stop-rec { display: flex; align-items: center; gap: 10px; margin-top: 8px; text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.25; color: var(--ink-2); }
+.stop-rec i { font-style: normal; font-weight: 600; color: var(--ink); }
+.stop-rec small { font-size: 11.5px; }
+.stop-sl { flex: none; width: 52px; }
+.stop-sl .art { border-radius: 2px; box-shadow: 0 4px 10px rgba(0,0,0,.6); }
+.stop-sl .ph-t { font-size: 6.5px; } .stop-sl .ph-a { display: none; }
+.stop-sum { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.stop.me .stop-card { box-shadow: 0 0 0 2px var(--sticker), 0 10px 30px rgba(0,0,0,.45); }
+.sky-top { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 600 12px var(--text); color: rgba(255,255,255,.55); }
+
+/* Floating past: siblings on the left, landmark records on the right */
+.drift { position: absolute; display: flex; flex-direction: column; gap: 1px; max-width: calc(50% - 168px); min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: #fff; text-decoration: none; }
+.drift.L { left: 10px; }
+.drift.L b { font: 700 13.5px/1.1 var(--display); text-transform: uppercase; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.drift.L small { font-size: 10.5px; color: rgba(255,255,255,.65); }
+.drift.L::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); margin-bottom: 3px; }
+.drift { text-shadow: 0 1px 6px rgba(0,0,0,.75); }
+.drift.R { right: 30px; flex-direction: row; gap: 8px; align-items: center; opacity: .82; }
+.drift.R b { display: block; font: 600 12px/1.15 var(--text); }
+.drift.R small { display: block; font-size: 10.5px; color: rgba(255,255,255,.65); }
+.lm-sl { flex: none; width: 44px; }
+.lm-sl .art { border-radius: 2px; } .lm-sl .ph-t { font-size: 6px; } .lm-sl .ph-a { display: none; }
+
+/* Street level */
+.street { padding: 26px 18px calc(110px + env(safe-area-inset-bottom)); background: #e8b469; color: #1c1814; text-align: center; }
+.street h2 { margin: 0; font: 700 clamp(30px, 6vw, 48px)/1 var(--display); text-transform: uppercase; }
+.street p { max-width: 560px; margin: 10px auto 0; font-size: 15px; }
+.street .now-kicker { color: #7a4b12; }
+.street-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.street .pill { background: #1c1814; color: #f3ecdf !important; }
+.street .pill.ghost { background: transparent; color: #1c1814 !important; box-shadow: 0 0 0 1.5px #1c1814; }
+.street .who-link { color: #1c1814; text-decoration-color: #1c181488; }
+.street .start-foot { color: #4a3a28; text-shadow: none; font-size: 12px; }
+.street .start-foot a { color: #1c1814; }
+
+/* The floor indicator */
+.meter {
+  position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: baseline; gap: 10px; padding: 8px 16px; border-radius: 999px;
+  background: rgba(10,9,8,.86); backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0,0,0,.5), 0 0 0 1px #3d352c; pointer-events: none;
+}
+.meter b { font: 700 26px/1 var(--display); color: var(--sticker); font-variant-numeric: tabular-nums; }
+.meter span { font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #cfc5b5; white-space: nowrap; }
+
+.lin-mode .modes a { padding-left: 10px; padding-right: 10px; }
 @media (max-width: 720px) {
-  .lin-strip { display: flex !important; overflow-x: auto; gap: 10px !important; scrollbar-width: none; }
-  .lin-strip::-webkit-scrollbar { display: none; }
-  .lin-strip .tile { flex: none; width: 31vw; }
+  .lin-mode .modes a { padding: 6px 7px; font-size: 10.5px; }
+  .stop-card { width: 52vw; padding: 8px 9px 10px; }
+  .stop-name { font-size: 17px; }
+  .stop-rec { flex-direction: column; text-align: center; gap: 6px; font-size: 11.5px; }
+  .stop-sl { width: 58px; }
+  .drift { max-width: calc(24vw - 4px); }
+  .drift.L { left: 6px; }
+  .drift.R { right: 24px; flex-direction: column; align-items: flex-end; text-align: right; gap: 3px; }
+  .drift.L b { font-size: 12px; }
+  .drift.R b { font-size: 10.5px; }
+  .drift small { font-size: 9.5px !important; }
+  .lm-sl { width: 40px; }
+  .era span { font-size: 10.5px; padding: 4px 8px; }
+  .street { padding: 22px 14px calc(100px + env(safe-area-inset-bottom)); }
 }
