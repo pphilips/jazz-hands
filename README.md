@@ -2,9 +2,14 @@
 
 **Album discovery. Without the bullshit.**
 
+**▶ Try it: https://pphilips.github.io/jazz-hands/**
+
 Pick a jazz record you love, or grab one from a list, then see the other times
-those players recorded together. Live at
-**https://pphilips.github.io/jazz-hands/**.
+those players recorded together. Or fly through a 3D map of 25,000 players,
+grouped by who records with whom. How it's made, and how to say thanks:
+[About](https://pphilips.github.io/jazz-hands/about.html).
+
+![The Universe view: galaxies of jazz players with the records that define each](docs/universe.jpg)
 
 ## How it started
 
@@ -16,6 +21,8 @@ into a tool for finding records. The graphs are a fun and dorky way to get
 there, but the point is the next album you'll love.
 
 ## What's on the site
+
+![The Records start screen: search, Surprise me, and crates to dig from](docs/records.jpg)
 
 **Records** (`index.html`, the home page). You hold one record at a time:
 cover, lineup, and links to play it. Below it, *Where the band went* shows
@@ -40,6 +47,8 @@ finds anyone on record: players outside the 25,000 open as visiting stars
 beside their bandmates. Data in `data/universe/`, built offline
 (`scraper/universe/README.md`). `artist.html`, the old bandmate graph, now
 forwards to a player's constellation.
+
+**About** (`about.html`). Methods, sources, and where to report a mistake.
 
 **The original graph** (`newyorker.html`). Who played with whom on the New
 Yorker 100, as a force-directed timeline. This is where the project started.
@@ -124,17 +133,34 @@ index.html        Records mode (home)
 universe.html     Universe mode (3D map of players)
 artist.html       Forwards old Players links to the Universe
 newyorker.html    The original New Yorker 100 graph
+about.html        How it's made
 assets/           JS, CSS, icons, vendored D3 v7
 data/             New Yorker 100 data, seed crates (data/dump/ is built, not committed)
 data-src/         Discogs dump index and band folds
 scraper/          Python build scripts
 tests/            Parser tests
+docs/             README screenshots (not deployed)
 ```
 
 ## Analytics
 
 Page views are counted with [GoatCounter](https://www.goatcounter.com/),
 which sets no cookies and collects no personal data.
+
+## Spotted a mistake?
+
+Credits come straight from Discogs, so a wrong lineup is usually best fixed
+there (it reaches this site at the next monthly dump). For anything else,
+[open an issue](https://github.com/pphilips/jazz-hands/issues).
+
+## License
+
+The code is [MIT](LICENSE). The record and credit data is derived from the
+Discogs monthly data dumps, which are released under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/). No cover images are
+stored in this repository or rehosted by the site: pages link to images served
+by Deezer and the Cover Art Archive, which stay under their owners' terms. The
+vendored D3 and three.js keep their own licenses (`assets/vendor/`).
 
 ## Credits
 
