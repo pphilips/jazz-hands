@@ -225,6 +225,9 @@ body.album-page.sheet-open { overflow: hidden; }
 .start-stage .start-hero { max-width: 600px; margin: 0; padding: 0; text-align: center; }
 .start-stage .start-hero h2 { font-size: clamp(38px, 8vw, 64px); text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 .start-stage .start-hero p { margin: 12px auto 0; color: #cfc5b5; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
+.start-stage .start-hero p.eyebrow { margin: 0 auto 12px; color: #f2a600; font: 700 13px/1.2 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.start-stage .start-hero p.try { margin: 12px auto 0; font-size: 14px; color: #a59b8c; }
+.start-stage .start-hero p.try a { color: #f3ead9; text-underline-offset: 3px; }
 .start-stage .search.big { margin: 22px auto 0; text-align: left; }
 .start-stage .search.big input { background: rgba(36,31,26,.92); backdrop-filter: blur(4px); }
 .start-stage #surprise { margin-top: 14px; }

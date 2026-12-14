@@ -21,6 +21,9 @@ input:focus,button:focus-visible{outline:2px solid var(--hot);outline-offset:1px
 .pill:hover{background:#352e26}
 .hits{position:absolute;top:48px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0;padding:4px;list-style:none;max-height:50vh;overflow:auto;z-index:2}
 .hits:empty{display:none}
+.hits a.to-rec{display:block;padding:9px 12px;color:var(--ink2);font-size:13px;border-top:1px solid var(--line);text-decoration:none}
+.hits li:first-child a.to-rec{border-top:0}
+.hits a.to-rec:hover{color:var(--ink)}
 .hits button,.hits button:hover,.hits small{color:var(--ink2);font-size:12.5px;display:block}
 #card{position:absolute;right:16px;bottom:16px;width:min(400px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px #0008;max-height:72dvh;overflow:auto}
 #card[hidden]{display:none}

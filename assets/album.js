@@ -478,12 +478,18 @@
       albums = albums.filter((r) => { const k = normName(r[2]) + "|" + normName(r[3]).split(" ").slice(0, 2).join(" "); return !seenT.has(k) && seenT.add(k); });
       const exact = normName(input.value);
       albums.sort((x, y) => (normName(y[2]) === exact) - (normName(x[2]) === exact) || y[5] - x[5]);
-      albums = albums.slice(0, 8);
-      shown = [...albums.map((r) => ({ kind: "r", r })), ...players.map((p) => ({ kind: "p", p }))];
-      list.innerHTML = (albums.length ? `<li class="sg-h">Albums</li>` : "")
-        + albums.map((r, i) => `<li><button type="button" data-i="${i}"><span class="nm"><i>${esc(r[2])}</i></span><span class="muted">${esc(cleanName(r[3]).slice(0, 34))}${r[4] ? ` · ${r[4]}` : ""}</span></button></li>`).join("")
-        + (players.length ? `<li class="sg-h">Players</li>` : "")
-        + players.map((p, i) => `<li><button type="button" data-i="${albums.length + i}"><span class="nm">${esc(cleanName(p[1]))}</span><span class="muted">${p[2]} records</span></button></li>`).join("");
+      // A search that spells out a player's full name ("miles davis") puts players
+      // first, so the player isn't pushed below the fold by their albums.
+      const playersFirst = players.some(([, nm]) => normName(cleanName(nm)) === exact);
+      albums = albums.slice(0, playersFirst ? 5 : 8);
+      const albumRows = albums.map((r, i) => ({ kind: "r", r, i })), playerRows = players.map((p) => ({ kind: "p", p }));
+      shown = playersFirst ? [...playerRows, ...albumRows] : [...albumRows, ...playerRows];
+      const row = (x, i) => x.kind === "r"
+        ? `<li><button type="button" data-i="${i}"><span class="nm"><i>${esc(x.r[2])}</i></span><span class="muted">${esc(cleanName(x.r[3]).slice(0, 34))}${x.r[4] ? ` · ${x.r[4]}` : ""}</span></button></li>`
+        : `<li><button type="button" data-i="${i}"><span class="nm">${esc(cleanName(x.p[1]))}</span><span class="muted">${x.p[2]} records</span></button></li>`;
+      let html = "", last = "";
+      shown.forEach((x, i) => { if (x.kind !== last) { last = x.kind; html += `<li class="sg-h">${x.kind === "r" ? "Albums" : "Players"}</li>`; } html += row(x, i); });
+      list.innerHTML = html;
       list.hidden = !shown.length;
     }
     const pick = (x) => {
@@ -499,6 +505,8 @@
   }
   searchBox($("search"), $("suggest"));
   searchBox($("start-search"), $("start-suggest"));
+  // ?q=<text> (from Universe's player search) starts a Records search for it.
+  if (params.get("q") && !params.get("r")) { const si = $("start-search"); si.value = params.get("q").slice(0, 80); si.dispatchEvent(new Event("input")); }
 
   // --- Start: seed lists (data/seeds), shuffled, or Surprise me -------------------
   let seedIndex = [], seedId = store.get("jh:seed") || "newyorker", starts = [];

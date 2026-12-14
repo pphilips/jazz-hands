@@ -62,7 +62,13 @@ function init(d){
  for(const c of D.clusters)if(c.l>=2&&c.top&&c.top.length)c.n=`${c.l===2?'Outer':'Inner'} ${D.nodes[c.top[0]][1]}`;CL.set('',{k:'',l:-1,n:'All jazz',size:VN});
  KIDS=new Map();for(const c of D.clusters){const p=parentKey(c.k);if(!KIDS.has(p))KIDS.set(p,[]);KIDS.get(p).push(c)}
  byPr=D.nodes.map((n,i)=>i).filter(i=>i!==VN).sort((a,b)=>D.nodes[b][3]-D.nodes[a][3]);
- const cnt={};D.nodes.forEach(n=>cnt[n[1]]=(cnt[n[1]]||0)+1);D.nodes.forEach(n=>{if(cnt[n[1]]>1)n[1]+=` (${D.worlds[+n[2].split('.')[0]].n.split(/[ ,&]/)[0]})`});
+ // Same names: the most connected player keeps the plain name ("Bill Evans" the pianist);
+ // the others get the decade they started, plus their cluster if that still clashes.
+ {const by=new Map();D.nodes.forEach((n,i)=>{if(!by.has(n[1]))by.set(n[1],[]);by.get(n[1]).push(i)});
+  const dec=n=>n[4]?`${Math.floor(n[4]/10)*10}s`:'';
+  for(const ids of by.values()){if(ids.length<2)continue;ids.sort((a,b)=>D.nodes[b][3]-D.nodes[a][3]);const rest=ids.slice(1).map(i=>D.nodes[i]),dc={};
+   rest.forEach(n=>dc[dec(n)]=(dc[dec(n)]||0)+1);
+   rest.forEach(n=>{const d=dec(n),sc=(CL.get(n[2].split('.').slice(0,2).join('.'))||{}).n;n[1]+=` (${d&&dc[d]===1?d:[d,sc].filter(Boolean).join(', ')})`})}}
  place();build();
  const R=D.nodes.findIndex(n=>n[1]==='Randy Brecker');
  D.headline=`The 25,000 most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
@@ -284,13 +290,13 @@ let SQ=0;const BK=new Map();const nw=s=>norm(s).replace(/[^a-z0-9 ]+/g,' ').repl
 async function search(){const vv=norm(q.value.trim()),my=++SQ;if(vv.length<2){hits.innerHTML='';return}
  const words=nw(vv).split(' ').filter(w=>w.length>=1);const hit=s=>{const t=nw(s).split(' ');return words.every(w=>t.some(x=>x.startsWith(w)))};
  const m=[];for(const i of byPr){if(!isBand(i)&&hit(D.nodes[i][1])){m.push(i);if(m.length>=8)break}}
- const li=m.map(i=>{const n=D.nodes[i];return `<li><button data-i="${i}">${esc(n[1])}<small>${esc(CL.get(n[2].split('.').slice(0,2).join('.'))?.n||'')}</small></button></li>`});
+ const li=m.map(i=>{const n=D.nodes[i],sc=CL.get(n[2].split('.').slice(0,2).join('.'))?.n||'';return `<li><button data-i="${i}">${esc(n[1])}<small>${sc&&!n[1].includes(sc)?esc(sc):''}</small></button></li>`});
  hits.innerHTML=li.join('')||'<li style="padding:10px 12px;color:var(--ink2)">Searching everyone on record…</li>';
  if(m.length>=8||!words[0]||words[0].length<2)return;
  const k=words[0].slice(0,2);if(!BK.has(k))BK.set(k,dumpJSON(`s/${k}.json`).catch(()=>[]));const b=await BK.get(k);if(my!==SQ)return;
  if(!IDX)IDX=new Map(D.nodes.map((n,i)=>[n[0],i]));
  const more=b.filter(([pid,nm])=>!IDX.has(pid)&&hit(nm)).slice(0,8-m.length).map(([pid,nm,c])=>`<li><button data-v="${pid}" data-n="${esc(nm)}">${esc(nm.replace(/\s*\(\d+\)$/,''))}<small>visiting · ${c} records</small></button></li>`);
- hits.innerHTML=li.concat(more).join('')||'<li style="padding:10px 12px;color:var(--ink2)">No one by that name on record</li>'}
+ hits.innerHTML=li.concat(more).join('')+`<li><a class="to-rec" href="index.html?q=${encodeURIComponent(q.value.trim())}">${li.length+more.length?'Or look':'No player by that name. Look'} for albums called “${esc(q.value.trim())}” in Records</a></li>`}
 // A player from outside the 25,000: read their records from the per-player files, place them
 // beside the bandmates they share most records with, and build their constellation the same way
 // con.py does for everyone on the map.
