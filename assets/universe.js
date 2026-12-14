@@ -65,7 +65,7 @@ function init(d){
  const cnt={};D.nodes.forEach(n=>cnt[n[1]]=(cnt[n[1]]||0)+1);D.nodes.forEach(n=>{if(cnt[n[1]]>1)n[1]+=` (${D.worlds[+n[2].split('.')[0]].n.split(/[ ,&]/)[0]})`});
  place();build();
  const R=D.nodes.findIndex(n=>n[1]==='Randy Brecker');
- D.headline=`${VN.toLocaleString()} of the most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
+ D.headline=`The 25,000 most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
  addEventListener('resize',resize);resize();bind();addEventListener('popstate',()=>route(false));route(true);requestAnimationFrame(loop);
 }
 // ---------- placement: angle = world › scene › circle, radius = debut year ----------
@@ -276,10 +276,14 @@ function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}
 function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 // Search: the 25,000 on the map first, then anyone else on record (from the per-player name index),
 // who open as visiting stars.
+// A few stars on the map are a player's own band ("The Bill Evans Trio") next to the player; search shows the player only.
+const BANDRE=/^(?:the\s+)?(.*?)(?:'s)?\s*(?:&|and|with)?\s*(?:his|her|the)?\s*(?:new\s+|original\s+|modern\s+|all[- ]star\s+)?(quintet|quartet|trio|sextet|septet|octet|nonet|tentet|all[- ]?stars|orchestra|big band|band|group|ensemble|combo|jazz messengers|messengers|orch\.?)$/i;
+let NAMES=null;const bare=s=>s.replace(/\s*\(.*\)$/,'').trim().toLowerCase();
+const isBand=i=>{if(!NAMES)NAMES=new Set(D.nodes.map(n=>bare(n[1])));const m=BANDRE.exec(bare(D.nodes[i][1]));return !!(m&&m[1]&&NAMES.has(m[1].trim()))};
 let SQ=0;const BK=new Map();const nw=s=>norm(s).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 async function search(){const vv=norm(q.value.trim()),my=++SQ;if(vv.length<2){hits.innerHTML='';return}
  const words=nw(vv).split(' ').filter(w=>w.length>=1);const hit=s=>{const t=nw(s).split(' ');return words.every(w=>t.some(x=>x.startsWith(w)))};
- const m=[];for(const i of byPr){if(hit(D.nodes[i][1])){m.push(i);if(m.length>=8)break}}
+ const m=[];for(const i of byPr){if(!isBand(i)&&hit(D.nodes[i][1])){m.push(i);if(m.length>=8)break}}
  const li=m.map(i=>{const n=D.nodes[i];return `<li><button data-i="${i}">${esc(n[1])}<small>${esc(CL.get(n[2].split('.').slice(0,2).join('.'))?.n||'')}</small></button></li>`});
  hits.innerHTML=li.join('')||'<li style="padding:10px 12px;color:var(--ink2)">Searching everyone on record…</li>';
  if(m.length>=8||!words[0]||words[0].length<2)return;

@@ -104,3 +104,18 @@ svg.sp{width:21px;height:21px;display:block}svg.sp,svg.sp path{stroke:none}
 .recs .rb{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
 .recs .rb:hover i{text-decoration:underline}.recs .sel .rb i{color:var(--hot)}
 .recs .lu{flex-basis:100%;padding:2px 0 6px 54px}
+/* Same top bar as Records: uppercase name on the left, the switch on the right, on every width */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:0;padding:0 18px}
+header>div:first-child{display:contents}
+.brandrow{grid-column:1/-1;margin:0 -18px 10px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:rgba(21,18,15,.94);border-bottom:1px solid var(--line);gap:14px}
+.brandrow .home{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.brandrow .modes{margin-left:auto}
+.crumbs{grid-column:1;grid-row:2}
+.tools{grid-column:2;grid-row:2}
+#h1,.sub{grid-column:1}
+@media(max-width:700px){
+ header{padding:0 12px}
+ .brandrow{margin:0 -12px 8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+ .brandrow .home{font-size:19px}
+ #h1,.sub{grid-column:1/-1}
+}
