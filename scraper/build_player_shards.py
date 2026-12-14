@@ -25,6 +25,8 @@ MAX_RECORDS = 120     # per player, records they led first, then best-known
 MAX_SIDEMEN = 8       # per record lineup, besides leaders
 MAX_ROLES = 600       # distinct role strings kept; rarer ones fall back to one word
 
+BAND = re.compile(r"^(?:the\s+)?(.*?)(?:'s)?\s*(?:&|and|with)?\s*(?:his|her|the)?\s*(?:new\s+|original\s+|modern\s+|all[- ]star\s+)?"
+                  r"(quintet|quartet|trio|sextet|septet|octet|nonet|tentet|all[- ]?stars|orchestra|big band|band|group|ensemble|combo|jazz messengers|messengers|orch\.?)$", re.I)
 NON_PLAYING = re.compile(r"produc|engineer|mix|master|liner|notes|photo|design|art\b|artwork|cover|supervis|reissue|compil|a&r|executive|record|editor|layout|written|lyrics|compos|arrang|conduct|publish|translat|management|coordinat|assistant|booking|copyist|tracking|direct|concept|illustrat|graphics|other|edited|remix|programm|liner|dj|lacquer|cut by|technician|sleeve|presenter|host|narrat|interview")
 PLAYING = re.compile(r"vocal|voice|singer|scat|trumpet|cornet|flugel|mellophone|trombone|euphonium|tuba|horn|sax|tenor|alto|baritone|soprano|reed|woodwind|clarinet|flute|piccolo|oboe|bassoon|piano|keyboard|organ|celest|harpsichord|rhodes|synth|wurlitzer|clavinet|harmonium|guitar|banjo|mandolin|oud|bass|drum|traps|percussion|conga|bongo|timbal|cymbal|tabla|cajon|shaker|tambourine|vibraphone|vibes|marimba|xylophone|violin|viola|cello|harp|strings|accordion|harmonica|electronics|turntable|performer|musician|instrument|featuring|band|orchestra|ensemble|whistl|choir|chorus|bells|glockenspiel|sitar|koto|kora|steel|pan|recorder|melodica|bandoneon|washboard|kazoo|lute|zither|ukulele|didgeridoo|bagpipe|cuica|berimbau|pandeiro|surdo|agogo|cabasa|guiro|maracas|claves|triangle|whistle|gong|timpani|celesta|ondes|theremin|sampler|loops")
 
@@ -44,6 +46,25 @@ def main():
     names = json.loads((src / "players.json").read_text())
     ver = json.loads((src / "versions.json").read_text())
     folds = {int(k): int(v) for k, v in json.loads(Path(sys.argv[3]).read_text()).items()} if len(sys.argv) > 3 else {}
+    # Also fold "X Trio", "The X Quartet", "X & His Orchestra" etc. into X when X is a
+    # player with credits of their own, so search shows one Fred Hersch, not three.
+    ncred = collections.Counter(int(line.split("\t", 1)[0]) for line in open(src / "edges.tsv", encoding="utf-8"))
+    base = lambda s: re.sub(r"\s*\(\d+\)$", "", s).strip()
+    by_name = collections.defaultdict(list)
+    for k, v in names.items():
+        by_name[base(v).lower()].append(int(k))
+    nfold = 0
+    for k, v in names.items():
+        k = int(k)
+        if k in folds:
+            continue
+        m = BAND.match(base(v))
+        c = by_name.get(m.group(1).strip().lower()) if m and m.group(1) else None
+        if c:
+            q = max(c, key=lambda x: ncred.get(x, 0))
+            if q != k and ncred.get(q, 0) >= 5:
+                folds[k] = folds.get(q, q); nfold += 1
+    print(f"band folds: {len(folds) - nfold} from the artists dump + {nfold} by name")
     lineup = collections.defaultdict(list)   # rid -> [(pid, isLeader, roleIdx)]
     precs = collections.defaultdict(list)    # pid -> [rid]
     role_n = collections.Counter()
