@@ -65,7 +65,7 @@ function init(d){
  const cnt={};D.nodes.forEach(n=>cnt[n[1]]=(cnt[n[1]]||0)+1);D.nodes.forEach(n=>{if(cnt[n[1]]>1)n[1]+=` (${D.worlds[+n[2].split('.')[0]].n.split(/[ ,&]/)[0]})`});
  place();build();
  const R=D.nodes.findIndex(n=>n[1]==='Randy Brecker');
- D.headline=`${VN.toLocaleString()} of the most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
+ D.headline=`The 25,000 most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
  addEventListener('resize',resize);resize();bind();addEventListener('popstate',()=>route(false));route(true);requestAnimationFrame(loop);
 }
 // ---------- placement: angle = world › scene › circle, radius = debut year ----------
