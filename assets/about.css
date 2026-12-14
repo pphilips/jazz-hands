@@ -1,0 +1,28 @@
+/* About page (about.html). Same palette and header as Records (album.css). */
+@media (min-width: 721px) { .about-mode .ab-top .modes { margin-left: auto; } }
+@media (max-width: 720px) { .about-mode .ab-top { justify-content: space-between; } }
+
+.aboutpg { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; font: 16px/1.6 var(--text); color: #ddd4c6; }
+.aboutpg h2 { margin: 6px 0 14px; font: 700 clamp(34px, 7vw, 52px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.aboutpg h3 { margin: 40px 0 10px; font: 700 13px/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--sticker); }
+.aboutpg p { margin: 0 0 14px; }
+.aboutpg .intro { font-size: 19px; line-height: 1.5; color: var(--ink); }
+.aboutpg a { color: var(--ink); text-decoration-color: #6d6458; text-underline-offset: 2px; }
+.aboutpg a:hover { text-decoration-color: var(--sticker); }
+.aboutpg strong, .aboutpg b { color: var(--ink); font-weight: 600; }
+.aboutpg ul { margin: 0 0 14px; padding-left: 20px; }
+.aboutpg li { margin: 0 0 6px; }
+.aboutpg li::marker { color: #6d6458; }
+.aboutpg section { scroll-margin-top: 80px; }
+
+.aboutpg .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.aboutpg .toc a { padding: 6px 12px; border-radius: 999px; background: var(--raise); box-shadow: 0 0 0 1px #3d352c; font-size: 13px; text-decoration: none; color: var(--ink-2); }
+.aboutpg .toc a:hover { color: var(--ink); }
+
+.aboutpg .thanks { margin-top: 44px; padding: 4px 22px 10px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.aboutpg .thanks h3 { margin-top: 22px; }
+.aboutpg .donate { display: inline-flex; align-items: center; height: 42px; padding: 0 20px; text-decoration: none; }
+.aboutpg .fine { font-size: 13px; color: var(--ink-2); }
+
+.about-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: #a59b8c; }
+.about-foot a { color: #cfc5b5; }

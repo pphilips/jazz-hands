@@ -119,3 +119,7 @@ header>div:first-child{display:contents}
  .brandrow .home{font-size:19px}
  #h1,.sub{grid-column:1/-1}
 }
+.sub a.how{color:var(--ink);text-decoration-color:#6d6458;text-underline-offset:2px;pointer-events:auto;white-space:nowrap}
+#card .meta.foot{margin:14px 0 2px;font-size:12px;opacity:.85}
+#card .meta.foot a{color:inherit}
+.zoomed .sub a.how{pointer-events:none}

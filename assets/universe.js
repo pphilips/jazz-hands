@@ -175,7 +175,7 @@ function renderCrate(k,secs){const c=CL.get(k),lvl=['galaxies','clusters','syste
  card.innerHTML=`${ctl}<h2>${esc(c.n)}</h2><div class="peek"><p class="meta" style="margin:0">${kidsOf?`${secs.length} ${lvl}, with the records that define each`:`Its most connected players and their records here`}</p></div>
  <div class="more"><label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
  <ol class="mix con">${secs.map(sec=>`<li class="cs" style="--c:${sec.col}"><div><span class="sc"><button class="go" ${sec.k!==undefined?`data-k="${sec.k}"`:`data-go="${sec.i}"`}>${esc(sec.n)}</button></span> <span class="pc">${sec.sub}</span></div><ol class="recs">${pickFew(sec.rows).map(r=>li(sec,r)).join('')}</ol></li>`).join('')}</ol>
- <p class="meta">Tap a record to light up its players.</p></div>`;
+ <p class="meta">Tap a record to light up its players.</p><p class="meta foot"><a href="about.html">About Jazz Hands</a> · <a href="https://www.discogs.com/">Data provided by Discogs.</a> Not affiliated with, sponsored or endorsed by Discogs.</p></div>`;
  const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');renderCrate(k,secs);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})}
 // --- Records: sleeves and Spotify ---------------------------------------------
 // Covers come from MusicBrainz / Cover Art Archive, then Deezer, as on the
@@ -269,7 +269,7 @@ function goCluster(k,first){focus=k;recHL=null;recSel='';header();paint();buildR
  if(first){HS=hs;orbit.target.copy(f.c);orbit.dist=d}else flyTo(f.c,d,1400,hs)}
 function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chain.unshift(k);k=parentKey(k)}
  crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';crumbs.scrollLeft=crumbs.scrollWidth;
- if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline;return}
+ if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline+' ';const a=document.createElement('a');a.href='about.html#universe';a.className='how';a.textContent='How it’s made';sub.append(a);return}
  h1.textContent=c.n;const ks=KIDS.get(focus)||[];
  sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','systems','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
 function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}
