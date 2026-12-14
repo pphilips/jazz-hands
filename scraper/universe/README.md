@@ -21,6 +21,10 @@ and `data-src/band-folds-20261201.json`. Run from this folder:
    below clusters are named on the page after their most connected player, "Outer X" and "Inner X").
 6. `node layout_deep.js` → `deep/core.json`: nested force-packed circles;
    copy it to `data/universe/core.json`.
+6b. `CORE=../../data/universe/core.json python fold_bands.py`: folds stars that are
+   a player's own band ("The Bill Evans Trio") into that player, in `keep.pkl` and
+   `core.json`, without re-clustering. Same name rule as `build_player_shards.py`
+   (the player must be on the band's records).
 7. `python crates.py` → `data/universe/crates.json`: up to 12 records per group,
    scored by group members on the record × √(their share of the lineup) ×
    log(2 + reissues); big lineups, compilation-like titles and records from

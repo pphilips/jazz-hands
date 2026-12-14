@@ -46,24 +46,35 @@ def main():
     names = json.loads((src / "players.json").read_text())
     ver = json.loads((src / "versions.json").read_text())
     folds = {int(k): int(v) for k, v in json.loads(Path(sys.argv[3]).read_text()).items()} if len(sys.argv) > 3 else {}
-    # Also fold "X Trio", "The X Quartet", "X & His Orchestra" etc. into X when X is a
-    # player with credits of their own, so search shows one Fred Hersch, not three.
-    ncred = collections.Counter(int(line.split("\t", 1)[0]) for line in open(src / "edges.tsv", encoding="utf-8"))
+    # Also fold "X Trio", "The X Quartet", "X & His Orchestra" etc. into X, so search
+    # shows one Fred Hersch, not three: the same-named player with 5+ credits who is on
+    # the band's records (most of them, if two are). James Taylor the singer isn't on
+    # The James Taylor Quartet's records, so it stays apart.
     base = lambda s: re.sub(r"\s*\(\d+\)$", "", s).strip()
     by_name = collections.defaultdict(list)
     for k, v in names.items():
         by_name[base(v).lower()].append(int(k))
-    nfold = 0
+    cand = {}
     for k, v in names.items():
         k = int(k)
         if k in folds:
             continue
         m = BAND.match(base(v))
-        c = by_name.get(m.group(1).strip().lower()) if m and m.group(1) else None
+        c = [q for q in by_name.get(m.group(1).strip().lower(), []) if q != k] if m and m.group(1) else []
         if c:
-            q = max(c, key=lambda x: ncred.get(x, 0))
-            if q != k and ncred.get(q, 0) >= 5:
-                folds[k] = folds.get(q, q); nfold += 1
+            cand[k] = c
+    watch = set(cand) | {q for c in cand.values() for q in c}
+    ncred = collections.Counter(); recs_of = collections.defaultdict(set)
+    for line in open(src / "edges.tsv", encoding="utf-8"):
+        p, r, _ = line.split("\t", 2)
+        p = int(p); ncred[p] += 1
+        if p in watch:
+            recs_of[p].add(int(r))
+    nfold = 0
+    for k, c in cand.items():
+        q = max(c, key=lambda x: len(recs_of[k] & recs_of[x]))
+        if recs_of[k] & recs_of[q] and ncred[q] >= 5:
+            folds[k] = folds.get(q, q); nfold += 1
     print(f"band folds: {len(folds) - nfold} from the artists dump + {nfold} by name")
     lineup = collections.defaultdict(list)   # rid -> [(pid, isLeader, roleIdx)]
     precs = collections.defaultdict(list)    # pid -> [rid]
