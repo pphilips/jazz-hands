@@ -26,3 +26,11 @@
 
 .about-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: #a59b8c; }
 .about-foot a { color: #cfc5b5; }
+
+/* The Records start screen's wall of sleeves, fixed behind the page and dimmed
+   most where the text runs. */
+.about-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; isolation: isolate; pointer-events: none; }
+.about-bg .wall { opacity: .45; }
+.about-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,18,15,.5), rgba(21,18,15,.94) calc(50% - 300px), rgba(21,18,15,.94) calc(50% + 300px), rgba(21,18,15,.5)); }
+.about-mode .aboutpg { position: relative; z-index: 1; }
+@media (max-width: 720px) { .about-bg::after { background: rgba(21,18,15,.86); } }
