@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; connect-src 'self' https://jazzhands.goatcounter.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>About Jazz Hands</title>
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="description" content="How Jazz Hands works: where the records come from, how the jazz universe is grouped, and how to say thanks.">
+<meta name="theme-color" content="#15120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/shell.css?v=4">
+<link rel="stylesheet" href="assets/album.css?v=6">
+<link rel="stylesheet" href="assets/about.css?v=2">
+</head>
+<body class="album-page">
+<div class="album-mode about-mode">
+  <header class="ab-top">
+    <a class="brand" href="index.html" title="Home"><h1>Jazz Hands</h1></a>
+    <nav class="modes" aria-label="Ways to browse">
+      <a href="index.html">Records</a>
+      <a href="universe.html">Universe</a>
+    </nav>
+  </header>
+
+  <main class="aboutpg">
+    <h2>About Jazz Hands</h2>
+    <p class="intro">Every jazz record has a band, and everyone in that band played on other records. Jazz Hands lets you follow them: start from an album you love, see where its players went next, and find your next favorite record along the way.</p>
+    <p>There are two ways in. <a href="index.html">Records</a> hands you one album at a time, with its lineup and the other records those players made. <a href="universe.html">Universe</a> lays out 25,000 musicians as a map of stars, grouped by who records with whom.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <a href="#records">The records</a>
+      <a href="#crates">The crates</a>
+      <a href="#universe">The universe</a>
+      <a href="#covers">Covers and listening</a>
+      <a href="#mistakes">Spotted a mistake?</a>
+      <a href="#thanks">Say thanks</a>
+    </nav>
+
+    <section>
+      <h3>How it started</h3>
+      <p>Jazz Hands began as a small data-visualization exercise: a graph of who played with whom on The New Yorker’s <a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">100 Essential Jazz Albums</a> (2008). That graph is <a href="newyorker.html">still here</a>. Somewhere along the way it turned into a tool for finding records. The graphs are a fun and dorky way to get there, but the point is the next album you’ll love.</p>
+    </section>
+
+    <section id="records">
+      <h3>The records</h3>
+      <p>Every record and credit comes from the <a href="https://data.discogs.com/">Discogs monthly data dump</a>, which Discogs releases into the public domain (CC0). From the December 2026 dump, about 19.7 million releases, Jazz Hands keeps everything tagged Jazz: roughly <strong>773,000 albums</strong> and <strong>842,000 people</strong>. Reissues are folded together, so each album counts once.</p>
+      <p>Only playing credits count. Producers, engineers, songwriters and sleeve designers are left out, so when two people are linked here it means they were in the band together.</p>
+      <p>Discogs also knows how many times each album has been reissued. That’s a handy stand-in for how famous a record is (Kind of Blue has been pressed hundreds of times), and it’s what the <em>Deep cuts ↔ Ken Burns</em> slider uses: slide left for obscure records, right for the canon.</p>
+      <p><strong>Bands named after a player</strong>, like “Art Blakey &amp; The Jazz Messengers” or “The Bill Evans Trio”, are folded into that player when they’re on the band’s records. About 2,000 bands get folded this way, so a leader’s trio records sit with the rest of their work.</p>
+    </section>
+
+    <section id="crates">
+      <h3>The crates</h3>
+      <p>The lists on the Records start screen are crates to start digging from. Each comes from a published list, matched to Discogs by title and leader:</p>
+      <ul class="crates">
+        <li><a href="https://www.newyorker.com/magazine/2008/05/19/100-essential-jazz-albums">The New Yorker’s 100 Essential Jazz Albums</a> (2008)</li>
+        <li><a href="https://www.playingchangesbook.com/essentialalbums">Nate Chinen, <i>Playing Changes</i></a>: the essential albums posted on the book’s site</li>
+        <li><a href="https://artsfuse.org/267021/looking-back-at-the-francis-davis-jazz-poll-winners-2006-2022-and-memoirs-of-a-pollwatcher/">The Jazz Critics Poll</a>: past winners and top tens</li>
+        <li><a href="https://www.kmhd.org/tag/records-we-love/">KMHD Portland</a>: staff favorites and Records We Love</li>
+        <li><a href="https://www.wwoz.org/1285241-wwoz-hosts-favorite-recordings-2025">WWOZ New Orleans</a>: hosts’ favorite recordings</li>
+        <li><a href="https://www.kcck.org/?p=43391">KCCK Iowa</a>: the Top 88</li>
+        <li><a href="https://jazz.fm/jazz-fm91-presents-the-best-albums-of-2025/">JAZZ.FM91 Toronto</a>: best albums of the year</li>
+        <li><a href="https://www.kuvo.org/news/a-carton-of-lps-the-ozone-dozen-2025">KUVO Denver</a>: the O’Zone Dozen</li>
+      </ul>
+      <p>A few picks are missing, mostly records that Discogs doesn’t file under Jazz. None of these publications or stations are involved with Jazz Hands; their lists were just too good not to dig through.</p>
+    </section>
+
+    <section id="universe">
+      <h3>The universe</h3>
+      <p>Picture every player as a dot, with a line between any two who recorded together. That web is far too big to look at, so the Universe keeps the most connected part of it.</p>
+      <p><strong>Who’s in it.</strong> Players are ranked with PageRank, the same idea behind Google’s early search: you rank high if you play with people who rank high. The top 25,000, about 3% of everyone, become stars. Anyone else still turns up in search, as a visiting star beside their bandmates.</p>
+      <p><strong>How it’s grouped.</strong> A community-detection method called <a href="https://en.wikipedia.org/wiki/Leiden_algorithm">Leiden</a> looks for groups of players who record with each other more than with outsiders. It runs again inside each group, which gives the levels you can fly through:</p>
+      <ul class="levels">
+        <li><b>16 galaxies</b>, mostly places and eras (Classic America, Scandinavia, Japan, LA studios)</li>
+        <li><b>145 clusters</b> inside them, roughly scenes</li>
+        <li><b>About 1,000 systems</b>, the circles of players around one regular collaborator</li>
+      </ul>
+      <p>Two players need at least two records together to count as tied, and ties are scaled so that very prolific players don’t swallow everyone around them. Galaxies and clusters were named by hand; systems are named after their most connected player. From above the Universe is a map; tilt it and players sit higher the later they first show up on record.</p>
+      <p>Each group’s card is a crate of the records that define it: records with lots of the group’s members on them, nudged toward ones people have kept reissuing. Tap a player and you get their constellation, the other clusters they reached and the records they made there.</p>
+      <p>It’s a computer’s reading of jazz history, so expect a few odd neighbors. That’s half the fun.</p>
+    </section>
+
+    <section id="covers">
+      <h3>Covers and listening</h3>
+      <p>Cover art is linked, never copied: from <a href="https://www.deezer.com/">Deezer</a>, or the <a href="https://coverartarchive.org/">Cover Art Archive</a> via <a href="https://musicbrainz.org/">MusicBrainz</a>. Spotify buttons open the album directly when MusicBrainz knows its Spotify link, and fall back to a Spotify search when it doesn’t.</p>
+      <p>Visits are counted with <a href="https://www.goatcounter.com/">GoatCounter</a>, which uses no cookies and doesn’t track you across sites. There are no ads.</p>
+    </section>
+
+    <section id="mistakes">
+      <h3>Spotted a mistake?</h3>
+      <p>Wrong lineup, wrong cover, a player split in two? Tell us with a <a href="https://github.com/pphilips/jazz-hands/issues">note on GitHub</a>. Credits come straight from Discogs, so if the error is there too, fixing it <a href="https://www.discogs.com/">on Discogs</a> helps everyone, and it’ll show up here after a later rebuild.</p>
+      <p>The code is open: <a href="https://github.com/pphilips/jazz-hands">github.com/pphilips/jazz-hands</a>.</p>
+    </section>
+
+    <section id="thanks" class="thanks">
+      <h3>Say thanks</h3>
+      <p>If Jazz Hands found you a record you love and you’re overcome with gratitude with nowhere to put it: <strong>give to KMHD</strong>, Portland’s jazz station. They play this music all day, for free, for anyone with a radio or a phone, and they run on listener support.</p>
+      <p><a class="pill donate" href="https://www.kmhd.org/give/">Donate to KMHD</a></p>
+      <p class="fine">Jazz Hands isn’t affiliated with KMHD. We’re just fans.</p>
+    </section>
+
+    <footer class="about-foot">
+      <p>Records and credits from the <a href="https://data.discogs.com/">Discogs data dump</a> (CC0). <a href="https://www.discogs.com/">Data provided by Discogs.</a> This site is not affiliated with, sponsored or endorsed by Discogs.</p>
+    </footer>
+  </main>
+</div>
+<script data-goatcounter="https://jazzhands.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

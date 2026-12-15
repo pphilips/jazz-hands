@@ -44,6 +44,10 @@ forwards to a player's constellation.
 **The original graph** (`newyorker.html`). Who played with whom on the New
 Yorker 100, as a force-directed timeline. This is where the project started.
 
+**About** (`about.html`). How the site works in plain language (data, crates,
+clustering, covers), where to report mistakes, and a nudge to donate to KMHD.
+Linked from the Records footers and the Universe headline and cards.
+
 `album.html` just redirects to the home page so old links keep working.
 
 ## Where the data comes from
