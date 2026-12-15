@@ -106,7 +106,6 @@
       if (!el.querySelector("img")) el.insertAdjacentHTML("beforeend", `<img src="${esc(url)}" alt="" data-err="rm">`);
     });
   }
-  const probe = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im.naturalWidth > 1); im.onerror = () => res(false); im.src = url; });
   function sameTitle(a, b) {
     a = fold(a); b = fold(b);
     if (!a || !b) return false;
@@ -123,14 +122,39 @@
   // Seed-list tiles on the start screen have no record data loaded, only the
   // list's artist and title, so they go straight to the Deezer lookup.
   const seedInfo = new Map();
-  function wantSeedCover(rid, artist, title) {
-    if (covers.has(rid) || fixed.has(rid) || pending.has(rid)) return;
-    seedInfo.set(rid, { artist, title });
+  function wantSeedCover(rid) {
+    if (covers.has(rid) || fixed.has(rid) || pending.has(rid) || !seedInfo.has(rid)) return;
     pending.add(rid);
-    dzQ.push(rid);
+    dzQ.unshift(rid);
     pumpDZ();
   }
-  let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = false;
+  // Covers are looked up only for sleeves on or near the screen, newest first,
+  // so what you're looking at fills in before anything further down.
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((ents) => {
+    for (const e of ents) if (e.isIntersecting) { io.unobserve(e.target); lookUp(+e.target.dataset.rid); }
+  }, { rootMargin: "300px 300px" }) : null;
+  const lookUp = (rid) => { if (recs.has(rid)) wantCover(rid, true); else wantSeedCover(rid); };
+  const watchArt = (el) => { if (el.querySelector("img")) return; io ? io.observe(el) : lookUp(+el.dataset.rid); };
+  new MutationObserver((ms) => {
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      if (n.matches(".art[data-rid]")) watchArt(n);
+      n.querySelectorAll(".art[data-rid]").forEach(watchArt);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+  // A cover link that turns out to be broken falls back to the next one, then
+  // to Deezer. (Window capture runs before shell.js removes the image.)
+  const alts = new Map(), dzTried = new Set();
+  addEventListener("error", (e) => {
+    const im = e.target, art = im instanceof HTMLImageElement && im.closest(".art[data-rid]");
+    if (!art) return;
+    const rid = +art.dataset.rid, next = (alts.get(rid) || []).shift();
+    if (next) return setTimeout(() => setCover(rid, next));
+    if (dzTried.has(rid) || !(recs.has(rid) || seedInfo.has(rid))) return;
+    covers.delete(rid); fixed.delete(rid);
+    pending.add(rid); dzQ.unshift(rid); pumpDZ();
+  }, true);
+  let mbT = 0, mbBusy = false, mbLast = 0, dzBusy = 0;
   function wantCover(rid, urgent) {
     if (covers.has(rid) || fixed.has(rid) || !recs.has(rid)) return;
     if (pending.has(rid)) {
@@ -181,7 +205,9 @@
     mbBusy = false;
   }
   async function tryArt(rid, urls) {
-    for (const u of urls) if (await probe(u)) { pending.delete(rid); return setCover(rid, u); }
+    // Show the first link straight away; the error handler above tries the
+    // others, then Deezer, if it doesn't load.
+    if (urls.length) { pending.delete(rid); alts.set(rid, urls.slice(1)); return setCover(rid, urls[0]); }
     dzQ.push(rid);
     pumpDZ();
   }
@@ -195,11 +221,13 @@
     el.src = `${url}&output=jsonp&callback=${cb}`;
     document.head.appendChild(el);
   });
+  // Up to three Deezer lookups at a time.
   async function pumpDZ() {
-    if (dzBusy) return;
-    dzBusy = true;
+    if (dzBusy >= 3) return;
+    dzBusy++;
     while (dzQ.length) {
       const rid = dzQ.shift(), r = recs.get(rid) || seedInfo.get(rid);
+      dzTried.add(rid);
       const ns = r.lineup ? leadersOf(r).map(nameOf) : [r.artist];
       const q = `${ns[0] || ""} ${r.title.replace(/\([^)]*\)|\[[^\]]*\]/g, "")}`.trim();
       const res = await jsonp(`https://api.deezer.com/search/album?limit=8&q=${encodeURIComponent(q)}`);
@@ -209,14 +237,14 @@
       else if (res) setCover(rid, "");
       await sleep(150);
     }
-    dzBusy = false;
+    dzBusy--;
   }
   // A sleeve: the cover if we have one, else a printed placeholder in a
   // colour from the title, so a crate of unknowns still looks like records.
   const hue = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
   function sleeve(r, urgent) {
     const url = fixed.get(r.id) || covers.get(r.id);
-    if (url === undefined) wantCover(r.id, urgent);
+    if (url === undefined && urgent) wantCover(r.id, true); // the rest wait until they're near the screen
     const c = `hsl(${hue(r.title)} 38% 42%)`;
     return `<span class="art" data-rid="${r.id}"><span class="ph" style="--c:${c}"><span class="ph-t">${esc(r.title)}</span><span class="ph-a">${esc(artistOf(r))}</span></span>${url ? `<img src="${esc(url)}" alt="" loading="lazy" data-err="rm">` : ""}</span>`;
   }
@@ -539,7 +567,7 @@
     $("crate").hidden = false;
     $("seed-name").textContent = sd.name;
     $("seed-blurb").textContent = sd.blurb || `${sd.albums.length} records`;
-    for (const [rid, , artist, title, , cover] of starts) if (!cover && !covers.get(rid)) wantSeedCover(rid, artist, title);
+    for (const [rid, , artist, title] of starts) seedInfo.set(rid, { artist, title });
     $("starts").innerHTML = starts.map(([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
         <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" data-err="rm">` : ""}</span></span>
         <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`).join("");

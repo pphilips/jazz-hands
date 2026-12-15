@@ -34,9 +34,9 @@ finds any album or player. Each step is kept in a "Your dig" trail.
 The start screen offers shuffled crates to dig from:
 
 - KMHD Portland picks
+- Jazz Critics Poll (NPR)
 - The New Yorker's 100 Essential Jazz Albums (2008)
 - Nate Chinen, *Playing Changes*
-- Jazz Critics Poll (NPR)
 - WWOZ New Orleans hosts
 
 **Universe** (`universe.html`). About 25,000 of the most connected players as a

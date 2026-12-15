@@ -203,16 +203,24 @@ const saveCovers=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{const old=store.
 function setCover(rid,url){covers.set(rid,url);saveCovers();
  if(url)document.querySelectorAll(`.art[data-rid="${rid}"]`).forEach(el=>{if(!el.querySelector('img'))el.insertAdjacentHTML('beforeend',`<img src="${esc(url)}" alt="" data-err="rm">`)})}
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
-function sleeve(r){const url=covers.get(r.id);if(url===undefined&&r.id)wantCover(r.id);
+function sleeve(r){const url=covers.get(r.id);// looked up once it's near the screen (see coverIO)
  return `<span class="art" data-rid="${r.id}"><span class="ph" style="--c:hsl(${hue(r.title)} 38% 42%)"></span>${url?`<img src="${esc(url)}" alt="" loading="lazy" data-err="rm">`:''}</span>`}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const probe=url=>new Promise(res=>{const im=new Image();im.onload=()=>res(im.naturalWidth>1);im.onerror=()=>res(false);im.src=url});
+// Covers are looked up only for sleeves on or near the screen, visible ones first.
+const coverIO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){coverIO.unobserve(e.target);const rid=+e.target.dataset.rid;if(rid&&RI.has(rid))wantCover(rid)}},{rootMargin:'300px 300px'}):null;
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+ for(const el of [...(n.matches('.art[data-rid]')?[n]:[]),...n.querySelectorAll('.art[data-rid]')]){if(el.querySelector('img'))continue;const rid=+el.dataset.rid;if(!rid||covers.has(rid))continue;coverIO?coverIO.observe(el):RI.has(rid)&&wantCover(rid)}}}).observe(document.body,{childList:true,subtree:true});
+// A broken cover link falls back to the next one, then Deezer (window capture runs before shell.js drops the image).
+const alts=new Map(),dzTried=new Set();
+addEventListener('error',e=>{const im=e.target,art=im instanceof HTMLImageElement&&im.closest('.art[data-rid]');if(!art)return;
+ const rid=+art.dataset.rid,next=(alts.get(rid)||[]).shift();if(next)return setTimeout(()=>setCover(rid,next));
+ if(dzTried.has(rid)||!RI.has(rid))return;covers.delete(rid);pending.add(rid);dzQ.unshift(rid);pumpDZ()},true);
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 function sameTitle(a,b){a=fold(a);b=fold(b);if(!a||!b)return false;if(a===b||a.includes(b)||b.includes(a))return true;
  const x=new Set(a.split(' ')),y=new Set(b.split(' '));return [...x].filter(w=>y.has(w)).length/new Set([...x,...y]).size>=0.6}
 const sameArtist=(n,other)=>{const o=new Set(fold(other).split(' '));return fold(n).split(' ').some(w=>w.length>2&&o.has(w))};
-const pending=new Set(),mbQ=[],dzQ=[];let mbT=0,mbBusy=false,mbLast=0,dzBusy=false;
-function wantCover(rid){if(covers.has(rid)||pending.has(rid))return;pending.add(rid);mbQ.push(rid);clearTimeout(mbT);mbT=setTimeout(pumpMB,200)}
+const pending=new Set(),mbQ=[],dzQ=[];let mbT=0,mbBusy=false,mbLast=0,dzBusy=0;
+function wantCover(rid){if(covers.has(rid)||pending.has(rid))return;pending.add(rid);mbQ.unshift(rid);clearTimeout(mbT);mbT=setTimeout(pumpMB,200)}
 async function pumpMB(){if(mbBusy)return;mbBusy=true;
  while(mbQ.length){const batch=mbQ.splice(0,45);const wait=mbLast+1100-Date.now();if(wait>0)await sleep(wait);mbLast=Date.now();
   const res=batch.flatMap(rid=>{const m=RI.get(rid).master;return [`https://www.discogs.com/release/${rid}`].concat(m?[`https://www.discogs.com/master/${m}`]:[])});
@@ -224,16 +232,16 @@ async function pumpMB(){if(mbBusy)return;mbBusy=true;
     break}catch{await sleep(2000)}}
   for(const rid of batch){const r=RI.get(rid);tryArt(rid,[found.get(`https://www.discogs.com/master/${r.master}`),found.get(`https://www.discogs.com/release/${rid}`)].filter(Boolean))}}
  mbBusy=false}
-async function tryArt(rid,urls){for(const u of urls)if(await probe(u)){pending.delete(rid);return setCover(rid,u)}dzQ.push(rid);pumpDZ()}
+async function tryArt(rid,urls){if(urls.length){pending.delete(rid);alts.set(rid,urls.slice(1));return setCover(rid,urls[0])}dzQ.push(rid);pumpDZ()}
 let jsonpN=0;
 const jsonp=url=>new Promise(res=>{const cb=`__jhgz${++jsonpN}`,el=document.createElement('script');const done=v=>{delete window[cb];el.remove();clearTimeout(t);res(v)};
  const t=setTimeout(()=>done(null),8000);window[cb]=done;el.onerror=()=>done(null);el.src=`${url}&output=jsonp&callback=${cb}`;document.head.appendChild(el)});
-async function pumpDZ(){if(dzBusy)return;dzBusy=true;
- while(dzQ.length){const rid=dzQ.shift(),r=RI.get(rid);const q=listenQ(r);
+async function pumpDZ(){if(dzBusy>=3)return;dzBusy++;// up to three Deezer lookups at a time
+ while(dzQ.length){const rid=dzQ.shift(),r=RI.get(rid);dzTried.add(rid);const q=listenQ(r);
   const res=await jsonp(`https://api.deezer.com/search/album?limit=8&q=${encodeURIComponent(q)}`);
   const hit=((res&&res.data)||[]).find(h=>sameTitle(h.title,r.title)&&sameArtist(r.artist,h.artist&&h.artist.name));
   pending.delete(rid);if(hit&&hit.cover_medium)setCover(rid,hit.cover_medium);else if(res)setCover(rid,'');await sleep(150)}
- dzBusy=false}
+ dzBusy--}
 async function pickRec(id){const all=await loadCrates(),secs=groupSecs(focus,all);recSel=recSel===id?'':id;recHL=null;
  if(recSel){const [sk,rid]=id.split('|');for(const sec of secs)if(String(sec.k??sec.i)===sk){const r=sec.rows.find(r=>String(r[6])===rid);if(r)recHL=new Set(r[4])}}
  paint();const st=card.scrollTop,min=card.classList.contains('min');renderCrate(focus,secs);card.classList.toggle('min',min);card.scrollTop=st}
