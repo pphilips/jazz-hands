@@ -1,5 +1,15 @@
 [
  {
+  "id": "kmhd",
+  "name": "KMHD Portland picks",
+  "count": 57
+ },
+ {
+  "id": "jazzpoll",
+  "name": "Jazz Critics Poll (NPR)",
+  "count": 135
+ },
+ {
   "id": "newyorker",
   "name": "The New Yorker’s 100",
   "count": 80
@@ -10,33 +20,8 @@
   "count": 49
  },
  {
-  "id": "jazzpoll",
-  "name": "Jazz Critics Poll (NPR)",
-  "count": 135
- },
- {
-  "id": "kmhd",
-  "name": "KMHD Portland picks",
-  "count": 57
- },
- {
   "id": "wwoz",
   "name": "WWOZ New Orleans hosts",
   "count": 124
- },
- {
-  "id": "kuvo",
-  "name": "KUVO Denver: the O'Zone Dozen",
-  "count": 16
- },
- {
-  "id": "kcck",
-  "name": "KCCK Iowa Top 88",
-  "count": 161
- },
- {
-  "id": "jazzfm91",
-  "name": "JAZZ.FM91 Toronto",
-  "count": 32
  }
 ]

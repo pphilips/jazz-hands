@@ -28,15 +28,6 @@ LISTS = {
     "wwoz": dict(name="WWOZ New Orleans hosts",
                  source="https://www.wwoz.org/1285241-wwoz-hosts-favorite-recordings-2025",
                  blurb="Jazz picks from the WWOZ hosts' favorite recordings of 2024 and 2025."),
-    "kuvo": dict(name="KUVO Denver: the O'Zone Dozen",
-                 source="https://www.kuvo.org/news/a-carton-of-lps-the-ozone-dozen-2025",
-                 blurb="KUVO host Andy O's twelve favorite albums of 2025, plus honorable mentions."),
-    "kcck": dict(name="KCCK Iowa Top 88",
-                 source="https://www.kcck.org/?p=43391",
-                 blurb="Jazz 88.3 KCCK's top 88 jazz releases of 2025 and 2024."),
-    "jazzfm91": dict(name="JAZZ.FM91 Toronto",
-                     source="https://jazz.fm/jazz-fm91-presents-the-best-albums-of-2025/",
-                     blurb="JAZZ.FM91's best albums of 2024 and 2025."),
 }
 
 def norm(s):
