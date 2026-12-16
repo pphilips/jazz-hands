@@ -1,0 +1,30 @@
+# Taps through the site on a simulated iPhone for every PR: pages load,
+# Records search, digging, Universe search, links between pages.
+# Tests live in tests/phone/ (see run.mjs).
+name: Phone test
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Serve the site (player data from the live site)
+        run: |
+          node tests/phone/serve.mjs 8000 &
+          sleep 1
+      - name: Run the phone tests
+        run: node tests/phone/run.mjs
+        env:
+          SITE: http://localhost:8000/

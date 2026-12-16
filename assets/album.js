@@ -524,7 +524,11 @@
       list.hidden = true; input.value = ""; input.blur();
       if (x.kind === "r") hop(x.r[0], x.r[1]); else openPlayer(x.p[0]);
     };
-    list.addEventListener("pointerdown", (e) => { const b = e.target.closest("button[data-i]"); if (b) { e.preventDefault(); pick(shown[+b.dataset.i]); } });
+    // Keep focus in the box on press (so blur doesn't hide the list), but pick on
+    // click: picking on pointerdown let the same tap's click land on the player
+    // sheet's backdrop on phones and close it straight away.
+    list.addEventListener("pointerdown", (e) => { if (e.target.closest("button[data-i]")) e.preventDefault(); });
+    list.addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) pick(shown[+b.dataset.i]); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && shown.length) { e.preventDefault(); pick(shown[0]); }
       else if (e.key === "Escape") list.hidden = true;
