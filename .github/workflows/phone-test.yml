@@ -1,4 +1,6 @@
-# Taps through the Records search on a simulated iPhone for every PR.
+# Taps through the site on a simulated iPhone for every PR: pages load,
+# Records search, digging, Universe search, links between pages.
+# Tests live in tests/phone/ (see run.mjs).
 name: Phone test
 on:
   pull_request:
@@ -6,9 +8,9 @@ on:
 permissions:
   contents: read
 jobs:
-  search-taps:
+  phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,11 +20,11 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
-      - name: Serve the site
+      - name: Serve the site (player data from the live site)
         run: |
-          python3 -m http.server 8000 >/dev/null 2>&1 &
+          node tests/phone/serve.mjs 8000 &
           sleep 1
-      - name: Tap through the Records search
-        run: node tests/phone/search-taps.mjs
+      - name: Run the phone tests
+        run: node tests/phone/run.mjs
         env:
           SITE: http://localhost:8000/
