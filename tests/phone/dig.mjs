@@ -6,9 +6,25 @@ const rs = (page) => (new URL(page.url()).searchParams.get("r") || "").split(","
 const heldTitle = (page) => page.evaluate(() => document.title);
 
 export default async function (page) {
+  await step("Home: shelf shows records and a mystery sleeve", async () => {
+    await page.goto(SITE, { waitUntil: "networkidle" });
+    const n = await page.locator("#shelf button.cover[data-i]").count();
+    check(n === 8, "Home: shelf has 8 records", String(n));
+    await page.locator("#surprise").scrollIntoViewIfNeeded();
+    await page.tap("#surprise");
+    await page.waitForSelector("#now:not([hidden])", { timeout: 20000 });
+    check(rs(page).length === 1, "Home: Surprise me holds a record", await heldTitle(page));
+  });
+  await step("Home: tapping a shelf record holds it", async () => {
+    await page.goto(SITE, { waitUntil: "networkidle" });
+    await page.tap("#shelf button.cover[data-i] >> nth=0");
+    await page.waitForSelector("#now:not([hidden])", { timeout: 20000 });
+    check(rs(page).length === 1, "Home: shelf record opens", await heldTitle(page));
+  });
   await step("Dig: crate -> record -> band record -> Back", async () => {
     await page.goto(SITE, { waitUntil: "networkidle" });
-    await page.tap('#seeds button[data-id="newyorker"]');
+    await page.selectOption("#seed-pick", "newyorker");
+    await page.tap("#see-all");
     await page.tap("#starts button.cover >> nth=0");
     await page.waitForSelector("#now:not([hidden])", { timeout: 20000 });
     const first = await heldTitle(page);

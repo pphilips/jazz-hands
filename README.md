@@ -1,6 +1,6 @@
 # Jazz Hands
 
-**Album discovery. Without the bullshit.**
+**Music discovery. Without the bullshit.**
 
 **▶ Try it: https://pphilips.github.io/jazz-hands/**
 

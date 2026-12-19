@@ -71,7 +71,7 @@ function init(d){
    rest.forEach(n=>{const d=dec(n),sc=(CL.get(n[2].split('.').slice(0,2).join('.'))||{}).n;n[1]+=` (${d&&dc[d]===1?d:[d,sc].filter(Boolean).join(', ')})`})}}
  place();build();
  const R=D.nodes.findIndex(n=>n[1]==='Randy Brecker');
- D.headline=`The 25,000 most connected players on Discogs, grouped by who records with whom. Galaxies, clusters and systems, down to individual stars. From above it's a map; tilt it and time appears, earlier players lower. Tap a group to fly in.`;
+ D.headline=`25,000 players, grouped by who records with whom. Tap a group to fly in.`;
  addEventListener('resize',resize);resize();bind();addEventListener('popstate',()=>route(false));route(true);requestAnimationFrame(loop);
 }
 // ---------- placement: angle = world › scene › circle, radius = debut year ----------
@@ -177,7 +177,7 @@ function groupSecs(k,all){const ks=(KIDS.get(k)||[]).slice().sort((a,b)=>b.size-
  return (c.top||[]).slice(0,6).map(i=>({i,n:D.nodes[i][1],sub:'',col:'#f3ecdf',rows:byPop(rows.filter(r=>r[4].includes(i)))})).filter(x=>x.rows.length)}
 function renderCrate(k,secs){const c=CL.get(k),lvl=['galaxies','clusters','systems','systems','players'][c.l+1]||'groups';
  const kidsOf=(KIDS.get(k)||[]).length;
- const li=(sec,r)=>{const x=asRec(r[0],r[1],r[2],r[6],r[7]),id=`${sec.k??sec.i}|${r[6]}`,on=id===recSel;return `<li class="row${on?' sel':''}"><button class="rb" data-rec="${id}">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''} · ${r[5]} from here</small></span></button>${spBtn(x)}${on?`<div class="lu">With ${r[4].map(i=>`<button class="go" data-go="${i}">${esc(D.nodes[i][1])}</button>`).join(', ')}${r[5]>r[4].length?` and ${r[5]-r[4].length} more`:''}</div>`:''}</li>`};
+ const li=(sec,r)=>{const x=asRec(r[0],r[1],r[2],r[6],r[7]),id=`${sec.k??sec.i}|${r[6]}`,on=id===recSel;return `<li class="row${on?' sel':''}"><button class="rb" data-rec="${id}">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''}</small></span></button>${spBtn(x)}${on?`<div class="lu">With ${r[4].map(i=>`<button class="go" data-go="${i}">${esc(D.nodes[i][1])}</button>`).join(', ')}${r[5]>r[4].length?` and ${r[5]-r[4].length} more`:''}</div>`:''}</li>`};
  card.innerHTML=`${ctl}<h2>${esc(c.n)}</h2><div class="peek"><p class="meta" style="margin:0">${kidsOf?`${secs.length} ${lvl}, with the records that define each`:`Its most connected players and their records here`}</p></div>
  <div class="more"><label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
  <ol class="mix con">${secs.map(sec=>`<li class="cs" style="--c:${sec.col}"><div><span class="sc"><button class="go" ${sec.k!==undefined?`data-k="${sec.k}"`:`data-go="${sec.i}"`}>${esc(sec.n)}</button></span> <span class="pc">${sec.sub}</span></div><ol class="recs">${pickFew(sec.rows).map(r=>li(sec,r)).join('')}</ol></li>`).join('')}</ol>
@@ -345,7 +345,7 @@ function homeBar(n,part){const lv=n[12];if(!lv)return part==='list'?'':bar(n);co
 function bar(n){return `<div class="bar">${n[8].map(m=>`<i style="width:${100*m[1]/n[7]}%;background:${sceneCol(m[0])}"></i>`).join('')}</div>`}
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s*\(.*\)$/,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function pickFew(rows){if(!rows||!rows.length)return [];const n=rows.length,c=Math.round(KB*(n-1));let a=Math.max(0,Math.min(n-3,c-1));return rows.slice(a,a+3).reverse()}
-const recLi=r=>{const x=asRec(r[0],r[1],r[2],r[5],r[6]);return `<li class="row">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''}${r[4]?` · ${r[4]} from here`:''}</small></span>${spBtn(x)}</li>`};
+const recLi=r=>{const x=asRec(r[0],r[1],r[2],r[5],r[6]);return `<li class="row">${sleeve(x)}<span class="t"><i>${esc(r[0])}</i><small>${esc(r[2])}${r[1]?' · '+r[1]:''}</small></span>${spBtn(x)}</li>`};
 async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS=[];CCOL=new Map();CTX=[];
  if(i<0){lines.geometry.setFromPoints([]);if(was>=0){buildRings()}if(was>=0&&!noUrl)writeURL(false);if(card.dataset.mode!=='crate'){card.hidden=true;document.body.classList.remove('open')}paint();if(card.dataset.mode!=='crate')showCrate(focus);return}
  if(!noUrl)writeURL(true);
@@ -357,7 +357,7 @@ async function pick(i,noUrl){const was=sel;sel=i;hl=new Set();SCN=new Set();CONS
   const rows=cons?cons.map(([ck,nr,pi,rr])=>{const c=CL.get(ck);return `<li class="cs" style="--c:${CCOL.get(ck)||sceneCol(ck)}"><div><span class="sc"><button class="go" data-k="${ck}">${esc(c?c.n:ck)}</button></span> <span class="pc">${nr} record${nr>1?'s':''}</span>
    <span class="on">${[ck.split('.').slice(0,1),ck.split('.').slice(0,2)].map(a=>a.join('.')).map(k=>`<button class="go" data-k="${k}">${esc(CL.get(k).n)}</button>`).join(' › ')}</span></div><ol class="recs">${pickFew(rr).map(recLi).join('')}</ol></li>`}).join('')||'<li><small class="meta">No linked clusters in this pass</small></li>':'<li>Loading…</li>';
   card.innerHTML=`${ctl}<h2>${esc(n[1])}</h2><div class="peek"><p class="meta" style="margin:0 0 2px">${vis?'Visiting · ':''}${chain.map(k=>esc(CL.get(k).n)).slice(1).join(' › ')}</p></div>
-  <div class="more"><p class="meta">${esc(meta)}</p>${vis?`<p class="meta">A visiting star: not among the 25,000 most connected players, so placed beside their bandmates in ${esc(CL.get(n[2].split('.').slice(0,3).join('.')).n)}.</p>`:''}<h3>Constellation</h3><p class="meta" style="margin-top:0">${vis?`The clusters ${esc(nm)} records with, and records they made there.`:`The clusters ${esc(nm)} reaches beyond their own, with records they made there.`}</p>
+  <div class="more"><p class="meta">${esc(meta)}</p>${vis?`<p class="meta">A visiting star: not among the 25,000 most connected players, so placed beside their bandmates in ${esc(CL.get(n[2].split('.').slice(0,3).join('.')).n)}.</p>`:''}<p class="meta">${vis?`Where ${esc(nm)} recorded, and what they made there.`:`Where ${esc(nm)} reached beyond their own scene, and what they made there.`}</p>
   <label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
   <ol class="mix con">${rows}</ol></div>`;
   const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');render(cons);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})};
@@ -399,7 +399,7 @@ function labels(){oc.clearRect(0,0,W,H);LBOX=[];const boxes=[];oc.textBaseline='
  if(sel>=0){const s=pP(sel);if(s)put(s[0],s[1]-16,D.nodes[sel][1],'800 19px Inter,sans-serif','#fff')}
  if(sel<0&&recHL){for(const i of [...recHL].sort((a,b)=>D.nodes[b][3]-D.nodes[a][3])){const s=pP(i);if(s)put(s[0],s[1]-12,D.nodes[i][1],'600 13px Inter,sans-serif','#fff')}}
  if(sel>=0){for(const c of CONS){const s=pP(c[2]);if(s)putAny(s[0],[s[1]+12,s[1]-14,s[1]+30,s[1]-32],CL.get(c[0]).n,'700 14px "Archivo Narrow",Inter,sans-serif',CCOL.get(c[0]),c[0])}
-  for(const c of CTX){const p=cP(c),f=FCTR||orbit.target,dx=f.x-p.x,dz=f.z-p.z,dl=Math.hypot(dx,dz)||1,rr=c.r*(c.l?1:1.02),t=proj(p.x+dx/dl*rr,p.y,p.z+dz/dl*rr);if(t)putAny(t[0],[t[1]-8,t[1]+12,t[1]-26],c.n,'500 11px Inter,sans-serif',c.l?'#cbbfae':D.worlds[+c.k].c,c.k,0.6)}}
+  if(W>700)for(const c of CTX){const p=cP(c),f=FCTR||orbit.target,dx=f.x-p.x,dz=f.z-p.z,dl=Math.hypot(dx,dz)||1,rr=c.r*(c.l?1:1.02),t=proj(p.x+dx/dl*rr,p.y,p.z+dz/dl*rr);if(t)putAny(t[0],[t[1]-8,t[1]+12,t[1]-26],c.n,'500 11px Inter,sans-serif',c.l?'#cbbfae':D.worlds[+c.k].c,c.k,0.6)}}
  // decade ring labels
  {const f=CL.get(focus);const ang=orbit.theta+Math.PI/2;for(const [y,h] of DEC){if(!focus&&y%20)continue;const s=proj(f.x+f.r*1.06*Math.sin(ang),h*HS,f.y+f.r*1.06*Math.cos(ang));if(s)put(s[0],s[1],y+'s','600 11px Inter,sans-serif','rgba(168,159,146,0.75)')}}
  // cluster names: the level that fits the view

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.deezer.com https://gc.zgo.at; connect-src 'self' https://musicbrainz.org https://pphilips.github.io https://jazzhands.goatcounter.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
-<title>Jazz Hands: album discovery</title>
+<title>Jazz Hands: music discovery</title>
 <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="description" content="Album discovery without the bullshit. Pick a jazz album you love, or grab one from a list, then see the other times those players played together.">
+<meta name="description" content="Music discovery without the bullshit. Start with a jazz record you know, then see where the players went next.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jazz Hands">
-<meta property="og:title" content="Jazz Hands: jazz album discovery">
+<meta property="og:title" content="Jazz Hands: jazz music discovery">
 <meta property="og:description" content="Pick a jazz album you love, then see the other times those players played together. Records and credits from Discogs, plus a 3D universe of 25,000 jazz players.">
 <meta property="og:url" content="https://pphilips.github.io/jazz-hands/">
 <meta property="og:image" content="https://pphilips.github.io/jazz-hands/assets/og.jpg">
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=2">
 <link rel="stylesheet" href="assets/shell.css?v=4">
-<link rel="stylesheet" href="assets/album.css?v=7">
+<link rel="stylesheet" href="assets/album.css?v=9">
 </head>
 <body class="album-page">
 <div class="album-mode">
@@ -38,7 +38,6 @@
       <a href="index.html" aria-current="page">Records</a>
       <a href="universe.html">Universe</a>
     </nav>
-    <a id="start-over" class="start-over" href="index.html">Start over</a>
     <label class="search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
       <span class="sr-only">Find an album or a player</span>
@@ -57,19 +56,21 @@
       <div class="start-stage">
         <div id="wall" class="wall" aria-hidden="true"></div>
         <div class="start-hero">
-          <h2>Album discovery.<br>Without the bullshit.</h2>
-          <p>Pick a jazz album you love, or grab one from a list. Then see the other times those players played together. Down the rabbit hole.</p>
+          <h2>Music discovery.<br>Without the bullshit.</h2>
+          <p>Start with a record you know. See where the players went next.</p>
           <label class="search big">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
             <span class="sr-only">Look up an album or a player</span>
-            <input id="start-search" type="search" placeholder="Look up an album, or a player" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input id="start-search" type="search" placeholder="Search a record or player" autocomplete="off" autocapitalize="off" spellcheck="false">
             <ul id="start-suggest" class="suggest" hidden></ul>
           </label>
-          <p class="try">Try <a href="?r=1355742.200815">Mingus Ah Um</a>, or <a href="universe.html?p=Thelonious-Monk.145256">fly to Thelonious Monk</a>.</p>
-          <button id="surprise" type="button" class="pill">Surprise me</button>
-          <div class="start-lists">
-            <span>Or dig in a list</span>
-            <div id="seeds" class="seeds"></div>
+          <div class="shelf">
+            <p class="shelf-h">Or pull one from the crate</p>
+            <div id="shelf" class="shelf-row"></div>
+            <p class="shelf-from">
+              <label>From <select id="seed-pick" aria-label="Which list to pull records from"></select></label>
+              <button id="see-all" type="button" class="linkish">See all</button>
+            </p>
           </div>
           <p class="start-foot"><a href="about.html">About Jazz Hands</a> · <a href="https://www.discogs.com/">Data provided by Discogs.</a> Not affiliated with, sponsored or endorsed by Discogs.</p>
         </div>
@@ -101,20 +102,19 @@
       <div class="sheet-head">
         <div>
           <h3 id="sheet-name"></h3>
-          <p id="sheet-sub"></p>
+          <p><span id="sheet-sub"></span> · <a id="sheet-graph" href="universe.html">See their constellation</a></p>
         </div>
         <button id="sheet-close" class="icon" type="button" aria-label="Close">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
         </button>
       </div>
-      <a id="sheet-graph" class="pill ghost" href="universe.html">See their constellation</a>
       <div id="sheet-body" class="crate sheet-crate"></div>
     </div>
   </div>
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="assets/shell.js?v=6"></script>
-<script src="assets/album.js?v=12"></script>
+<script src="assets/album.js?v=15"></script>
 <script data-goatcounter="https://jazzhands.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
