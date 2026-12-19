@@ -597,7 +597,7 @@
   let wallDone = false;
   async function renderStart() {
     current = null;
-    document.title = "Jazz Hands: album discovery";
+    document.title = "Jazz Hands: music discovery";
     $("start").hidden = false; $("now").hidden = true; $("next").hidden = true; $("dig").hidden = true;
     document.querySelector(".album-mode").classList.add("is-start");
     if (!wallDone) { wallDone = true; if (window.fillWall) fillWall($("wall")); }
