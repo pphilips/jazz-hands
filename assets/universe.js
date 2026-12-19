@@ -181,7 +181,7 @@ function renderCrate(k,secs){const c=CL.get(k),lvl=['galaxies','clusters','syste
  card.innerHTML=`${ctl}<h2>${esc(c.n)}</h2><div class="peek"><p class="meta" style="margin:0">${kidsOf?`${secs.length} ${lvl}, with the records that define each`:`Its most connected players and their records here`}</p></div>
  <div class="more"><label class="kb"><span>Deep cuts</span><input type="range" min="0" max="1" step="0.01" value="${KB}" id="kb" aria-label="Deep cuts to Ken Burns"><span>Ken Burns</span></label>
  <ol class="mix con">${secs.map(sec=>`<li class="cs" style="--c:${sec.col}"><div><span class="sc"><button class="go" ${sec.k!==undefined?`data-k="${sec.k}"`:`data-go="${sec.i}"`}>${esc(sec.n)}</button></span> <span class="pc">${sec.sub}</span></div><ol class="recs">${pickFew(sec.rows).map(r=>li(sec,r)).join('')}</ol></li>`).join('')}</ol>
- <p class="meta">Tap a record to light up its players.</p><p class="meta foot"><a href="about.html">About Jazz Hands</a> · <a href="https://www.discogs.com/">Data provided by Discogs.</a> Not affiliated with, sponsored or endorsed by Discogs.</p></div>`;
+ <p class="meta">Tap a record to light up its players.</p><p class="meta foot"><a href="about.html">About Jazz Hands</a></p></div>`;
  const kb=card.querySelector('#kb');kb.addEventListener('input',()=>{KB=+kb.value;store.set('jh:depth',KB);const st=card.scrollTop,min=card.classList.contains('min');renderCrate(k,secs);card.classList.toggle('min',min);card.scrollTop=st;card.querySelector('#kb').focus()})}
 // --- Records: sleeves and Spotify ---------------------------------------------
 // Covers come from MusicBrainz / Cover Art Archive, then Deezer, as on the
