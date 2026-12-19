@@ -332,15 +332,15 @@
     $("now").innerHTML = `
       <div class="now-art">${sleeve(r, true)}</div>
       <div class="now-info">
-        <p class="now-kicker">${r.year ? esc(r.year) : "Year unknown"}${r.pop > 1 ? ` · ${r.pop} pressings` : ""}</p>
+        ${r.year ? `<p class="now-kicker">${esc(r.year)}</p>` : ""}
         <h2>${esc(r.title)}</h2>
         <p class="now-by">${leadersOf(r).map((p) => `<button type="button" class="who-link" data-pid="${p}">${esc(nameOf(p))}</button>`).join(", ") || "Various"}</p>
         <div class="listen-row"><a class="spotify-btn" data-sp="${r.id}" data-sp-m="${r.master || ""}" href="${esc(spotifyUrl(r))}" ${spTarget}>${SPOTIFY_ICON}Play on Spotify</a>
-          <p class="listen">${touch ? `<a data-sp="${r.id}" data-sp-m="${r.master || ""}" href="${esc(spotifyWeb(r))}" target="_blank" rel="noopener">Spotify web</a> · ` : ""}<a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${r.id}" target="_blank" rel="noopener">Discogs</a></p></div>
+          <p class="listen">Also on <a href="https://music.apple.com/us/search?term=${q}" target="_blank" rel="noopener">Apple Music</a> · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.discogs.com/release/${r.id}" target="_blank" rel="noopener">Discogs</a></p></div>
         <h4 class="lineup-h">Who’s on it</h4>
         <ul class="lineup">${lineup.map((m) => `<li><button type="button" class="who" data-pid="${m[0]}">
             <span class="nm">${esc(nameOf(m[0]))}</span><span class="in">${esc(rolesOf(m))}</span>
-            ${m[1] ? `<span class="tag">Leader</span>` : ""}<span class="n">${countOf(m[0]) > 1 ? `${countOf(m[0])} records` : ""}</span></button></li>`).join("")}
+            ${m[1] ? `<span class="tag">Leader</span>` : ""}</button></li>`).join("")}
           ${r.more ? `<li class="more-note">and ${r.more} more on Discogs</li>` : ""}</ul>
       </div>`;
   }
@@ -399,8 +399,8 @@
     const byLeader = (e) => leadersOf(e.r).some((p) => leads.has(p) || leadKeys.has(leadKey(p)));
     const leadName = [...leads].map(nameOf).join(" & ") || "the leader";
     groups = [
-      { lbl: "Where the band went", sub: "Records under other leaders with players from this one", list: all.filter((e) => !byLeader(e)), shown: 18 },
-      { lbl: `More ${leadName}`, sub: "", list: all.filter(byLeader), shown: 12 },
+      { lbl: "Where the band went", list: all.filter((e) => !byLeader(e)), shown: 12 },
+      { lbl: `More ${leadName}`, list: all.filter(byLeader), shown: 6 },
     ];
     drawNext();
   }
@@ -410,20 +410,18 @@
     sh.sort((a, b) => lead.has(b) - lead.has(a) || countOf(a) - countOf(b));
     const withs = sh.slice(0, 3).map(surname).join(", ") + (sh.length > 3 ? ` +${sh.length - 3}` : "");
     return `<div class="tile"><button type="button" class="cover" data-g="${g}" data-i="${i}">
-        ${sh.length > 1 ? `<span class="meet" title="${sh.length} players in common">${sh.length}</span>` : ""}
         <span class="tileart">${sleeve(e.r)}</span>
         <span class="t">${esc(e.r.title)}</span>
         <span class="a">${esc(artistOf(e.r))}${e.r.year ? ` · ${e.r.year}` : ""}</span>
-        <span class="w">with ${esc(withs)}</span></button>
-        <a class="sp-mini" href="${esc(spotifyUrl(e.r))}" ${spTarget} aria-label="Play ${esc(e.r.title)} on Spotify">${SPOTIFY_ICON}</a></div>`;
+        <span class="w">with ${esc(withs)}</span></button></div>`;
   }
   function drawNext() {
     let html = "";
     groups.forEach((g, gi) => {
       if (!g.list.length) return;
-      html += `<div class="divider"><span>${esc(g.lbl)}</span><i>${esc(g.sub || `${g.list.length} record${g.list.length > 1 ? "s" : ""}`)}</i></div>
+      html += `<div class="divider"><span>${esc(g.lbl)}</span></div>
         <div class="bin">${g.list.slice(0, g.shown).map((e, i) => tile(e, gi, i)).join("")}</div>`;
-      if (g.shown < g.list.length) html += `<button type="button" class="pill ghost more" data-g="${gi}">More (${g.list.length - g.shown})</button>`;
+      if (g.shown < g.list.length) html += `<button type="button" class="pill ghost more" data-g="${gi}">More</button>`;
     });
     $("next-body").innerHTML = html || `<p class="loading">No other records share players with this one in the index.</p>`;
   }
@@ -450,22 +448,27 @@
     const seen = new Set();
     sheetList = rids.map((rid) => recs.get(rid)).filter((r) => r && !seen.has(recKey(r)) && seen.add(recKey(r)));
     sheetList.sort((a, b) => b.pop - a.pop);
-    const isLed = (r) => leadersOf(r).includes(pid);
     $("sheet-name").textContent = nameOf(pid);
-    $("sheet-sub").textContent = sheetList.length < countOf(pid)
-      ? `${countOf(pid)} records in the index. Here are ${sheetList.length}: the ones they led first, then the best known.`
-      : `${countOf(pid)} records in the index.`;
+    $("sheet-sub").textContent = `${countOf(pid).toLocaleString()} record${countOf(pid) > 1 ? "s" : ""}`;
     $("sheet-graph").href = `universe.html?p=${slug(nameOf(pid))}.${pid}`;
-    const bin = (lbl, list) => list.length ? `<div class="divider"><span>${lbl}</span><i>${list.length}</i></div><div class="bin">${list.map((r) => `<div class="tile"><button type="button" class="cover" data-i="${sheetList.indexOf(r)}">
-        <span class="tileart">${sleeve(r)}</span><span class="t">${esc(r.title)}</span>
-        <span class="a">${isLed(r) ? "" : `${esc(artistOf(r))} · `}${r.year || ""}</span></button></div>`).join("")}</div>` : "";
-    $("sheet-body").innerHTML = bin("As leader", sheetList.filter(isLed)) + bin("As a sideman", sheetList.filter((r) => !isLed(r)));
+    sheetMore = {};
+    drawSheet();
     $("sheet-body").scrollTop = 0;
+  }
+  let sheetMore = {};
+  function drawSheet() {
+    const pid = sheetPid, isLed = (r) => leadersOf(r).includes(pid);
+    const bin = (lbl, list) => list.length ? `<div class="divider"><span>${lbl}</span></div><div class="bin">${list.slice(0, sheetMore[lbl] || 9).map((r) => `<div class="tile"><button type="button" class="cover" data-i="${sheetList.indexOf(r)}">
+        <span class="tileart">${sleeve(r)}</span><span class="t">${esc(r.title)}</span>
+        <span class="a">${isLed(r) ? "" : `${esc(artistOf(r))} · `}${r.year || ""}</span></button></div>`).join("")}</div>${list.length > (sheetMore[lbl] || 9) ? `<button type="button" class="pill ghost more" data-lbl="${lbl}">More</button>` : ""}` : "";
+    $("sheet-body").innerHTML = bin("As leader", sheetList.filter(isLed)) + bin("As a sideman", sheetList.filter((r) => !isLed(r)));
   }
   function closeSheet() { sheet.hidden = true; sheetPid = 0; document.body.classList.remove("sheet-open"); }
   $("sheet-close").addEventListener("click", closeSheet);
   sheet.addEventListener("click", (e) => {
     if (e.target === sheet) return closeSheet();
+    const m = e.target.closest("button.more[data-lbl]");
+    if (m) { sheetMore[m.dataset.lbl] = (sheetMore[m.dataset.lbl] || 9) + 18; return drawSheet(); }
     const b = e.target.closest("button.cover[data-i]");
     if (b) hop(sheetList[+b.dataset.i].id, sheetPid);
   });

@@ -15,9 +15,6 @@
 .aboutpg li::marker { color: #6d6458; }
 .aboutpg section { scroll-margin-top: 80px; }
 
-.aboutpg .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
-.aboutpg .toc a { padding: 6px 12px; border-radius: 999px; background: var(--raise); box-shadow: 0 0 0 1px #3d352c; font-size: 13px; text-decoration: none; color: var(--ink-2); }
-.aboutpg .toc a:hover { color: var(--ink); }
 
 .aboutpg .thanks { margin-top: 44px; padding: 4px 22px 10px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .aboutpg .thanks h3 { margin-top: 22px; }
