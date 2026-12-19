@@ -556,36 +556,43 @@
     return seedId && loadSeed(seedId);
   }).catch(() => {});
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  // The start screen offers the lists as buttons; picking one opens its crate
-  // below (shuffled), and ?list=<id> opens it straight away.
+  // The start screen shows a short shelf of records pulled from one list (the
+  // picker swaps lists), ending in a mystery sleeve (Surprise me). "See all"
+  // opens the whole list as a crate below, and ?list=<id> opens it straight away.
+  const SHELF = 8;
   let crateOpen = false;
-  function drawSeedButtons() {
-    $("seeds").innerHTML = seedIndex.map((x) => `<button type="button" data-id="${esc(x.id)}" aria-pressed="${crateOpen && x.id === seedId}">${esc(x.name)}</button>`).join("");
-  }
+  const tileHtml = ([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
+        <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" data-err="rm">` : ""}</span></span>
+        <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`;
+  const mystery = `<div class="tile"><button type="button" class="cover mystery" id="surprise">
+        <span class="tileart"><span class="art"><span class="sleeve"><b>?</b></span></span></span>
+        <span class="t">Surprise me</span><span class="a">A random record</span></button></div>`;
   async function drawSeed(reshuffle) {
-    drawSeedButtons();
-    if (!seedId || !crateOpen) { $("crate").hidden = true; return; }
-    const sd = await loadSeed(seedId).catch(() => null);
-    if (!sd) return;
+    $("seed-pick").innerHTML = seedIndex.map((x) => `<option value="${esc(x.id)}"${x.id === seedId ? " selected" : ""}>${esc(x.name)}</option>`).join("");
+    const sd = seedId && (await loadSeed(seedId).catch(() => null));
+    if (!sd) { $("crate").hidden = true; return; }
     if (reshuffle || !starts.length || starts.id !== seedId) { starts = shuffle(sd.albums.slice()); starts.id = seedId; }
-    $("crate").hidden = false;
+    for (const [rid, , artist, title] of starts) seedInfo.set(rid, { artist, title });
+    $("shelf").innerHTML = starts.slice(0, SHELF).map(tileHtml).join("") + mystery;
+    $("shelf").scrollLeft = 0;
+    $("see-all").textContent = `See all ${sd.albums.length}`;
+    $("crate").hidden = !crateOpen;
+    if (!crateOpen) return;
     $("seed-name").textContent = sd.name;
     $("seed-blurb").textContent = sd.blurb || `${sd.albums.length} records`;
-    for (const [rid, , artist, title] of starts) seedInfo.set(rid, { artist, title });
-    $("starts").innerHTML = starts.map(([rid, , artist, title, year, cover], i) => `<div class="tile"><button type="button" class="cover" data-i="${i}">
-        <span class="tileart"><span class="art" data-rid="${rid}"><span class="ph" style="--c:hsl(${hue(title)} 38% 42%)"><span class="ph-t">${esc(title)}</span><span class="ph-a">${esc(artist)}</span></span>${cover || covers.get(rid) ? `<img src="${esc(cover || covers.get(rid))}" alt="" loading="lazy" data-err="rm">` : ""}</span></span>
-        <span class="t">${esc(title)}</span><span class="a">${esc(artist)}${year ? ` · ${year}` : ""}</span></button></div>`).join("");
+    $("starts").innerHTML = starts.map(tileHtml).join("");
   }
   async function openList(id) {
     seedId = id; store.set("jh:seed", id); crateOpen = true;
     try { history.replaceState(null, "", `?list=${encodeURIComponent(id)}${params.get("data") ? `&data=${params.get("data")}` : ""}`); } catch {}
-    await drawSeed(true);
+    await drawSeed(false);
     $("crate").scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  $("seeds").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-id]");
-    if (b) openList(b.dataset.id);
+  $("seed-pick").addEventListener("change", (e) => {
+    seedId = e.target.value; store.set("jh:seed", seedId);
+    drawSeed(true);
   });
+  $("see-all").addEventListener("click", () => openList(seedId));
   $("shuffle").addEventListener("click", () => drawSeed(true));
   let wallDone = false;
   async function renderStart() {
@@ -599,14 +606,17 @@
     if (want && seedIndex.some((x) => x.id === want)) await openList(want);
     else { crateOpen = false; await drawSeed(false); }
   }
-  $("starts").addEventListener("click", (e) => {
+  const pickStart = (e) => {
     const b = e.target.closest("button.cover[data-i]");
     if (b) { const [rid, pid] = starts[+b.dataset.i]; hop(rid, pid); }
-  });
+  };
+  $("starts").addEventListener("click", pickStart);
+  $("shelf").addEventListener("click", pickStart);
   // Surprise me: a player from the graph's lucky list at the slider's depth,
   // then one of their own best-known records.
   let luckyData = null;
-  $("surprise").addEventListener("click", async () => {
+  $("shelf").addEventListener("click", async (e) => {
+    if (!e.target.closest("#surprise")) return;
     try { luckyData = luckyData || (await getJSON("lucky.json")); } catch { return toast("Couldn’t load the lucky list."); }
     const bins = luckyData.bins, B = bins.length;
     const tail = Math.exp(Math.log(0.5) + depth * (Math.log(0.003) - Math.log(0.5)));

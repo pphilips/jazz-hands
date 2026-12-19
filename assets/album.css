@@ -217,7 +217,9 @@ body.album-page.sheet-open { overflow: hidden; }
   position: relative; isolation: isolate; overflow: hidden;
   min-height: calc(100dvh - 57px); display: grid; place-items: center; padding: 28px 16px 36px;
 }
-.start-stage .wall { opacity: .5; }
+/* The wall sits under the dark vignette (both were z-index -1, so the wall
+   painted over it and the text sat on bright sleeves). */
+.start-stage .wall { z-index: -2; opacity: .45; }
 .start-stage::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(21,18,15,.95) 32%, rgba(21,18,15,.72) 66%, rgba(21,18,15,.35) 100%);
@@ -229,12 +231,42 @@ body.album-page.sheet-open { overflow: hidden; }
 .start-stage .start-hero p.try a { color: #f3ead9; text-underline-offset: 3px; }
 .start-stage .search.big { margin: 22px auto 0; text-align: left; }
 .start-stage .search.big input { background: rgba(36,31,26,.92); backdrop-filter: blur(4px); }
-.start-stage #surprise { margin-top: 14px; }
-.start-lists { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.start-lists > span { font: 700 11px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b3a894; }
-.start-lists .seeds { flex-wrap: wrap; justify-content: center; overflow: visible; }
-.start-lists .seeds button { background: rgba(28,24,20,.85); border-color: #4a4036; color: #ece4d6; backdrop-filter: blur(4px); height: 34px; }
-.start-lists .seeds button[aria-pressed="true"] { background: var(--ink); color: #1c1814; border-color: var(--ink); }
+/* Dec 19: one shelf of records under the search, ending in a mystery sleeve. */
+.start-stage .start-hero { max-width: 780px; width: 100%; min-width: 0; }
+.start-stage .start-hero > p:first-of-type { max-width: 560px; }
+.shelf { margin-top: 30px; }
+.start-stage .start-hero p.shelf-h { margin: 0 0 12px; font: 700 12px/1 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b3a894; }
+.shelf-row {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 4px 4px 8px; margin: 0 -4px; text-align: left;
+}
+/* Wide screens: five records and the mystery sleeve in one row, no scrolling. */
+@media (min-width: 721px) {
+  .shelf-row { justify-content: center; overflow: visible; }
+  .shelf-row .tile:nth-child(n+6):not(:last-child) { display: none; }
+}
+.shelf-row::-webkit-scrollbar { display: none; }
+.shelf-row .tile { flex: none; width: 118px; scroll-snap-align: start; }
+.shelf-row .tile .a { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.mystery .art { background: #2a241e; }
+.mystery .sleeve {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px;
+  background: radial-gradient(circle at 50% 50%, #1a1612 0 13%, #3b3229 13.5% 14.5%, #15120f 15% 47%, transparent 47.5%), var(--sticker);
+}
+.mystery .sleeve b { position: absolute; font: 700 22px/1 var(--display); color: var(--sticker); }
+.start-stage .start-hero p.shelf-from { margin: 10px 0 0; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: #a59b8c; }
+.shelf-from select {
+  margin-left: 4px; max-width: 220px; height: 30px; padding: 0 26px 0 10px; border: 1px solid #4a4036; border-radius: 999px;
+  background: rgba(28,24,20,.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cfc5b5' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  color: #ece4d6; font: 600 13px var(--text); -webkit-appearance: none; appearance: none;
+}
+.linkish { padding: 0; border: 0; background: none; color: #f3ead9; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 720px) {
+  .shelf { margin-top: 26px; }
+  .shelf-row { gap: 12px; margin: 0 -12px; padding: 4px 12px 8px; }
+  .shelf-row::after { content: ""; flex: none; width: 1px; }
+  .shelf-row .tile { width: 108px; }
+}
 #crate { padding-top: 6px; scroll-margin-top: 57px; }
 #crate .divider { align-items: center; }
 #crate .divider .pill.small { margin-left: auto; }

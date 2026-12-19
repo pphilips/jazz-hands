@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=2">
 <link rel="stylesheet" href="assets/shell.css?v=4">
-<link rel="stylesheet" href="assets/album.css?v=7">
+<link rel="stylesheet" href="assets/album.css?v=8">
 </head>
 <body class="album-page">
 <div class="album-mode">
@@ -58,18 +58,20 @@
         <div id="wall" class="wall" aria-hidden="true"></div>
         <div class="start-hero">
           <h2>Album discovery.<br>Without the bullshit.</h2>
-          <p>Pick a jazz album you love, or grab one from a list. Then see the other times those players played together. Down the rabbit hole.</p>
+          <p>Name a jazz record you love. See where its players went next.</p>
           <label class="search big">
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
             <span class="sr-only">Look up an album or a player</span>
-            <input id="start-search" type="search" placeholder="Look up an album, or a player" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input id="start-search" type="search" placeholder="An album you love, or a player" autocomplete="off" autocapitalize="off" spellcheck="false">
             <ul id="start-suggest" class="suggest" hidden></ul>
           </label>
-          <p class="try">Try <a href="?r=1355742.200815">Mingus Ah Um</a>, or <a href="universe.html?p=Thelonious-Monk.145256">fly to Thelonious Monk</a>.</p>
-          <button id="surprise" type="button" class="pill">Surprise me</button>
-          <div class="start-lists">
-            <span>Or dig in a list</span>
-            <div id="seeds" class="seeds"></div>
+          <div class="shelf">
+            <p class="shelf-h">Or pull one from the crate</p>
+            <div id="shelf" class="shelf-row"></div>
+            <p class="shelf-from">
+              <label>From <select id="seed-pick" aria-label="Which list to pull records from"></select></label>
+              <button id="see-all" type="button" class="linkish">See all</button>
+            </p>
           </div>
           <p class="start-foot"><a href="about.html">About Jazz Hands</a> · <a href="https://www.discogs.com/">Data provided by Discogs.</a> Not affiliated with, sponsored or endorsed by Discogs.</p>
         </div>
@@ -114,7 +116,7 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 <script src="assets/shell.js?v=6"></script>
-<script src="assets/album.js?v=12"></script>
+<script src="assets/album.js?v=13"></script>
 <script data-goatcounter="https://jazzhands.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
