@@ -283,9 +283,18 @@ function goCluster(k,first){focus=k;recHL=null;recSel='';header();paint();buildR
  if(first){HS=hs;orbit.target.copy(f.c);orbit.dist=d}else flyTo(f.c,d,1400,hs)}
 function header(){const c=CL.get(focus);const chain=[];let k=focus;while(k){chain.unshift(k);k=parentKey(k)}
  crumbs.innerHTML=focus?['',...chain].map(k=>`<li><button data-k="${k}">${esc(k?CL.get(k).n:'All jazz')}</button></li>`).join(''):'';crumbs.scrollLeft=crumbs.scrollWidth;
- if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline+' ';const a=document.createElement('a');a.href='about.html#universe';a.className='how';a.textContent='How it’s made';sub.append(a);return}
+ if(!focus){h1.textContent='The jazz universe';sub.textContent=D.headline+' ';const a=document.createElement('a');a.href='#';a.className='how';a.textContent='Fly to a random star';a.addEventListener('click',e=>{e.preventDefault();randomStar()});sub.append(a);return}
  h1.textContent=c.n;const ks=KIDS.get(focus)||[];
  sub.textContent=`${c.size.toLocaleString()} players${c.yr&&c.yr[0]?`, mostly starting ${c.yr[0]}–${c.yr[1]}`:''}. ${ks.length?`${ks.length} ${['clusters','systems','systems'][c.l]||'groups'} inside. Tap one to fly in.`:'Tap a star for its constellation.'}`}
+// "Fly to a random star": a leader from the Jazz Critics Poll (NPR) crate, the home page's
+// default crate. Leaders on the map open in place; anyone else opens as a visiting star,
+// and one who can't be placed is skipped for another pick.
+let POLL=null;
+async function randomStar(){if(!POLL)POLL=fetch('data/seeds/jazzpoll.json').then(r=>r.json()).then(sd=>[...new Set(sd.albums.map(a=>a[1]).filter(Boolean))]).catch(()=>[]);
+ const pool=(await POLL).slice();if(!IDX)IDX=new Map(D.nodes.map((n,i)=>[n[0],i]));
+ while(pool.length){const pid=pool.splice(Math.floor(Math.random()*pool.length),1)[0],i=IDX.get(pid);
+  if(i!==undefined&&i!==VN){goPlayer(i);return}
+  const v=await loadVisitor(pid);if(v&&v.cons){goVisitor(pid);return}}}
 function goPlayer(i){const n=D.nodes[i];if(focus!==n[2])goCluster(n[2]);pick(i)}
 function norm(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 // Search: the 25,000 on the map first, then anyone else on record (from the per-player name index),
