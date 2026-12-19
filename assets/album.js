@@ -541,7 +541,7 @@
   if (params.get("q") && !params.get("r")) { const si = $("start-search"); si.value = params.get("q").slice(0, 80); si.dispatchEvent(new Event("input")); }
 
   // --- Start: seed lists (data/seeds), shuffled, or Surprise me -------------------
-  let seedIndex = [], seedId = store.get("jh:seed") || "newyorker", starts = [];
+  let seedIndex = [], seedId = store.get("jh:seed") || "jazzpoll", starts = [];
   const seedCache = new Map();
   const loadSeed = (id) => {
     if (!seedCache.has(id)) seedCache.set(id, fetch(`data/seeds/${id}.json`).then((r) => r.json()).then((sd) => {
